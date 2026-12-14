@@ -25,6 +25,22 @@ const rating = a => {
 };
 
 
+
+// Оцінка: якщо API віддає шкалу 10, переводимо на 5 (як на Freelancehunt)
+const to5 = n => n == null ? null : Math.round((n > 5 ? n / 2 : n) * 10) / 10;
+
+const web = u => typeof u === 'string' && /^https:\/\/(www\.)?freelancehunt\.com\//.test(u) ? u : '';
+
+// Автор відгуку: ім'я, аватарка, профіль
+const person = a => {
+  const p = a.from ?? a.employer ?? a.client ?? a.author ?? a.user ?? {};
+  const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || p.name || p.login || '';
+  const av = p.avatar;
+  const avatar = typeof av === 'string' ? av : (av?.large?.url ?? av?.small?.url ?? av?.url ?? '');
+  const url = web(p.url) || web(p.links?.self?.web) || web(p.profile_url);
+  return {name, avatar: /^https:\/\//.test(avatar) ? avatar : '', url};
+};
+
 // --- Автопереклад ---
 // Українським вважаємо текст з літерами і/ї/є/ґ (або без жодних літер)
 const isUk = t => /[іїєґ]/i.test(t) || !/[a-zа-яё]/i.test(t);
@@ -44,7 +60,8 @@ let old = [];
 try { old = JSON.parse(await readFile('reviews.json', 'utf8')); } catch {}
 const cache = new Map(old.filter(o => o.translated).map(o => [o.originalTitle + '\n' + o.original, o]));
 
-const build = async a => {
+const build = async r => {
+  const a = r.attributes;
   const original = a.comment.trim();
   const originalTitle = a.project?.name || '';
   let title = originalTitle || 'Відгук замовника', text = original, translated = false;
@@ -60,7 +77,8 @@ const build = async a => {
       title = originalTitle || 'Відгук замовника'; text = original; translated = false;
     }
   }
-  return {title, text, rating: rating(a), date: a.published_at, translated, original, originalTitle};
+  const source = web(r.links?.self?.web) || web(a.links?.self?.web) || web(a.project?.url) || web(a.project?.links?.self?.web) || 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
+  return {title, text, rating: to5(rating(a)), date: a.published_at, translated, original, originalTitle, author: person(a), source};
 };
 
 const me = await get('/my/profile');
@@ -74,13 +92,13 @@ const {comment, ...rest} = reviews.data[0]?.attributes ?? {};
 console.log('Поля відгуку:', JSON.stringify(rest).slice(0, 800));
 
 const picked = reviews.data
-  .map(r => r.attributes)
-  .filter(a => a.comment && !a.is_pending && a.comment.trim().length >= 40 && !/-{3,}/.test(a.comment))
-  .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))
+  .filter(r => r.attributes.comment && !r.attributes.is_pending && r.attributes.comment.trim().length >= 40 && !/-{3,}/.test(r.attributes.comment))
+  .sort((a, b) => new Date(b.attributes.published_at) - new Date(a.attributes.published_at))
   .slice(0, 3);
 
 const list = [];
-for (const a of picked) list.push(await build(a));
+for (const r of picked) list.push(await build(r));
+console.log('Автор першого відгуку:', JSON.stringify(list[0]?.author), 'джерело:', list[0]?.source);
 
 if (!list.length) throw new Error('Відгуків з текстом не знайдено');
 await writeFile('reviews.json', JSON.stringify(list, null, 2));
