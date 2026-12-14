@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ШІFT — Олег Чингаєв</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--v:#7C3AED;--d:#6D28D9;--ink:#24164A}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.7 Inter,sans-serif;color:var(--ink);background:#FAFAFF;overflow-x:hidden}
+a{color:var(--d);text-decoration:none}
+section,header.hero{position:relative;padding:90px max(20px,calc(50% - 560px))}
+nav,.btn,.badge,.big,.cube,.head{font-family:Unbounded,sans-serif}
+h1,h2,h3{font-family:Unbounded,sans-serif;text-transform:uppercase;line-height:1.25;font-weight:500;overflow-wrap:anywhere}
+h1{font-size:clamp(25px,4.2vw,50px)}h2{font-size:clamp(23px,3.6vw,40px);margin-bottom:36px}h3{font-size:clamp(16px,2vw,21px)}
+em{font-style:normal;font-weight:800;background:linear-gradient(100deg,var(--v),#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between;padding:10px max(16px,calc(50% - 580px));background:#FAFAFFd9;backdrop-filter:blur(14px);font-size:11px}
+nav b{font-size:22px;font-weight:800;color:var(--d)}
+nav div{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;max-width:100%}
+@media(max-width:900px){nav div{order:3;width:100%}}
+.btn{display:inline-block;padding:14px 24px;border-radius:99px;border:2px solid var(--v);font-weight:500;font-size:12px;transition:.25s}
+.btn:hover{translate:0 -3px;box-shadow:0 14px 28px #7C3AED40}
+.main{background:linear-gradient(120deg,var(--v),var(--d));color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.hero{min-height:100vh;display:flex;flex-wrap:wrap;gap:50px;align-items:center;padding-top:140px;overflow:hidden;background:radial-gradient(circle at 10% 20%,#EDE9FE,#0000 45%),radial-gradient(circle at 90% 15%,#FCE7F3,#0000 42%),radial-gradient(circle at 60% 95%,#E0F2FE,#0000 45%)}
+.hero>.txt{flex:1 1 460px;min-width:0;position:relative;z-index:2}.hero p{margin-top:22px;max-width:34em}
+.stage{flex:1 1 300px;height:500px;position:relative;perspective:900px}
+.photo{position:absolute;left:50%;top:80px;width:min(330px,76%);aspect-ratio:10/11;translate:-50% 0;transform-style:preserve-3d;font-size:12px;animation:bot 9s ease-in-out infinite alternate;transform:rotateY(-18deg) rotateX(5deg)}
+@keyframes bot{from{transform:rotateY(-20deg) rotateX(6deg)}to{transform:rotateY(20deg) rotateX(-3deg)}}
+.bot-layer,.bot-face,.bot-screen{position:absolute;inset:0;font-style:normal}
+.bot-layer{clip-path:polygon(24% 0%,76% 0%,100% 17%,100% 70%,80% 92%,66% 100%,34% 100%,20% 92%,0% 70%,0% 17%);transform:translateZ(var(--z));background:linear-gradient(160deg,#A78BFA,#6D28D9 55%,#3B1A80)}
+.bot-face{width:100%;height:100%;overflow:visible;transform:translateZ(25px)}
+.bot-face polygon{stroke:#fff;stroke-width:.6;stroke-opacity:.7;stroke-linejoin:round}
+.bot-screen{clip-path:polygon(29% 9%,71% 9%,89% 22%,89% 67%,73% 83%,62% 89%,38% 89%,27% 83%,11% 67%,11% 22%);transform:translateZ(27px);background:linear-gradient(150deg,#DDD6FE,#FBCFE8);display:grid;place-items:center}
+.photo .bot-screen img{object-position:50% 25%}
+.bot-ear{position:absolute;top:32%;width:13%;height:30%;clip-path:polygon(25% 0,75% 0,100% 18%,100% 82%,75% 100%,25% 100%,0 82%,0 18%);background:linear-gradient(160deg,#F9A8D4,#DB2777 55%,#6D28D9);transform:translateZ(var(--z))}
+.bot-ear.l{left:-9%}.bot-ear.r{right:-9%}
+.bot-antenna{position:absolute;left:50%;bottom:100%;width:8px;height:42px;margin-left:-4px;border-radius:4px;background:linear-gradient(90deg,#C4B5FD,#6D28D9)}
+.bot-antenna::after{content:"";position:absolute;left:-9px;top:-18px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff,#38BDF8 45%,#6D28D9);box-shadow:0 0 22px #38BDF8;animation:blink 1.6s ease-in-out infinite alternate}
+@keyframes blink{to{box-shadow:0 0 6px #38BDF8;filter:brightness(.8)}}
+.bot-neck{position:absolute;left:31%;top:98%;width:38%;height:11%;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);background:repeating-linear-gradient(#8B5CF6 0 8px,#4C1D95 8px 12px);transform:translateZ(var(--z))}
+.bot-mouth{position:absolute;left:41%;top:92.5%;width:18%;height:4%;background:repeating-linear-gradient(90deg,#67E8F9 0 6px,#0000 6px 10px);transform:translateZ(28px)}
+.bot-shadow{position:absolute;left:25%;right:25%;bottom:12px;height:22px;border-radius:50%;background:#6D28D955;filter:blur(14px)}
+.photo img,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-p]{position:absolute;pointer-events:none}
+.fl{animation:fl 6s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-22px) rotate(5deg)}}
+.badge{display:block;white-space:nowrap;padding:10px 16px;border-radius:16px;background:#ffffffd9;box-shadow:0 14px 30px #6D28D933;font-size:11px;font-weight:500}
+.ball{width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff,var(--c) 45%,var(--d));box-shadow:0 24px 40px #6D28D94d}
+.cube{width:80px;height:80px;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--d);border:2px solid #fff;border-radius:14px;background:#DDD6FEd9;transform:rotateY(var(--y,0deg)) rotateX(var(--x,0deg)) translateZ(40px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(720deg)}}
+.ring{width:150px;height:150px;transform-style:preserve-3d;animation:spin 20s linear infinite}
+.ring i{position:absolute;inset:0;border-radius:50%;border:8px solid #A78BFA99}.ring i+i{transform:rotateY(70deg);border-color:#F9A8D499}.ring i+i+i{transform:rotateX(70deg);border-color:#7DD3FC99}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:#ffffffb3;border:1px solid #fff;border-radius:24px;padding:28px;box-shadow:0 18px 44px #6D28D91f;backdrop-filter:blur(12px);transition:transform .2s}
+.card h3{margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{background:#fff;padding:8px 14px;border-radius:99px;font-size:11px}
+.big{font-size:42px;font-weight:800;color:var(--d);display:block}
+.dir{padding:14px;margin-bottom:22px;overflow:hidden}
+.head{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:22px}
+.head:focus-visible{outline:3px solid var(--v)}
+.pic{position:relative;flex:1 1 260px;max-width:380px;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#DDD6FE,#BAE6FD);display:grid;place-items:center;font-size:11px}
+.pic img{transition:scale .5s}.head:hover img{scale:1.07}
+.head h3{flex:1 1 200px}
+.plus{width:52px;height:52px;border-radius:50%;background:var(--v);color:#fff;display:grid;place-items:center;font-size:26px;margin-right:8px;transition:rotate .3s}
+.open .plus{rotate:45deg}
+.body{display:grid;grid-template-rows:0fr;visibility:hidden;transition:.4s}.body>div{overflow:hidden}.open .body{grid-template-rows:1fr;visibility:visible}
+.inner{padding:22px 14px 14px}.inner p{margin-bottom:18px;max-width:46em}
+.cta{text-align:center;background:linear-gradient(130deg,#EDE9FE,#DDD6FE,#FCE7F3);padding:56px 22px}.cta .row{justify-content:center}
+footer{text-align:center;padding:30px 20px;font-size:11px}
+.js .rv{opacity:0;transform:perspective(900px) rotateX(10deg) translateY(50px);transition:.8s}.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{background:radial-gradient(circle at 8% 25%,#C4B5FD80,#0000 32%),radial-gradient(circle at 92% 50%,#F9A8D466,#0000 34%),radial-gradient(circle at 20% 85%,#7DD3FC66,#0000 34%),#FAFAFF fixed}
+.card,.badge,nav,.hero .btn:not(.main),.tags span{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.card,.badge,.tags span{background-color:#ffffff59;border:1px solid #ffffffd9;box-shadow:inset 0 1px 0 #fff,0 18px 44px #6D28D924}
+nav{background:#ffffff73;border-bottom:1px solid #fff}
+.cube i{background:#ffffff40}
+.cta{background:linear-gradient(130deg,#EDE9FE99,#DDD6FE80,#FCE7F399)}
+ul{padding-left:20px;margin-bottom:16px;max-width:52em}
+.q .head{flex-wrap:nowrap;padding:6px 10px}.q h3{flex:1;min-width:0;font-size:14px;text-transform:none}.q .plus{flex:none}
+.case .pic{max-width:none;margin-bottom:16px}.case h3{font-size:15px}
+@media(pointer:fine){body{cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 3L27 13L17 17L13 27Z' fill='%237C3AED' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M24 19l2 5 5 2-5 2-2 4-2-4-4-2 4-2z' fill='%23DB2777'/%3E%3C/svg%3E") 3 3,auto}a,button{cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 3L27 13L17 17L13 27Z' fill='%23DB2777' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M24 19l2 5 5 2-5 2-2 4-2-4-4-2 4-2z' fill='%23DB2777'/%3E%3C/svg%3E") 3 3,pointer}.head{cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 3L27 13L17 17L13 27Z' fill='%23DB2777' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M24 19l2 5 5 2-5 2-2 4-2-4-4-2 4-2z' fill='%23DB2777'/%3E%3C/svg%3E") 3 3,pointer}}
+section{isolation:isolate}
+.card{-webkit-backdrop-filter:blur(11px) saturate(180%);backdrop-filter:blur(11px) saturate(180%)}
+.deco{z-index:-1;fill:none;stroke:url(#lg);stroke-width:1.4;stroke-linejoin:round}
+.poly{width:170px;height:170px;filter:drop-shadow(6px 10px 6px #7C3AED55);animation:fl 7s ease-in-out infinite alternate}
+@keyframes dash{to{stroke-dashoffset:-210}}
+h2::after{content:"";display:block;width:110px;height:5px;margin-top:14px;border-radius:9px;background:linear-gradient(90deg,#7C3AED,#DB2777,#38BDF8);background-size:200%;animation:slide 3s linear infinite alternate}
+@keyframes slide{to{background-position:100%}}
+.ticker{overflow:hidden;padding:16px 0;background:linear-gradient(90deg,#7C3AED,#6D28D9,#DB2777);color:#fff;font:500 13px Unbounded,sans-serif;white-space:nowrap}
+.ticker div{display:inline-block;animation:run 30s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+.donut{width:min(260px,100%);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 18px 24px #6D28D944)}
+.donut span{width:66%;aspect-ratio:1;border-radius:50%;background:#FAFAFFee;display:grid;place-content:center;text-align:center;font:800 30px Unbounded,sans-serif;color:#6D28D9}
+.donut small{font:400 11px Inter,sans-serif}
+.meter{padding:11px 0;transition:translate .25s}.meter:hover{translate:8px}
+.meter b{display:flex;justify-content:space-between;gap:10px;font:500 13px Unbounded,sans-serif}
+.meter i{display:block;height:10px;margin:8px 0;border-radius:9px;background:#fff}
+.meter i::after{content:"";display:block;height:100%;width:var(--w,0%);border-radius:9px;background:var(--c)}
+.up{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border:0;border-radius:50%;padding:4px;background:conic-gradient(#DB2777 var(--sp,0%),#DDD6FE 0);box-shadow:0 12px 28px #6D28D955;opacity:0;visibility:hidden;transition:.3s}
+.up span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#6D28D9;font-size:22px}
+.up.on{opacity:1;visibility:visible}.up:hover{translate:0 -5px}
+section{overflow-x:clip}
+body{background-attachment:fixed}
+.tube{position:absolute;top:0;z-index:-1;width:min(640px,100%);height:auto;aspect-ratio:600/420;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round;opacity:.7}
+.runner{position:absolute;left:0;top:0;z-index:15;width:80px;height:115px;pointer-events:none}
+.man{width:100%;height:100%;pointer-events:auto;filter:drop-shadow(4px 4px 0 #24164A40)}
+.man svg{display:none;overflow:visible;width:100%;height:100%}
+[data-pose=greet] .greet,[data-pose=stand] .stand,[data-pose=jump] .jump,[data-pose=run] .run{display:block}
+[data-pose=stand] .man{animation:idle 1s steps(2) infinite}[data-pose=run] .man{animation:idle .25s steps(2) infinite}
+@keyframes idle{to{translate:0 -6px}}
+.man.flip{scale:-1 1}
+.man{transform-origin:50% 100%;position:relative}
+.man svg.greet,.man svg.stand,.man svg.run,.man svg.jump{position:relative;z-index:1}
+.man .gear{display:none;position:absolute;left:-25%;width:150%;height:auto}
+.chute{bottom:106%}.jet{top:45%}
+[data-gear=chute] .man .chute,[data-gear=jet] .man .jet{display:block}
+.fire{animation:fire .12s steps(2) infinite alternate}@keyframes fire{to{translate:0 2px;opacity:.6}}
+.runner.close{position:fixed;z-index:25}
+.hi{transform-box:view-box;transform-origin:12px 14px;animation:hi .35s ease-in-out infinite alternate}
+@keyframes hi{from{rotate:-18deg}to{rotate:20deg}}
+.close .say{left:50%;translate:-50% 0;font-size:16px}
+.say{position:absolute;bottom:calc(100% + 14px);left:0;width:max-content;max-width:210px;padding:10px 12px;background:#fff;border:3px solid #24164A;box-shadow:5px 5px 0 #7C3AED;font:500 11px/1.5 Unbounded,sans-serif;display:none}
+.say.left{left:auto;right:0}.talk .say{display:block}
+@media(max-width:700px){.runner{width:48px;height:69px}}
+[hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}.tabs .btn{cursor:pointer}.tabs .btn:not(.main){background:#ffffff80;color:#6D28D9}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.case{display:flex;flex-direction:column;gap:10px}.case .btn{align-self:flex-start;margin-top:auto}
+.case video{width:100%;aspect-ratio:16/10;border-radius:18px;background:#24164A}
+.pie{width:100%;max-width:400px;margin:auto;overflow:visible}.seg{cursor:pointer}
+.orbit{animation:orbit 6s linear infinite}@keyframes orbit{to{stroke-dashoffset:-150}}
+.ab-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:center;margin-bottom:36px}
+.ab-art>svg:not(.ab-hero){width:100%;display:block;border-radius:24px;border:5px solid #fff;box-shadow:0 20px 44px #6D28D933}
+.ab-art:not(.ab-play) .ab-guy{opacity:0}
+#ab-desk.ab-play .ab-guy{animation:ab-fly 1.6s cubic-bezier(.3,.7,.4,1) backwards}
+@keyframes ab-fly{from{transform:translate(-30px,-45px)}60%{transform:translate(0,-12px)}}
+.ab-jet{opacity:0}.ab-play .ab-jet{animation:ab-jet 1.5s steps(8)}@keyframes ab-jet{0%,90%{opacity:1}}
+.ab-play .ab-hand{animation:ab-type .18s 1.6s steps(2) infinite alternate}.ab-play .ab-hand.ab-b{animation-delay:1.7s}@keyframes ab-type{to{translate:0 1px}}
+.ab-play .ab-code{animation:ab-code 1.4s 1.6s steps(5) infinite backwards}.ab-play .ab-code.ab-b{animation-delay:2.1s}@keyframes ab-code{from{transform:scaleX(0)}}
+.ab-code{transform-box:fill-box;transform-origin:left}
+#ab-class.ab-play .ab-guy{animation:ab-walk 1.8s steps(12) backwards}@keyframes ab-walk{from{transform:translate(30px,0)}}
+.ab-stick{transform-origin:59px 32px}.ab-play .ab-stick{animation:ab-point .7s 1.8s ease-in-out infinite alternate}@keyframes ab-point{to{rotate:14deg}}
+.ab-say{opacity:0}.ab-play .ab-say{animation:ab-say 9s 1.8s infinite}.ab-play .ab-say.s2{animation-delay:4.8s}.ab-play .ab-say.s3{animation-delay:7.8s}
+@keyframes ab-say{0%,30%{opacity:1}34%,100%{opacity:0}}
+.ab-bag{position:relative;height:480px}
+.ab-hero{position:absolute;left:50%;top:52%;width:min(340px,80%);transform:translate(-50%,-50%);overflow:visible;transition:translate .35s}
+.ab-play .ab-hero{animation:ab-land .8s cubic-bezier(.3,1.5,.5,1)}@keyframes ab-land{from{transform:translate(-50%,-110%);opacity:0}}
+.ab-sack{transform-origin:24px 19px;transition:rotate .5s}.ab-dump .ab-sack{rotate:140deg}
+.ab-chip{position:absolute;z-index:2;max-width:40%;padding:12px 16px;border:3px solid #24164A;background:#fff;box-shadow:5px 5px 0 #7C3AED;font:500 11px/1.4 Unbounded,sans-serif;color:#24164A;cursor:pointer;transition:left .5s,top .5s,scale .4s,opacity .4s;animation:fl 4s ease-in-out infinite alternate}
+.ab-hold{animation:none}.ab-in{animation:none;scale:.1;opacity:0;pointer-events:none}
+.ab-count{position:absolute;bottom:0;width:100%;text-align:center;font:500 13px Unbounded,sans-serif}
+.runner.ab-away:not(.close){opacity:0;visibility:hidden}
+.ab-stage{margin:0 0 32px}
+#ab-award.ab-play .ab-guy{animation:ab-fly 1.4s cubic-bezier(.3,.7,.4,1) backwards}
+.ab-crown{transform:translate(26px,-23px)}.ab-cup{transform:translate(-16.5px,-13px)}
+.ab-play .ab-crown{animation:ab-take .8s 1.5s cubic-bezier(.3,1.3,.5,1) backwards}.ab-play .ab-cup{animation:ab-take .8s 2.4s cubic-bezier(.3,1.3,.5,1) backwards}
+@keyframes ab-take{from{transform:translate(0,0)}}
+.ab-p1{opacity:0}.ab-play .ab-p1{animation:ab-show 2.4s}.ab-play .ab-p2{animation:ab-hide 2.4s}@keyframes ab-show{0%,100%{opacity:1}}@keyframes ab-hide{0%,100%{opacity:0}}
+.ab-star{opacity:0;transform-box:fill-box;transform-origin:center}.ab-play .ab-star{animation:ab-star 1.8s infinite}@keyframes ab-star{50%{opacity:1;transform:scale(1.4) rotate(45deg)}}
+.ab-conf{opacity:0}.ab-play .ab-conf{animation:ab-conf 3s linear infinite}@keyframes ab-conf{from{opacity:1;transform:translate(0,0)}to{opacity:1;transform:translate(4px,62px) rotate(20deg)}}
+.ab-flash{opacity:0}.ab-play .ab-flash{animation:ab-flash 2.4s infinite}@keyframes ab-flash{6%{opacity:.95}16%,100%{opacity:0}}
+.ab-office{margin-bottom:24px}
+.ab-client>g{translate:0 0}.ab-go>g,.ab-go{}.ab-go>g{animation:ab-bob .25s steps(2) infinite alternate}@keyframes ab-bob{to{translate:0 -1px}}
+.ab-talk,.ab-gs,.ab-side{opacity:0}.ab-shake .ab-talk,.ab-shake .ab-gs,.ab-turn .ab-side{opacity:1}
+.ab-shake .ab-gf,.ab-turn .ab-front{opacity:0}
+.ab-shake .ab-arm{animation:ab-hands .22s 9 alternate}@keyframes ab-hands{to{translate:0 1.5px}}
+.ab-led{animation:ab-led 1.4s steps(2) infinite alternate}@keyframes ab-led{to{opacity:.2}}
+.ab-type{transform-box:fill-box;transform-origin:left;animation:ab-code 1.8s steps(6) infinite}
+.ab-art>canvas{width:100%;max-width:480px;margin:auto;display:block;image-rendering:pixelated;border-radius:24px;border:5px solid #fff;box-shadow:0 20px 44px #6D28D933}
+.ab-steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.ab-steps .card.ab-on{translate:0 -8px;outline:3px solid #7C3AED;box-shadow:0 22px 40px #7C3AED55}.ab-steps .card{transition:.3s}
+.ab-mailbox{margin:0 0 26px}
+.ab-env{opacity:0}.ab-play .ab-env{animation:ab-env 3.6s linear infinite}
+@keyframes ab-env{0%{opacity:0;transform:translate(0,0)}8%{opacity:1}30%{transform:translate(22px,-15px)}55%{transform:translate(42px,-18px)}80%{transform:translate(63px,-11px)}94%{opacity:1}100%{opacity:0;transform:translate(77px,3px)}}
+.ab-plane{transform:translate(96px,7px)}.ab-play .ab-plane{animation:ab-plane 7s linear infinite}
+@keyframes ab-plane{from{transform:translate(-20px,15px)}30%{transform:translate(35px,6px)}65%{transform:translate(100px,11px)}to{transform:translate(175px,2px)}}
+.ab-wave{opacity:.25}.ab-play .ab-wave{animation:ab-wave 1.5s infinite}@keyframes ab-wave{30%{opacity:1}}
+.ab-flag{transform-box:fill-box;transform-origin:0 100%}.ab-play .ab-flag{animation:ab-flag 1.2s ease-in-out infinite}@keyframes ab-flag{50%{rotate:28deg}}
+.ab-m2{opacity:0}.ab-play .ab-m1{animation:ab-m1 6s steps(1) infinite}.ab-play .ab-m2{animation:ab-m2 6s steps(1) infinite}
+@keyframes ab-m1{50%{opacity:0}}@keyframes ab-m2{50%{opacity:1}}
+#ab-award>svg{aspect-ratio:160/56}
+@media(max-width:700px){#ab-award>svg{aspect-ratio:80/56}}
+.ab-work{grid-template-columns:1fr}
+#ab-run{position:relative;width:100%;max-width:480px;margin:auto;aspect-ratio:6/7}
+#ab-run>canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+@media(min-width:910px){.ab-work{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#ab-run{max-width:none;margin:0;aspect-ratio:auto}}
+/* ===== Святковий режим: сніг, XP, ачівка ===== */
+.snow{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+.hud{position:fixed;left:16px;bottom:16px;z-index:41;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Unbounded,sans-serif}
+.hud button{font-family:inherit;cursor:pointer}
+.snow-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--v);background:#fff;color:#2563EB;font-size:20px;line-height:1}
+.snow-btn[aria-pressed=false]{border-color:#A8A2C0;color:#8C86A3;background:linear-gradient(135deg,#fff 46%,#8C86A3 46% 54%,#fff 54%)}
+.ava{position:relative;width:66px;height:66px;padding:5px;border:0;border-radius:50%;background:conic-gradient(#DB2777 var(--xp,0%),#DDD6FE 0);box-shadow:0 12px 28px #6D28D955}
+.ava>span{display:block;width:100%;height:100%;border-radius:50%;background:#EDE9FE;overflow:hidden}
+.ava svg{width:100%;height:100%;display:block}
+.ava b{position:absolute;left:50%;bottom:-9px;translate:-50% 0;white-space:nowrap;padding:3px 9px;border-radius:99px;background:var(--ink);color:#fff;font-size:10px;line-height:1.5}
+.ava.won{background:conic-gradient(#FACC15 100%,#FACC15 0)}
+.ava.won::after{content:"🏆";position:absolute;right:-8px;top:-8px;font-size:22px}
+.ava.bump{animation:bump .5s}@keyframes bump{40%{scale:1.15}}
+.plus-xp{position:absolute;left:66px;bottom:44px;white-space:nowrap;font-size:14px;font-weight:800;color:#DB2777;text-shadow:0 0 4px #fff,0 0 4px #fff;pointer-events:none;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{translate:0 -44px;opacity:0}}
+.ach{position:absolute;left:82px;bottom:0;width:max-content;max-width:min(270px,calc(100vw - 120px));padding:12px 16px;background:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 #FACC15;font-size:11px;line-height:1.6;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.ach strong{display:block;font-size:13px;color:var(--d)}
+@keyframes pop{from{scale:.4;opacity:0}}
+@media(max-width:700px){.hud{left:10px;bottom:12px}.ava{width:54px;height:54px}.snow-btn{width:36px;height:36px;font-size:17px}}
+@media print{.snow,.hud{display:none}}
+</style>
+</head>
+<body>
+<nav>
+<a href="#top"><b>ШІFT</b></a>
+<div><a href="#about">Про мене</a><a href="#eco">Напрями екосистеми</a><a href="#awards">Досягнення та досвід</a><a href="#cases">Кейси</a><a href="#faq">Питання</a><a href="#contacts">Контакти</a></div>
+<a class="btn main" href="#contacts">Зв’язатися</a>
+</nav>
+
+<header class="hero" id="top">
+<div class="txt">
+<h1><em>ШІFT</em> — екосистема <em>цифрових рішень</em>, <em>освіти</em> та ШІ</h1>
+<p>Привіт! Я Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик та digital-фахівець. Створюю 3D-вебкімнати для сучасних уроків, автоматизую рутину за допомогою нейромереж та допомагаю бізнесу й освітянам переходити на новий технологічний рівень.</p>
+<div class="row"><a class="btn main" href="#eco">Обрати напрям ШІFT</a><a class="btn" href="#about">Дізнатися більше про мене</a></div>
+</div>
+<div class="stage">
+<div class="bot-shadow"></div>
+<div class="photo">
+<i class="bot-antenna"></i><i class="bot-neck" style="--z:-26px"></i><i class="bot-neck" style="--z:-23px"></i><i class="bot-neck" style="--z:-20px"></i><i class="bot-neck" style="--z:-17px"></i><i class="bot-neck" style="--z:-14px"></i><i class="bot-neck" style="--z:-11px"></i><i class="bot-neck" style="--z:-8px"></i><i class="bot-neck" style="--z:-5px"></i><i class="bot-neck" style="--z:-2px"></i><i class="bot-neck" style="--z:1px"></i><i class="bot-neck" style="--z:4px"></i><i class="bot-neck" style="--z:7px"></i><i class="bot-ear l" style="--z:-28px"></i><i class="bot-ear l" style="--z:-25px"></i><i class="bot-ear l" style="--z:-22px"></i><i class="bot-ear l" style="--z:-19px"></i><i class="bot-ear l" style="--z:-16px"></i><i class="bot-ear l" style="--z:-13px"></i><i class="bot-ear l" style="--z:-10px"></i><i class="bot-ear l" style="--z:-7px"></i><i class="bot-ear l" style="--z:-4px"></i><i class="bot-ear l" style="--z:-1px"></i><i class="bot-ear l" style="--z:2px"></i><i class="bot-ear l" style="--z:5px"></i><i class="bot-ear l" style="--z:8px"></i><i class="bot-ear r" style="--z:-28px"></i><i class="bot-ear r" style="--z:-25px"></i><i class="bot-ear r" style="--z:-22px"></i><i class="bot-ear r" style="--z:-19px"></i><i class="bot-ear r" style="--z:-16px"></i><i class="bot-ear r" style="--z:-13px"></i><i class="bot-ear r" style="--z:-10px"></i><i class="bot-ear r" style="--z:-7px"></i><i class="bot-ear r" style="--z:-4px"></i><i class="bot-ear r" style="--z:-1px"></i><i class="bot-ear r" style="--z:2px"></i><i class="bot-ear r" style="--z:5px"></i><i class="bot-ear r" style="--z:8px"></i>
+<i class="bot-layer" style="--z:-48px"></i><i class="bot-layer" style="--z:-46px"></i><i class="bot-layer" style="--z:-44px"></i><i class="bot-layer" style="--z:-42px"></i><i class="bot-layer" style="--z:-40px"></i><i class="bot-layer" style="--z:-38px"></i><i class="bot-layer" style="--z:-36px"></i><i class="bot-layer" style="--z:-34px"></i><i class="bot-layer" style="--z:-32px"></i><i class="bot-layer" style="--z:-30px"></i><i class="bot-layer" style="--z:-28px"></i><i class="bot-layer" style="--z:-26px"></i><i class="bot-layer" style="--z:-24px"></i><i class="bot-layer" style="--z:-22px"></i><i class="bot-layer" style="--z:-20px"></i><i class="bot-layer" style="--z:-18px"></i><i class="bot-layer" style="--z:-16px"></i><i class="bot-layer" style="--z:-14px"></i><i class="bot-layer" style="--z:-12px"></i><i class="bot-layer" style="--z:-10px"></i><i class="bot-layer" style="--z:-8px"></i><i class="bot-layer" style="--z:-6px"></i><i class="bot-layer" style="--z:-4px"></i><i class="bot-layer" style="--z:-2px"></i><i class="bot-layer" style="--z:0px"></i><i class="bot-layer" style="--z:2px"></i><i class="bot-layer" style="--z:4px"></i><i class="bot-layer" style="--z:6px"></i><i class="bot-layer" style="--z:8px"></i><i class="bot-layer" style="--z:10px"></i><i class="bot-layer" style="--z:12px"></i><i class="bot-layer" style="--z:14px"></i><i class="bot-layer" style="--z:16px"></i><i class="bot-layer" style="--z:18px"></i><i class="bot-layer" style="--z:20px"></i><i class="bot-layer" style="--z:22px"></i><i class="bot-layer" style="--z:24px"></i>
+<svg class="bot-face" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="24,0 76,0 71,9 29,9" fill="#F5F3FF"/><polygon points="76,0 100,17 89,22 71,9" fill="#C4B5FD"/><polygon points="100,17 100,70 89,67 89,22" fill="#8B5CF6"/><polygon points="100,70 80,92 73,83 89,67" fill="#6D28D9"/><polygon points="80,92 66,100 62,89 73,83" fill="#5B21B6"/><polygon points="66,100 34,100 38,89 62,89" fill="#4C1D95"/><polygon points="34,100 20,92 27,83 38,89" fill="#6D28D9"/><polygon points="20,92 0,70 11,67 27,83" fill="#A78BFA"/><polygon points="0,70 0,17 11,22 11,67" fill="#C4B5FD"/><polygon points="0,17 24,0 29,9 11,22" fill="#EDE9FE"/></svg>
+<div class="bot-screen">img/oleh.jpg<img src="img/oleh.jpg" alt="Олег Чингаєв" onerror="this.remove()"></div>
+<i class="bot-mouth"></i>
+</div>
+<div data-p="30" style="left:0;top:40px"><span class="badge fl">EdTech</span></div>
+<div data-p="-35" style="right:0;top:220px"><span class="badge fl" style="animation-delay:-2s">AI-інструменти</span></div>
+<div data-p="45" style="left:0;bottom:50px"><span class="badge fl" style="animation-delay:-4s">Digital &amp; Freelance</span></div>
+<div data-p="60" style="right:4%;top:10px;perspective:600px"><div class="cube"><i>ШІ</i><i style="--y:90deg">3D</i><i style="--y:180deg">AI</i><i style="--y:-90deg">&lt;/&gt;</i><i style="--x:90deg">FT</i><i style="--x:-90deg">НУШ</i></div></div>
+<div data-p="-55" style="right:8%;bottom:0"><div class="ball fl" style="--s:90px;--c:#F9A8D4"></div></div>
+</div>
+<div data-p="-90" style="left:45%;top:110px;opacity:.5"><div class="ring"><i></i><i></i><i></i></div></div>
+<div data-p="80" style="left:3%;bottom:30px"><div class="ball fl" style="--s:56px;--c:#7DD3FC"></div></div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div>✦ EdTech ✦ 3D-вебкімнати ✦ ШІ-автоматизація ✦ Методика НУШ ✦ UI/UX дизайн ✦ Гейміфікація ✦ EdTech ✦ 3D-вебкімнати ✦ ШІ-автоматизація ✦ Методика НУШ ✦ UI/UX дизайн ✦ Гейміфікація </div><div>✦ EdTech ✦ 3D-вебкімнати ✦ ШІ-автоматизація ✦ Методика НУШ ✦ UI/UX дизайн ✦ Гейміфікація ✦ EdTech ✦ 3D-вебкімнати ✦ ШІ-автоматизація ✦ Методика НУШ ✦ UI/UX дизайн ✦ Гейміфікація </div></div>
+
+<section id="about">
+<h2 class="rv">Хто я і <em>чим займаюсь</em></h2>
+<div class="ab-row"><div class="ab-art" id="ab-desk"></div>
+<div class="card rv"><h3>Фрилансер і <em>ФОП</em></h3><p>Працюю з комп’ютерними програмами, веб-розробкою та штучним інтелектом і розвиваю екосистему ШІFT як ФОП. Для бізнесу та експертів роблю сайти, дизайн, візуал і впроваджую ШІ-інструменти для економії часу.</p></div></div>
+<div class="ab-row"><div class="card rv"><h3>Вчитель і <em>практик</em></h3><p>Працюю в Ліцеї Нової Галещини (Полтавська область), де щодня тестую цифрові інструменти в реальному навчальному процесі НУШ. Для вчителів створюю готові інтерактивні уроки, які запускаються в один клік без інтернету.</p></div>
+<div class="ab-art" id="ab-class"></div></div>
+<h3 style="text-align:center;margin-top:40px">Що <em>вмію</em></h3>
+<p style="text-align:center">Натискайте на навички, щоб зібрати їх у мішок.</p>
+<div class="ab-art ab-bag" id="ab-skills"></div>
+</section>
+
+<section id="wins">
+<h2 class="rv"><em>Досвід</em> у дії</h2>
+<div class="grid">
+<div class="card rv" style="background-color:#FCE7F38c"><span class="big">100%</span>автономні 3D-вебкімнати: працюють прямо в браузері без інтернету, реєстрацій та платних підписок</div>
+<div class="card rv" style="background-color:#D1FAE58c"><span class="big">45 хв</span>уроки «під ключ» за НУШ: похвилинний сценарій, інтерактив, робочі аркуші та пульт вчителя</div>
+<div class="card rv"><span class="big">10+</span>ШІ-інструментів у роботі: від коміксів і візуалу до веб-додатків та методичних систем</div>
+</div>
+</section>
+
+<section id="awards">
+<h2 class="rv">Мої <em>досягнення</em></h2>
+<div class="ab-art ab-stage" id="ab-award"></div>
+<div class="gal">
+<!-- Нове досягнення: скопіюйте блок <article> і додайте фото img/award-4.jpg -->
+<article class="card case rv"><div class="pic">img/award-1.jpg<img src="img/award-1.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 1</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+<article class="card case rv"><div class="pic">img/award-2.jpg<img src="img/award-2.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 2</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+<article class="card case rv"><div class="pic">img/award-3.jpg<img src="img/award-3.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 3</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+</div>
+</section>
+
+<section id="eco">
+<div data-p="70" style="right:3%;top:40px;perspective:600px"><div class="cube"><i>01</i><i style="--y:90deg">02</i><i style="--y:180deg">03</i><i style="--y:-90deg">ШІ</i><i style="--x:90deg">FT</i><i style="--x:-90deg">+</i></div></div>
+<h2 class="rv">Екосистема <em>напрямів ШІFT</em></h2>
+
+<!-- Новий напрям: скопіюйте блок <article> і змініть картинку, тексти та посилання -->
+<article class="card dir rv">
+<button class="head" aria-expanded="false"><span class="pic">img/freelance.jpg<img src="img/freelance.jpg" alt="" onerror="this.remove()"></span><h3>01. ШІFT.<em>Фриланс</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p><strong>Цифрові та креативні рішення для вашого бізнесу чи проєкту</strong></p><p>Допомагаю підприємцям, експертам та брендам закривати завдання швидко й технологічно. Працюю офіційно (ФОП), дотримуюсь дедлайнів та занурююсь у суть задачі.</p><ul><li>Сучасні лендінги</li><li>Візуальне оформлення</li><li>Робота зі штучним інтелектом</li><li>Автоматизація контенту</li><li>Нестандартні веб-інтерактиви</li></ul><p><strong>Результат:</strong> ваше завдання вирішене швидко й технологічно.</p><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Переглянути портфоліо та замовити →</a></div></div></div>
+</article>
+<article class="card dir rv">
+<button class="head" aria-expanded="false"><span class="pic">img/osvita.jpg<img src="img/osvita.jpg" alt="" onerror="this.remove()"></span><h3>02. ШІFT.<em>Освіта</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p><strong>Інтерактивні 3D-вебкімнати та методичні комплекти для сучасних вчителів</strong></p><p>Авторська освітня платформа з готовими розробками для 5–11 класів: інформатика, виховні години, безпека, медіаграмотність, профорієнтація. Кожна розробка — повноцінна веблабораторія за програмою НУШ.</p><ul><li>3D-моделі</li><li>Таймери</li><li>Фліп-картки</li><li>Розширений конспект</li></ul><p><strong>Результат:</strong> звичайний урок стає захопливою грою.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Відкрити каталог розробок →</a></div></div></div>
+</article>
+<article class="card dir rv">
+<button class="head" aria-expanded="false"><span class="pic">img/kursy.jpg<img src="img/kursy.jpg" alt="" onerror="this.remove()"></span><h3>03. ШІFT.<em>Курси</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p><strong>Практичне навчання ШІ та цифровим навичкам без «води»</strong></p><p>Авторські воркшопи, інтенсиви та гайди для педагогів, фрилансерів і всіх, хто хоче опанувати нейромережі для роботи.</p><ul><li>Створення власних інтерактивних ігор</li><li>Генерація навчального візуалу</li><li>Написання точних промптів</li><li>Делегування рутини ШІ</li></ul><p><strong>Результат:</strong> ви застосовуєте нейромережі у власній роботі.</p><a class="btn main" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Дізнатися про найближчі потоки →</a></div></div></div>
+</article>
+</section>
+
+<section>
+<div data-p="-70" style="left:2%;top:20px;opacity:.5"><div class="ring"><i></i><i></i><i></i></div></div>
+<h2 class="rv">Чому обирають <em>співпрацю</em> зі мною</h2>
+<div class="ab-art ab-office" id="ab-office"></div>
+<div class="why">
+<div class="card rv" style="display:grid;gap:18px;text-align:center"><svg class="pie" viewBox="-140 -105 280 235" role="img" aria-label="Діаграма акцентів у роботі"></svg><p>Співвідношення акцентів у моїй роботі</p></div>
+<div class="card rv"><div class="meter" data-v="30" style="--c:#7C3AED"><b><em>Технологічність</em><span class="pct">30%</span></b><i></i><p>ШІ та сучасні вебінструменти там, де вони справді допомагають.</p></div>
+<div class="meter" data-v="30" style="--c:#DB2777"><b><em>Практичність</em><span class="pct">30%</span></b><i></i><p>Рішення, якими зручно користуватися на уроці та в роботі.</p></div>
+<div class="meter" data-v="20" style="--c:#38BDF8"><b><em>Дизайн</em><span class="pct">20%</span></b><i></i><p>Чисті інтерфейси, що добре виглядають на кожному екрані.</p></div>
+<div class="meter" data-v="20" style="--c:#10B981"><b><em>Результат</em><span class="pct">20%</span></b><i></i><p>Починаю з вашої мети й узгоджую, яким має бути готовий продукт.</p></div>
+</div>
+</div>
+</section>
+
+<section id="cases"><h2 class="rv">Вітрина <em>проєктів</em></h2>
+<div class="tabs"><button class="btn main" data-tab="photo" aria-pressed="true">Фото</button><button class="btn" data-tab="video" aria-pressed="false">Відео</button><button class="btn" data-tab="rooms" aria-pressed="false">Вебкімнати</button></div>
+<div class="gal" id="tab-photo">
+<div class="card case"><div class="pic">img/photo-1.jpg<img src="img/photo-1.jpg" alt="" onerror="this.remove()"></div><h3>Дизайн та <em>афіші</em></h3><p>Візуальне оформлення для проєктів і подій.</p></div>
+<div class="card case"><div class="pic">img/photo-2.jpg<img src="img/photo-2.jpg" alt="" onerror="this.remove()"></div><h3><em>ШІ</em>-візуалізації</h3><p>Зображення та персонажі, створені за допомогою нейромереж.</p></div>
+<div class="card case"><div class="pic">img/case-freelance.jpg<img src="img/case-freelance.jpg" alt="" onerror="this.remove()"></div><h3>Комерційний <em>кейс</em></h3><p>Дизайн, лендінг або ШІ-візуалізація для клієнта.</p></div>
+</div>
+<div class="gal" id="tab-video" hidden>
+<div class="card case"><video controls playsinline preload="none" poster="img/video-1.jpg" src="video/video-1.mp4"></video><h3>Промо<em>ролик</em></h3><p>Відео для проєкту або бренду.</p></div>
+<div class="card case"><video controls playsinline preload="none" poster="img/video-2.jpg" src="video/video-2.mp4"></video><h3>Навчальне <em>відео</em></h3><p>Матеріал для уроку чи курсу.</p></div>
+</div>
+<div class="gal" id="tab-rooms" hidden>
+<div class="card case"><div class="pic">img/case-neurolab.jpg<img src="img/case-neurolab.jpg" alt="" onerror="this.remove()"></div><h3>НейроЛабораторія вибору: <em>Точка неповернення</em></h3><p>Інтерактивна 3D-вебкімната для 8–11 класів з 3D-рентгеном організму та симулятором вибору.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
+<div class="card case"><div class="pic">img/case-chaes.jpg<img src="img/case-chaes.jpg" alt="" onerror="this.remove()"></div><h3>14 грудня — <em>День вшанування</em> ліквідаторів ЧАЕС</h3><p>Мультимедійний освітній веб-квест «під ключ».</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
+</div>
+<div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Портфоліо →</a></div>
+</section>
+<section><h2 class="rv">Як я <em>працюю</em></h2><div class="ab-row ab-work"><div class="ab-art" id="ab-run"></div><div class="grid ab-steps">
+<div class="card rv"><span class="big">01</span><h3>Запит та <em>ідея</em></h3><p>Ви описуєте завдання: сайт, інтерактив для уроку чи консультація.</p></div>
+<div class="card rv"><span class="big">02</span><h3>Прототип і <em>концепція</em></h3><p>Пропоную структуру, візуальний стиль та оптимальні ШІ/веб-інструменти.</p></div>
+<div class="card rv"><span class="big">03</span><h3>Розробка та <em>тестування</em></h3><p>Збираю готовий продукт, перевіряю роботу на різних екранах.</p></div>
+<div class="card rv"><span class="big">04</span><h3>Запуск і <em>підтримка</em></h3><p>Передаю файли або посилання, пояснюю, як користуватися, і залишаюсь на зв’язку.</p></div>
+</div></div></section>
+<section id="faq"><h2 class="rv">Часті <em>запитання</em></h2>
+<article class="card dir q rv"><button class="head" aria-expanded="false"><h3>Чи потрібен інтернет або реєстрація для запуску розробок ШІFT.Освіта?</h3><span class="plus" aria-hidden="true">+</span></button><div class="body"><div><div class="inner"><p>Ні, достатньо відкрити файл у браузері.</p></div></div></div></article>
+<article class="card dir q rv"><button class="head" aria-expanded="false"><h3>Чи працюєте ви офіційно та чи надаєте документи для оплати?</h3><span class="plus" aria-hidden="true">+</span></button><div class="body"><div><div class="inner"><p>Так, я офіційний ФОП, оплата за реквізитами IBAN.</p></div></div></div></article>
+<article class="card dir q rv"><button class="head" aria-expanded="false"><h3>Чи можна замовити вебкімнату або сайт під власну тему?</h3><span class="plus" aria-hidden="true">+</span></button><div class="body"><div><div class="inner"><p>Так, через напрям ШІFT.Фриланс.</p></div></div></div></article>
+<article class="card dir q rv"><button class="head" aria-expanded="false"><h3>Які завдання ви виконуєте на фрилансі?</h3><span class="plus" aria-hidden="true">+</span></button><div class="body"><div><div class="inner"><p>Лендінги, візуальне оформлення, робота зі штучним інтелектом, автоматизація контенту та веб-інтерактиви.</p></div></div></div></article>
+</section>
+
+<section id="contacts">
+<div class="card cta rv">
+<h2>Створімо щось <em>разом</em></h2>
+<div class="ab-art ab-mailbox" id="ab-mail"></div>
+<p>Напишіть мені про ваш проєкт, урок або ідею навчальної програми.</p>
+<div class="row">
+<a class="btn main" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Telegram</a>
+<a class="btn" href="https://www.facebook.com/groups/sh1ft.edu" target="_blank" rel="noopener">Facebook-спільнота</a>
+<a class="btn" href="https://www.instagram.com/sh1ft4u" target="_blank" rel="noopener">Instagram</a>
+<a class="btn" href="https://www.tiktok.com/@sh1ft.4u" target="_blank" rel="noopener">TikTok</a>
+<a class="btn" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Freelancehunt</a>
+</div>
+</div>
+</section>
+<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="420" spreadMethod="reflect"><stop stop-color="#F5B8DC"/><stop offset=".45" stop-color="#D65CF6"/><stop offset=".75" stop-color="#A855F7"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient></svg>
+<button class="up" aria-label="Вгору"><span>↑</span></button>
+<script>
+const tubes=[
+['M-60 120C90 30 170 110 230 220S340 420 470 330','M470 330C580 250 520 140 440 170S380 320 520 330S640 200 660 40'],
+['M660 30C520 40 560 200 430 180S320 40 250 110','M250 110C190 180 320 270 370 200S330 100 240 210S180 390 40 360'],
+['M660 90C560 10 480 30 470 110S580 200 500 250S350 120 290 180','M290 180C230 250 390 320 350 370S220 300 180 340S90 420 0 390'],
+['M660 250C560 380 400 390 330 300S330 130 440 130S530 270 420 290','M420 290C300 310 250 150 190 90S60 40 20 110'],
+['M660 160C600 40 450 40 450 150S590 230 520 130','M520 130C450 40 330 80 360 180S330 330 250 290S240 170 140 190S30 300 -30 250']];
+let tubeNo=0;
+const layer=(d,w,c,o,x)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" transform="translate(${-x} ${-x*1.3})" style="filter:blur(${x*.8}px)"/>`;
+document.querySelectorAll('section h2').forEach((h,i)=>{
+if(i%2&&i!==7)return;
+const left=i%4===2;
+h.closest('section').insertAdjacentHTML('afterbegin',`<svg class="tube" style="${left?'left:0;transform:scaleX(-1)':'right:0'}" viewBox="0 0 600 420" aria-hidden="true">${tubes[tubeNo++%5].map(d=>layer(d,50,'url(#lg)',1,0)+layer(d,32,'#fff',.14,4)+layer(d,16,'#fff',.22,8)).join('')}</svg>`);
+});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const count=(end,draw)=>{if(still)return draw(end);let t0;const step=t=>{t0??=t;const k=Math.min((t-t0)/1400,1);draw(Math.round(end*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const seen=(el,fn)=>new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:.4}).observe(el);
+document.querySelectorAll('.big').forEach(el=>{const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;seen(el,()=>count(+m[1],n=>el.textContent=String(n).padStart(m[1].length,'0')+m[2]))});
+const meters=[...document.querySelectorAll('.meter')],pie=document.querySelector('.pie');
+const cols=meters.map(m=>m.style.getPropertyValue('--c')),names=meters.map(m=>m.querySelector('em').textContent);
+let active=-1,grown=0;
+const at=(a,R)=>`${(Math.cos(a)*R).toFixed(1)} ${(Math.sin(a)*R*.68).toFixed(1)}`;
+pie.innerHTML=`<defs>${cols.map((c,i)=>`<linearGradient id="pg${i}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}</defs>
+<ellipse cy="48" rx="115" ry="68" fill="#6D28D9" opacity=".22" style="filter:blur(14px)"/>
+<ellipse class="orbit" cy="12" rx="132" ry="90" fill="none" stroke="url(#lg)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><g class="segs"></g>
+<text y="12" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="28" fill="#6D28D9"></text><text y="28" text-anchor="middle" font-size="9" fill="#24164A"></text>`;
+const segs=pie.querySelector('.segs'),[num,cap]=pie.querySelectorAll('text');
+const paint=k=>{grown=k;let a=-Math.PI/2;
+const list=meters.map((m,i)=>{const share=m.dataset.v/100*Math.PI*2*k/100,s0=a+.025,e=Math.max(s0+.001,a+share-.025);a+=share;
+const v=Math.round(m.dataset.v*k/100);m.style.setProperty('--w',v+'%');m.querySelector('.pct').textContent=v+'%';return{i,s0,e,v,mid:(s0+e)/2}});
+segs.innerHTML=k?list.sort((x,y)=>Math.sin(x.mid)-Math.sin(y.mid)).map(({i,s0,e,v,mid})=>{
+const big=e-s0>Math.PI?1:0,on=i===active;
+const d=`M${at(s0,112)}A112 76.2 0 ${big} 1 ${at(e,112)}L${at(e,64)}A64 43.5 0 ${big} 0 ${at(s0,64)}Z`;
+let side='';for(let z=24;z>0;z-=2)side+=`<path d="${d}" transform="translate(0 ${z})" fill="${cols[i]}" style="filter:brightness(.68)"/>`;
+return`<g class="seg" data-i="${i}" transform="translate(${on?at(mid,12):'0 0'}) translate(0 ${on?-7:0})">${side}<path d="${d}" fill="url(#pg${i})" stroke="#fff" stroke-width="1.5"/>${v>7?`<text x="${Math.cos(mid)*89}" y="${Math.sin(mid)*60+4}" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="11" fill="#fff" style="paint-order:stroke;stroke:#24164A66;stroke-width:3px">${v}%</text>`:''}</g>`}).join(''):'';
+num.textContent=(active<0?k:meters[active].dataset.v)+'%';cap.textContent=active<0?'мій підхід':names[active]};
+const pick=i=>{if(i!==active&&grown===100){active=i;paint(100)}};
+segs.onpointerover=e=>{const g=e.target.closest('.seg');if(g)pick(+g.dataset.i)};
+pie.onpointerleave=()=>pick(-1);
+meters.forEach((m,i)=>{m.onpointerenter=()=>pick(i);m.onpointerleave=()=>pick(-1)});
+paint(0);seen(pie,()=>count(100,paint));
+const tabs=[...document.querySelectorAll('[data-tab]')];
+tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>{const on=x===t;x.classList.toggle('main',on);x.setAttribute('aria-pressed',on);document.getElementById('tab-'+x.dataset.tab).hidden=!on});
+document.querySelectorAll('video').forEach(v=>v.pause())});
+const up=document.querySelector('.up');
+const prog=()=>{const max=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--sp',(max?scrollY/max*100:0)+'%');up.classList.toggle('on',scrollY>400)};
+addEventListener('scroll',prog,{passive:true});prog();
+up.onclick=()=>scrollTo({top:0,behavior:still?'auto':'smooth'});
+</script>
+
+<script>
+document.documentElement.classList.add('js');
+document.querySelectorAll('.head').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',b.parentNode.classList.toggle('open')));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+let mx=0,my=0,wait=false;
+const items=document.querySelectorAll('[data-p]');
+const move=()=>{wait=false;items.forEach(el=>{
+const r=el.parentElement.getBoundingClientRect(),k=el.dataset.p/100;
+const s=(r.top+Math.min(r.height,400)/2-innerHeight/2)*k*.3;
+el.style.translate=`${mx*k*50}px ${s+my*k*50}px`;});};
+const ask=()=>{if(!wait){wait=true;requestAnimationFrame(move)}};
+addEventListener('scroll',ask,{passive:true});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;ask()}});
+document.querySelectorAll('.grid .card').forEach(c=>{
+c.onpointermove=e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();
+c.style.transform=`perspective(700px) rotateY(${((e.clientX-r.left)/r.width-.5)*12}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*12}deg)`;};
+c.onpointerleave=()=>c.style.transform='';
+});
+move();
+}
+</script>
+<div class="runner" aria-hidden="true"><div class="say"></div><div class="man"></div></div>
+<script>
+(()=>{
+const r=document.querySelector('.runner'),man=r.querySelector('.man'),say=r.querySelector('.say');
+const C={h:'#442415',s:'#FFC9A0',k:'#111318',b:'#27160D',j:'#2B2F3A',g:'#34D35E',w:'#fff',p:'#3B4A8C',e:'#22C55E'};
+const head=['....h..h..h','...hhhhhhhhh','..hhhhhhhhhhh','..hhhhhhhhhhhh','..hhsssssssshh','..hssssssssss','..kkkkkkkkkkkk','..skwkksskwkks','..skkkksskkkks','..sssssssssss','..bsswwwwwssb','...bbbbbbbbb','......ssss'];
+const body=['....jgkkkkgj','..jjjgkkkkgjjj','..jjjgkkkkgjjj','..jjjgkkkkgjjj','..jj.gkkkkg.jj','..ss.jjjjjj.ss'];
+const half=['....jgkkkkgj','..jjjgkkkkgj','..jjjgkkkkgj','..jjjgkkkkgj','..jj.gkkkkg','..ss.jjjjjj'];
+const up=['ss..jgkkkkgj..ss','jj..jgkkkkgj..jj','.jjjjgkkkkgjjjj','..jjjgkkkkgjjj','....jgkkkkgj','....jjjjjjjj'];
+const still=['.....pppppp','.....pp..pp','.....pp..pp','....eee..eee'];
+const poses={stand:[...body,...still],greet:[...half,...still],
+run:[...body,'....pppppppp','...pp....pp','..pp......pp','..ee......eee'],
+jump:[...up,'...pppppppppp','..eepp....ppee','..ee........ee']};
+const box=(a,c)=>a.map(([x,y,w,h,f])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f||c}"/>`).join('');
+const robot=box([[7.8,13.3,.4,.8],[7.6,13,.8,.5,'#EF4444'],[6.5,14,3,2.1],[6.1,14.6,.4,.9],[9.5,14.6,.4,.9],[6.9,14.5,.8,.7,'#22D3EE'],[8.3,14.5,.8,.7,'#22D3EE'],[7.1,15.5,1.8,.25,'#334155'],[6.9,16.4,2.2,1.5],[7.6,16.8,.8,.7,'#FACC15']],'#E2E8F0');
+const hat=box([[3,-.4,10,1.1],[4,-1.4,9,1.05],[5,-2.4,8,1.05],[8,-3.4,5,1.05]],'#DC2626')+box([[2,.6,12,1.5],[12.4,-3,2.2,2.2]],'#fff')+box([[2,1.7,12,.4]],'#CBD5E1');
+const hand=`<g class="hi">${box([[11,13,2,2],[12,12,2,2],[13,11,2,2],[14,10,2,2],[15,9,2,2]],'#2B2F3A')}${box([[15,6.6,3,2.5],[15,5.7,.7,1],[16.1,5.4,.7,1.3],[17.2,5.7,.7,1],[14.3,7.6,.8,.9]],'#FFC9A0')}</g>`;
+man.innerHTML=Object.entries(poses).map(([n,legs])=>`<svg class="${n}" viewBox="0 0 16 23" shape-rendering="crispEdges">${[...head,...legs].map((row,y)=>[...row].map((c,x)=>C[c]?`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${C[c]}"/>`:'').join('')).join('')}${robot}${hat}${n==='greet'?hand:''}</svg>`).join('');
+man.insertAdjacentHTML('beforeend','<svg class="gear chute" viewBox="0 0 24 18" shape-rendering="crispEdges"><rect x="8" y="0" width="8" height="2" fill="#DB2777"/><rect x="4" y="2" width="16" height="2" fill="#DB2777"/><rect x="2" y="4" width="20" height="2" fill="#7C3AED"/><rect x="0" y="6" width="24" height="3" fill="#7C3AED"/><rect x="8" y="2" width="8" height="7" fill="#F9A8D4"/><rect x="2" y="9" width="1" height="3" fill="#24164A"/><rect x="4" y="12" width="1" height="3" fill="#24164A"/><rect x="6" y="15" width="1" height="3" fill="#24164A"/><rect x="21" y="9" width="1" height="3" fill="#24164A"/><rect x="19" y="12" width="1" height="3" fill="#24164A"/><rect x="17" y="15" width="1" height="3" fill="#24164A"/></svg><svg class="gear jet" viewBox="0 0 24 20" shape-rendering="crispEdges"><rect x="1" y="0" width="5" height="12" fill="#94A3B8"/><rect x="18" y="0" width="5" height="12" fill="#94A3B8"/><rect x="2" y="2" width="3" height="2" fill="#EF4444"/><rect x="19" y="2" width="3" height="2" fill="#EF4444"/><rect x="2" y="12" width="3" height="2" fill="#334155"/><rect x="19" y="12" width="3" height="2" fill="#334155"/><g class="fire"><rect x="1" y="14" width="5" height="3" fill="#F97316"/><rect x="2" y="17" width="3" height="3" fill="#FACC15"/></g><g class="fire"><rect x="18" y="14" width="5" height="3" fill="#F97316"/><rect x="19" y="17" width="3" height="3" fill="#FACC15"/></g></svg>');
+window.guySprite=man.querySelector('.stand').innerHTML;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){r.remove();return}
+const words=['Йо! Ледве за тобою встигаю!','Урок без крейди, зате з 3D!','Ctrl+S — моя суперсила!','Є ідея? Пиши в Telegram!','404: нудьгу не знайдено','Нейромережа каже, що я красунчик','Ей, не лоскочи пікселі!','Дзвінок для вчителя!','Ще один скрол — і я без ніг!','+100 XP за цікавість!','З прийдешніми святами!','Шапка гріє навіть пікселі!'];
+let el=null,at=.8,from={x:innerWidth,y:0},now={...from},t0=0,checked=0,next=0,hover=false,last=-1,timer,idle=performance.now(),close=false,done=false,z=1;
+const D=1100;
+const talk=()=>{let i;do i=Math.random()*words.length|0;while(i===last);last=i;say.textContent=words[i];
+say.classList.toggle('left',now.x>innerWidth/2);r.classList.add('talk');clearTimeout(timer)};
+const hush=()=>{hover=false;timer=setTimeout(()=>r.classList.remove('talk'),900)};
+man.onpointerenter=e=>{if(!close&&e.pointerType==='mouse'){hover=true;talk()}};
+man.onpointerleave=e=>{if(!close&&e.pointerType==='mouse')hush()};
+man.onpointerup=e=>{if(close){idle=performance.now();back(idle);done=true;return}if(e.pointerType!=='mouse'){talk();hush();timer=setTimeout(()=>r.classList.remove('talk'),2500)}};
+const back=t=>{close=done=false;r.classList.remove('talk','close');el=null;from={...now};t0=t;checked=t};
+const act=e=>{idle=performance.now();done=false;if(close&&(e.type==='scroll'||idle-t0>900))back(idle)};
+['scroll','pointermove','pointerdown','keydown','wheel','touchstart'].forEach(n=>addEventListener(n,act,{passive:true}));
+const visible=()=>[...document.querySelectorAll('.photo,.card')].filter(c=>{const t=c.getBoundingClientRect().top;return t-r.offsetHeight>60&&t<innerHeight-30});
+const near=()=>Math.min(innerHeight*.95/r.offsetHeight,innerWidth*.85/r.offsetWidth);
+const spot=()=>{const w=r.offsetWidth,h=r.offsetHeight;if(close)return{x:(innerWidth-w)/2,y:scrollY+innerHeight*.2+near()*h-h};if(!el)return{x:innerWidth-w-12,y:scrollY+innerHeight-h-90};
+const q=el.getBoundingClientRect();return{x:q.left+(q.width-w)*at,y:q.top+scrollY-h+5}};
+const frame=t=>{
+if(!close&&!done&&t-idle>12000&&![...document.querySelectorAll('video')].some(v=>!v.paused)){close=done=true;hover=false;clearTimeout(timer);from={...now};t0=t;
+say.textContent='Як справи?)';say.classList.remove('left');r.classList.add('talk','close')}
+else if(close&&t-t0>6000){back(t);done=true}
+if(!close&&t-checked>250&&t-t0>D){checked=t;
+const list=visible(),lost=!list.includes(el),bored=!hover&&t>next;
+if((lost&&(list.length||el))||bored){
+const other=list.filter(c=>c!==el),pool=other.length?other:list;
+el=pool[Math.random()*pool.length|0]||null;at=.05+Math.random()*.9;
+from={x:now.x,y:Math.max(scrollY-140,Math.min(now.y,scrollY+innerHeight))};t0=t;next=t+2800+Math.random()*3000}}
+const p=spot(),k=Math.min((t-t0)/D,1),dy=p.y-from.y,ease=k*k*(3-2*k);
+const gear=k<1&&!close?(dy>40?'chute':dy<-40?'jet':''):'';
+now={x:from.x+(p.x-from.x)*ease,y:from.y+dy*ease-(gear?0:Math.sin(Math.PI*k)*110)};
+r.dataset.gear=gear;
+z+=((close?near():1)-z)*.08;
+man.style.transform=`scale(${z})`;say.style.bottom=`calc(${z*117}% + 14px)`;
+r.style.transform=`translate(${Math.round(now.x/4)*4}px,${Math.round((close?now.y-scrollY:now.y)/4)*4}px)`;
+r.dataset.pose=close?'greet':k<1?'jump':t-t0<1100?'run':'stand';
+if(k<1)man.classList.toggle('flip',p.x<from.x);
+requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(()=>{
+const R=(x,y,w,h,f,c='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" class="${c}"/>`;
+const guy=(x,y,k=1)=>`<svg x="${x}" y="${y}" width="${16*k}" height="${23*k}" viewBox="0 0 16 23" overflow="visible">${window.guySprite}</svg>`;
+const scene=(body,label)=>`<svg viewBox="0 0 80 56" shape-rendering="crispEdges" role="img" aria-label="${label}">${body}</svg>`;
+const desk=document.getElementById('ab-desk'),cls=document.getElementById('ab-class'),bag=document.getElementById('ab-skills');
+desk.innerHTML=scene(R(0,0,80,56,'#EDE9FE')+R(0,44,80,12,'#C4B5FD')
++R(5,6,18,15,'#fff')+R(6,7,16,13,'#7DD3FC')+R(13,7,1,13,'#fff')+R(9,10,5,2,'#fff')
++R(62,7,12,9,'#7C3AED')+'<text x="68" y="13" text-anchor="middle" font-size="4" font-weight="700" fill="#fff">ФОП</text>'
++R(29,17,18,25,'#DB2777')+R(31,19,14,21,'#F472B6')
++`<g class="ab-guy">${guy(30,17)}<g class="ab-jet">${R(29,37,3,5,'#F97316')+R(44,37,3,5,'#F97316')}</g></g>`
++R(8,37,64,3,'#92592F')+R(11,40,3,13,'#6B3F20')+R(66,40,3,13,'#6B3F20')+R(14,40,52,8,'#A96B3A')
++R(31,30,14,8,'#94A3B8')+R(36,32,4,3,'#22C55E')+R(29,37,18,1,'#475569')
++R(25,35,4,2,'#FFC9A0','ab-hand')+R(47,35,4,2,'#FFC9A0','ab-hand ab-b')
++R(52,20,22,15,'#24164A')+R(53,21,20,13,'#111827')+R(55,23,9,1,'#4ADE80','ab-code')+R(57,25,13,1,'#38BDF8','ab-code ab-b')+R(57,27,8,1,'#F472B6','ab-code')+R(55,29,12,1,'#FACC15','ab-code ab-b')+R(61,35,4,2,'#475569')
++R(16,33,4,4,'#fff')+R(20,34,1,2,'#fff')+R(10,31,4,6,'#EA580C')+R(9,26,3,6,'#16A34A')+R(12,28,4,4,'#22C55E'),'Піксельний Олег працює за комп’ютером');
+const pupil=(x,h,c)=>R(x+1,39,6,6,h)+R(x+2,44,4,2,'#FFC9A0')+R(x,46,8,6,c)+R(x-2,49,12,2,'#92592F')+R(x-1,51,1,5,'#6B3F20')+R(x+8,51,1,5,'#6B3F20');
+cls.innerHTML=scene(R(0,0,80,56,'#FEF3C7')+R(0,40,80,16,'#E7C9A0')
++R(3,4,52,30,'#92592F')+R(5,6,48,26,'#166534')
++'<g fill="#fff" font-weight="700" text-anchor="middle"><text x="29" y="14" font-size="5">ШІ + НУШ</text><text x="29" y="22" font-size="4">&lt;/&gt; 3D-урок</text><text class="ab-say s1" x="29" y="29" font-size="3">Сьогодні створимо гру!</text><text class="ab-say s2" x="29" y="29" font-size="3">Хто напише промпт?</text><text class="ab-say s3" x="29" y="29" font-size="3">Крутимо 3D-модель!</text></g>'
++`<g class="ab-guy">${guy(56,16,1.2)}<path class="ab-stick" d="M59 32L47 21" stroke="#FACC15" stroke-width="1.2"/></g>`
++pupil(5,'#5B3A1E','#3B82F6')+pupil(19,'#111827','#EC4899')+pupil(33,'#D97706','#22C55E')+pupil(47,'#7C2D12','#8B5CF6'),'Піксельний вчитель біля дошки розповідає учням');
+const skills=['HTML5 / CSS3 / JS','Промпт-інжиніринг та ШІ','Методика НУШ','Гейміфікація','UI/UX дизайн','Контент для соцмереж'];
+const spots=[[2,6],[62,2],[0,40],[68,36],[5,72],[60,76]];
+bag.innerHTML=`<svg class="ab-hero" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">${guy(2,2)}<g class="ab-sack">${R(22,11,4,3,'#B7791F')+R(21,13,6,1,'#24164A')+R(19,14,10,2,'#D69E45')+R(17,16,14,9,'#D69E45')+R(19,25,10,1,'#B7791F')}<text x="24" y="21.5" text-anchor="middle" font-size="3.6" font-weight="800" fill="#24164A">SKILLS</text></g></svg><p class="ab-count" aria-live="polite"></p>`;
+const count=bag.querySelector('.ab-count'),hero=bag.querySelector('.ab-hero');let got=0,busy=false;
+const show=()=>count.textContent=`У мішку: ${got} / ${skills.length}`;show();
+const chips=skills.map((name,i)=>{const c=document.createElement('button');c.type='button';c.className='ab-chip';c.textContent=name;
+const home=()=>{c.style.left=spots[i][0]+'%';c.style.top=spots[i][1]+'%';c.classList.remove('ab-in','ab-hold');c.disabled=false};home();c.home=home;c.style.animationDelay=-i*.7+'s';
+c.onclick=()=>{if(busy)return;c.disabled=true;hero.style.translate=(spots[i][0]<50?-30:30)+'px -14px';c.classList.add('ab-hold');c.style.left='calc(50% - 50px)';c.style.top='38%';
+setTimeout(()=>{hero.style.translate='';c.classList.add('ab-in');c.style.left='58%';c.style.top='62%';got++;show();
+if(got===skills.length){busy=true;count.textContent='Усі навички зібрано! Висипаю…';setTimeout(()=>hero.classList.add('ab-dump'),600);
+setTimeout(()=>{chips.forEach(x=>x.home());got=0;show()},1300);setTimeout(()=>{hero.classList.remove('ab-dump');busy=false},2200)}},500)};
+bag.appendChild(c);return c});
+const run=document.querySelector('.runner'),seen=new Set();
+const io=new IntersectionObserver(es=>{es.forEach(e=>{const on=e.intersectionRatio>=.35;e.target.classList.toggle('ab-play',on);on?seen.add(e.target):seen.delete(e.target)});run&&run.classList.toggle('ab-away',seen.size>0)},{threshold:[0,.35]});
+const awd=document.getElementById('ab-award');
+const star=(x,y,d)=>`<path class="ab-star" style="animation-delay:${d}s" d="M${x} ${y-3}l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#FACC15"/>`;
+let conf='';for(let i=0;i<68;i++)conf+=`<rect class="ab-conf" x="${(i*23)%158-39}" y="-3" width="1.4" height="2.2" fill="${['#F472B6','#38BDF8','#FACC15','#4ADE80','#A78BFA'][i%5]}" style="animation-delay:${2.6+(i%11)*.27}s;animation-duration:${2.4+(i%4)*.4}s"/>`;
+const up=document.querySelector('.runner .greet'),upArt=up?up.innerHTML.replace('class="hi"',''):window.guySprite;
+awd.innerHTML=scene(R(-40,0,160,56,'#2E1A5E')+R(-40,0,7,48,'#7C3AED')+R(113,0,7,48,'#7C3AED')+R(-38,0,2,48,'#6D28D9')+R(116,0,2,48,'#6D28D9')+R(-40,48,160,8,'#4C2A8C')
++R(-23,40,11,2,'#DB2777')+R(-21,42,7,6,'#A78BFA')+R(-21,28,2,5,'#38BDF8')+R(-16,28,2,5,'#DB2777')+R(-19.5,31,4,3,'#7C3AED')+R(-21,33,7,7,'#FACC15')+R(-19,35,3,3,'#F59E0B')
++R(92,40,11,2,'#DB2777')+R(94,42,7,6,'#A78BFA')+R(91,29,13,11,'#D69E45')+R(92,30,11,9,'#fff')+R(94,32,7,1,'#7C3AED')+R(94,34,7,1,'#94A3B8')+R(94,36,4,1,'#94A3B8')+R(99,35.5,3,3,'#DB2777')
++star(-22,12,.4)+star(-9,24,1.5)+star(101,11,.2)+star(90,22,.8)
++'<path d="M32 0H48L60 48H20Z" fill="#fff" opacity=".1"/>'
++R(24,47,32,3,'#FACC15')+R(27,50,26,6,'#D69E45')+R(8,40,11,2,'#DB2777')+R(10,42,7,6,'#A78BFA')+R(61,40,11,2,'#DB2777')+R(63,42,7,6,'#A78BFA')
++`<g class="ab-guy"><g class="ab-p1">${guy(30,19.5,1.2)}</g><g class="ab-p2"><svg x="30" y="19.5" width="19.2" height="27.6" viewBox="0 0 16 23" overflow="visible">${upArt}</svg></g></g>`
++`<g class="ab-crown">${R(8,37,11,3,'#FACC15')+R(8,33,2,4,'#FACC15')+R(12.5,32,2,5,'#FACC15')+R(17,33,2,4,'#FACC15')+R(13,38,1,1,'#EF4444')+R(9.5,38,1,1,'#38BDF8')+R(16.5,38,1,1,'#38BDF8')}</g>`
++`<g class="ab-cup">${R(62,28,9,6,'#FBBF24')+R(63.5,34,6,2,'#F59E0B')+R(65.5,36,2,2,'#FBBF24')+R(63.5,38,6,2,'#B45309')+R(60,29,2,1,'#FBBF24')+R(60,30,1,2,'#FBBF24')+R(60,32,2,1,'#FBBF24')+R(71,29,2,1,'#FBBF24')+R(72,30,1,2,'#FBBF24')+R(71,32,2,1,'#FBBF24')+R(63.5,29,1,4,'#FEF3C7')}</g>`
++star(16,10,0)+star(64,9,.5)+star(24,25,.9)+star(60,21,1.3)+star(13,29,.3)+star(68,36,1.1)+conf
++[[10,17],[70,15],[12,45],[69,46]].map(([x,y],i)=>`<g class="ab-flash" style="animation-delay:${2.8+i*.6}s">${R(x-4,y-.5,8,1,'#fff')+R(x-.5,y-4,1,8,'#fff')+R(x-2,y-2,4,4,'#fff')}</g>`).join(''),'Піксельний Олег одягає корону й піднімає кубок');
+const stageSvg=awd.querySelector('svg');stageSvg.setAttribute('viewBox','-40 0 160 56');stageSvg.setAttribute('preserveAspectRatio','xMidYMid slice');
+const off=document.getElementById('ab-office');
+const slots=[58,78,98],deal=30,rand=a=>a[Math.random()*a.length|0];
+const paint=(rows,c,dy)=>rows.map((row,y)=>[...row].map((ch,i)=>c[ch]?R(i,y+dy,1.03,1.03,c[ch]):'').join('')).join('');
+const profile=(c,me,dy)=>paint([me?'.....h.h.h':'','....hhhhhhhh','...hhhhhhhhhh','...hhhhhhhhhh','...hhhhsssss','...hhssssssss',me?'...hhkkkkkkkk':'...hhssssksss',me?'...hssssskkkk':'...hsssssssss','...hssssssssss','....sssssssss',me?'....bbbbwwwb':'....sssswwws',me?'.....bbbbbbb':'.....sssssss','......sss','.....jjjjg','.....jjjjg','.....jjjjg','.....jjjjg','.....jjjjg','.....jjjjg','......pppp','......pppp','......pppp','......eeeee'],c,dy)
++(me?R(4,dy-1,9,1.05,'#DC2626')+R(4,dy-2,7,1.05,'#DC2626')+R(3,dy-3,5,1.05,'#DC2626')+R(3,dy,11,1.6,'#fff')+R(1,dy-3.4,2.4,2.4,'#fff'):'')
++`<g class="ab-arm">${R(7,dy+14,3,3,c.a)+R(9,dy+15,5,2,c.a)+R(13,dy+15,3,2,c.s)}</g>`;
+const me={h:'#442415',s:'#FFC9A0',k:'#111318',b:'#27160D',w:'#fff',j:'#2B2F3A',g:'#34D35E',p:'#3B4A8C',e:'#22C55E',a:'#1B1E27'};
+const led=(x,y,c,d)=>`<rect class="ab-led" style="animation-delay:${d}s" x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;
+let racks='';for(let i=0;i<7;i++)racks+=R(2,13+i*4,9,3,'#312E5C')+led(3,14+i*4,'#4ADE80',i*.3)+led(5,14+i*4,'#38BDF8',i*.5)+led(9,14+i*4,'#F472B6',i*.2);
+const nodes=[[64,8],[64,14],[72,6],[72,11],[72,16],[80,8],[80,14],[87,11]];
+const net=nodes.map(([x,y],i)=>nodes.filter(n=>n[0]>x&&n[0]-x<9).map(([X,Y])=>`<path d="M${x} ${y}L${X} ${Y}" stroke="#7C3AED" stroke-width=".3"/>`).join('')).join('')+nodes.map(([x,y],i)=>led(x-1,y-1,i%2?'#38BDF8':'#F472B6',i*.25).replace('width="1" height="1"','width="2" height="2"')).join('');
+off.innerHTML=`<svg viewBox="0 0 120 52" shape-rendering="crispEdges" role="img" aria-label="Піксельний Олег приймає клієнтів в офісі ШІ-розробника">${R(0,0,120,52,'#4C3F91')+R(0,42,120,10,'#2A2154')
++[0,1,2,3,4,5,6,7].map(i=>R(i*16,42,.4,10,'#4C3F91')).join('')+R(0,46,120,.4,'#4C3F91')
++R(1,11,11,31,'#1E1B3A')+racks
++R(58,3,34,18,'#111827')+net
++R(95,6,22,16,'#111827')+[9,12,15,18].map((y,i)=>R(97+i%2*2,y,12-i%3*2,1,['#4ADE80','#38BDF8','#F472B6','#FACC15'][i],'ab-type')).join('')
++R(96,32,22,2,'#92592F')+R(98,34,1,8,'#6B3F20')+R(115,34,1,8,'#6B3F20')+R(101,25,11,7,'#111827')+R(102,26,9,5,'#22D3EE')+R(105,31,3,1,'#94A3B8')+R(113,29,3,3,'#fff')
++R(46,9,8,1,'#92592F')+R(48,4,5,5,'#E2E8F0')+led(49,6,'#22D3EE',0)+led(51,6,'#22D3EE',0)+R(50,3,1,1,'#EF4444')}
+<text x="29" y="5" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="3.6" fill="#F9A8D4">&lt;ШІFT AI LAB/&gt;</text>
+<g class="ab-queue"></g><g class="ab-gf">${guy(16,21)}</g><g class="ab-gs"><g transform="translate(16 0)">${profile(me,true,21)}</g></g>
+<g class="ab-talk">${R(5,6,50,11,'#24164A')+R(6,7,48,9,'#fff')+R(22,17,3,2,'#24164A')}<text x="30" y="13" text-anchor="middle" font-family="Unbounded" font-size="3.4" font-weight="500" fill="#24164A"></text></g></svg>`;
+const queue=off.querySelector('.ab-queue'),words=off.querySelector('.ab-talk text');
+const client=x=>{const c={h:rand(['#111827','#D97706','#7C2D12','#FACC15','#9CA3AF','#DB2777']),s:rand(['#FFC9A0','#E8A77C','#B97A55']),j:rand(['#3B82F6','#EC4899','#F97316','#14B8A6','#EF4444','#8B5CF6']),p:rand(['#1F2937','#3B4A8C','#78716C']),k:'#111318',w:'#fff'};
+const long=Math.random()<.5,side=long?'h':'.';
+const rows=['','....hhhhhhhh','...hhhhhhhhhh','...hssssssssh',`...${side}skssssks${side}`,`...${side}ssssssss${side}`,`...${side}sswwwwss${side}`,`...${side}.ssssss.${side}`,'.......ss','.....jjjjjj','....jjjjjjjj','...jjjjjjjjjj','...jj.jjjj.jj','...jj.jjjj.jj','...ss.jjjj.ss','......jjjj','.....pppppp','.....pp..pp','.....pp..pp','.....pp..pp','.....pp..pp','....kkk..kkk'];
+const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ab-client');g.color=c.j;
+g.innerHTML=`<g><g class="ab-front">${paint(rows,c,20)}</g><g class="ab-side"><g transform="translate(16 0) scale(-1 1)">${profile({...c,e:'#111318',g:c.j,a:'#64748B'},false,20)}</g></g></g>`;
+g.style.transform=`translate(${x}px,0)`;queue.appendChild(g);return g};
+let line=slots.map(client),said='';
+const wait=ms=>new Promise(f=>setTimeout(f,ms));
+const move=(g,x,ms)=>{g.classList.add('ab-go');g.getBoundingClientRect();g.style.transition=`transform ${ms}ms linear`;g.style.transform=`translate(${x}px,0)`;setTimeout(()=>g.classList.remove('ab-go'),ms)};
+(async()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+for(;;){await wait(500);if(!off.classList.contains('ab-play'))continue;
+const c=line.shift(),next=client(125);line.push(next);
+c.parentNode.appendChild(c);move(c,deal,1100);line.forEach((g,i)=>move(g,slots[i],1300));
+await wait(1200);c.classList.add('ab-turn');
+let w;do w=rand(['Домовились!','Буде зроблено!','Беру в роботу!','Дедлайн прийнято!','Зробимо красиво!','З ШІ буде швидше!','Чудова ідея!','По руках!']);while(w===said);words.textContent=said=w;
+off.classList.add('ab-shake');await wait(2000);off.classList.remove('ab-shake');c.classList.remove('ab-turn');
+move(c,-22,1700);await wait(1700);c.remove()}})();
+const run3d=document.getElementById('ab-run');
+const cv=document.createElement('canvas');cv.width=240;cv.height=280;cv.setAttribute('role','img');cv.setAttribute('aria-label','Піксельний Олег біжить етапами проєкту: запит, прототип, розробка, запуск, фініш');run3d.appendChild(cv);
+const g=cv.getContext('2d'),tiles=[...document.querySelectorAll('.ab-steps .card')];
+const stages=['ЗАПИТ','ПРОТОТИП','РОЗРОБКА','ЗАПУСК'],sky=['#38BDF8','#A78BFA','#F472B6','#FB923C','#4ADE80'];
+let lift=0,shown=[1.2,0];
+const HY=80,FY=236,rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))};
+const proj=z=>{const k=1/(1+Math.max(z,-.35)*1.3);return{k,y:HY+(FY-HY)*k}};
+const label=(t,x,y,size,c)=>{g.font=`800 ${size}px Unbounded,sans-serif`;g.textAlign='center';g.fillStyle=c;g.fillText(t,x,y)};
+const runnerBack=(x,y,step,air)=>{const r=(a,b,w,h,c)=>rect(x+a*4,y+b*4,w*4,h*4,c);
+const l=air?3:step?4:2,q=air?3:step?2:4;
+r(-3,-l-2,2,l,'#3B4A8C');r(1,-q-2,2,q,'#3B4A8C');r(-3,-2,2,1,'#22C55E');r(1,-2,2,1,'#22C55E');
+r(-4,-13,8,7,'#2B2F3A');r(-4,-13,1,7,'#34D35E');r(3,-13,1,7,'#34D35E');
+r(-6,-13+(air?-3:step),2,5,'#1B1E27');r(4,-13+(air?-3:1-step),2,5,'#1B1E27');r(-6,-8+(air?-3:step),2,1,'#FFC9A0');r(4,-8+(air?-3:1-step),2,1,'#FFC9A0');
+r(-1,-14,2,1,'#FFC9A0');r(-4,-20,8,6,'#442415');r(-3,-21,1,1,'#442415');r(0,-22,1,2,'#442415');r(2,-21,1,1,'#442415');r(-5,-17,1,2,'#FFC9A0');r(4,-17,1,2,'#FFC9A0');r(-5,-18,10,1,'#111318');
+r(-4,-22,8,1,'#DC2626');r(-3,-23,7,1,'#DC2626');r(-2,-24,6,1,'#DC2626');r(0,-25,4,1,'#DC2626');r(-5,-21,10,2,'#fff');r(3,-26,2,2,'#fff');
+label('ШІ',x,y-34,11,'#4ADE80')};
+const frame=(t,clock)=>{const fin=10.8,run=Math.min(t,fin),done=t>fin;
+const stage=Math.min(4,stages.filter((_,i)=>run>2+i*2.2).length);
+shown=[t,clock];g.setTransform(1,0,0,1,0,lift);rect(0,-lift,240,cv.height,sky[stage]);rect(0,HY-14,240,14,'#ffffff55');
+rect(0,HY,240,200,'#2A2154');
+g.fillStyle='#6B5FA8';g.beginPath();g.moveTo(108,HY);g.lineTo(132,HY);g.lineTo(290,280);g.lineTo(-50,280);g.fill();
+for(let n=9;n>=0;n--){const z=n*.7-(run*1.9)%.7,p=proj(z),k=p.k;
+rect(120-2*k,p.y,4*k+1,18*k*k+1,'#FFFFFF');
+for(const side of[-1,1]){const x=120+side*165*k,h=(n+Math.floor(run*1.9/.7))%2?120:80;
+rect(x-22*k,p.y-h*k,44*k,h*k,['#312E81','#4C1D95','#831843','#7C2D12','#14532D'][stage]);
+for(let w=0;w<3;w++)rect(x-14*k,p.y-h*k+(12+w*22)*k,28*k,9*k,w%2?'#FDE68A':'#A5F3FC')}}
+const me=()=>{let air=0;for(let i=0;i<4;i++){const d=t-(2+i*2.2);if(Math.abs(d)<.45)air=Math.cos(d/.45*Math.PI/2)*62}
+rect(98,FY-3,44,6,'#00000044');runnerBack(120,FY-air,done?0:(clock*7|0)%2,air>8)};
+const wall=(z,i)=>{const p=proj(z),k=p.k,w=140*k,h=32*k;rect(120-w/2,p.y-h,w,h,'#24164A');rect(120-w/2+3*k,p.y-h+3*k,w-6*k,h-6*k,'#FACC15');label(stages[i],120,p.y-h/2+5*k,Math.max(5,14*k),'#24164A')};
+const fz=(fin-run)*1.9;if(fz<7){const p=proj(fz),k=p.k;for(let c=0;c<12;c++)rect(120-90*k+c*15*k,p.y-6*k,15*k,6*k,c%2?'#fff':'#111318');
+rect(120-92*k,p.y-110*k,6*k,110*k,'#fff');rect(120+86*k,p.y-110*k,6*k,110*k,'#fff');rect(120-92*k,p.y-110*k,184*k,26*k,'#DB2777');label('ФІНІШ',120,p.y-92*k,Math.max(5,16*k),'#fff')}
+const near=[];for(let i=3;i>=0;i--){const z=(2+i*2.2-t)*1.9;if(z<0){if(z>-.35)near.push([z,i])}else if(z<7)wall(z,i)}
+me();near.forEach(a=>wall(...a));
+if(done){rect(20,104,200,52,'#24164A');rect(23,107,194,46,'#fff');label('КІНЕЦЬ ПРОЄКТУ!',120,136,13,'#6D28D9');
+for(let i=0;i<40;i++)rect((i*53)%240,((t-fin)*90+i*37)%280,4,6,sky[i%5])}
+tiles.forEach((c,i)=>c.classList.toggle('ab-on',!done&&Math.abs(t-(2+i*2.2)+.5)<1.1))};
+let time=0,last=0;
+const tick=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
+if(run3d.classList.contains('ab-play')){time=(time+dt)%13.8;frame(time,now/1000)}requestAnimationFrame(tick)};
+frame(1.2,0);
+new ResizeObserver(()=>{const w=run3d.clientWidth,h=run3d.clientHeight;if(!w||!h)return;cv.height=Math.round(240*h/w);lift=cv.height-280;g.imageSmoothingEnabled=false;frame(...shown)}).observe(run3d);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(tick);
+const mail=document.getElementById('ab-mail');
+const txt=(x,y,size,c,t,cl='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="${size}" fill="${c}" class="${cl}">${t}</text>`;
+const env=(d)=>`<g class="ab-env" style="animation-delay:${d}s">${R(50,32,11,8,'#24164A')+R(51,33,9,6,'#fff')}<path d="M51 33l4.500 3.500 4.500-3.500" fill="none" stroke="#DB2777" stroke-width="1"/></g>`;
+const wavy=document.querySelector('.runner .greet'),hello=wavy?wavy.innerHTML:window.guySprite;
+mail.innerHTML=`<svg viewBox="0 0 160 62" shape-rendering="crispEdges" role="img" aria-label="Піксельний Олег махає рукою й надсилає листи у поштову скриньку ШІFT">`
++R(0,0,160,62,'#2E1A5E')+R(0,28,160,23,'#4C2A8C')+R(0,40,160,11,'#6D3AA8')
++[[6,6],[24,13],[48,4],[77,9],[104,17],[118,3],[151,8],[139,20],[66,19]].map(([x,y],i)=>R(x,y,1,1,'#fff','ab-led').replace('<rect',`<rect style="animation-delay:${i*.23}s"`)).join('')
++[[0,42,14],[14,45,9],[68,44,10],[78,39,8],[86,43,13],[99,46,9],[150,41,10]].map(([x,y,w])=>R(x,y,w,51-y,'#3B2173')+R(x+2,y+2,2,2,'#FDE68A')+R(x+w-4,y+2,2,2,'#A5F3FC')).join('')
++R(0,51,160,11,'#24164A')+R(0,51,160,1,'#A78BFA')
++R(10,22,2,29,'#94A3B8')+R(8,34,6,1,'#94A3B8')+R(7,43,8,1,'#94A3B8')+R(6,49,10,2,'#64748B')+R(9,19,4,4,'#F472B6')
++[4,7,10].map((r,i)=>`<g class="ab-wave" style="animation-delay:${i*.3}s" fill="none" stroke="#38BDF8" stroke-width="1" shape-rendering="auto"><path d="M${11-r} ${21-r*.8}Q${11-r*1.6} 21 ${11-r} ${21+r*.8}"/><path d="M${11+r} ${21-r*.8}Q${11+r*1.6} 21 ${11+r} ${21+r*.8}"/></g>`).join('')
++`<g class="ab-guy"><svg x="27" y="23.400" width="19.200" height="27.600" viewBox="0 0 16 23" overflow="visible">${hello}</svg></g>`
++R(45,40,17,2,'#92592F')+R(48,42,2,9,'#6B3F20')+R(58,42,2,9,'#6B3F20')+R(49,34,10,6,'#94A3B8')+R(52,36,4,2,'#22C55E')
++R(132,42,4,9,'#6B3F20')+R(123,27,22,16,'#24164A')+R(124,28,20,14,'#DB2777')+R(124,28,20,3,'#F472B6')+R(127,32,14,2,'#24164A')+txt(134,39.500,4,'#fff','ШІFT')
++`<g class="ab-flag">${R(145,21,1,12,'#E2E8F0')+R(146,21,7,5,'#FACC15')}</g>`
++env(0)+env(1.2)+env(2.4)
++`<g class="ab-plane"><path d="M0 4L14 0 10 10 7 7 4 9 4.500 6Z" fill="#fff"/><path d="M4.500 6L14 0 7 7Z" fill="#7DD3FC"/>${R(-4,6,2,1,'#A5F3FC')+R(-9,7,3,1,'#A5F3FC')}</g>`
++R(44,13,42,11,'#24164A')+R(45,14,40,9,'#fff')+R(47,24,3,2,'#24164A')+R(45,26,2,2,'#24164A')
++txt(65,20,3.400,'#24164A','Напишіть мені!','ab-m1')+txt(65,20,3.400,'#6D28D9','Відповім швидко ;)','ab-m2')
++[['TELEGRAM','#0EA5E9'],['FACEBOOK','#2563EB'],['INSTAGRAM','#DB2777'],['TIKTOK','#111827']].map(([n,c],i)=>R(14+i*34,54,30,6,c)+txt(29+i*34,58.300,2.800,'#fff',n)).join('')
++'</svg>';
+[desk,cls,bag,awd,off,run3d,mail].forEach(el=>io.observe(el));
+})();
+</script>
+<canvas class="snow" aria-hidden="true"></canvas>
+<div class="hud">
+<button type="button" class="snow-btn" aria-pressed="true" aria-label="Сніг">❄</button>
+<button type="button" class="ava" aria-label="Мій прогрес XP"><span></span><b>0 XP</b></button>
+<div class="ach" role="status" hidden></div>
+</div>
+<script>
+(()=>{
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* --- сніг --- */
+const cv=document.querySelector('.snow'),g=cv.getContext('2d'),btn=document.querySelector('.snow-btn');
+let W,H,flakes=[],raf=0,prev=0;
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+const n=Math.min(90,Math.round(W/15));
+flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,p:Math.random()*6.3}))};
+const fall=t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;g.clearRect(0,0,W,H);
+g.fillStyle='#fff';g.strokeStyle='#7DB7E8';g.lineWidth=.9;
+for(const f of flakes){f.y+=(14+f.r*11)*dt;f.x+=Math.sin(t/1400+f.p)*12*dt;
+if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();g.stroke()}
+raf=requestAnimationFrame(fall)};
+const snow=on=>{cancelAnimationFrame(raf);g.clearRect(0,0,W,H);btn.setAttribute('aria-pressed',on);btn.title=on?'Вимкнути сніг':'Увімкнути сніг';
+if(on){prev=performance.now();raf=requestAnimationFrame(fall)}};
+let saved=null;try{saved=localStorage.getItem('shift-snow')}catch(e){}
+size();addEventListener('resize',size);
+snow(saved?saved==='1':!reduced);
+btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';snow(on);try{localStorage.setItem('shift-snow',on?'1':'0')}catch(e){}};
+
+/* --- XP за скрол та ачівка --- */
+const hud=document.querySelector('.hud'),ava=hud.querySelector('.ava'),label=ava.querySelector('b'),ach=hud.querySelector('.ach');
+ava.querySelector('span').innerHTML=`<svg viewBox="0 -4 16 17" shape-rendering="crispEdges" aria-hidden="true">${window.guySprite}</svg>`;
+const blocks=[...document.querySelectorAll('header.hero,section')],step=100/blocks.length;
+let xp=0,won=false,timer;
+const message=(html,ms)=>{ach.innerHTML=html;ach.hidden=false;clearTimeout(timer);timer=setTimeout(()=>ach.hidden=true,ms)};
+const prize=()=>message('<strong>🏆 Ачівка отримана!</strong>«Дослідник ШІFT»: 100 XP. Ви пройшли всю сторінку. Зі святами!',7000);
+const check=()=>{
+const end=scrollY+innerHeight>=document.documentElement.scrollHeight-40;
+const reached=end?blocks.length:blocks.filter(b=>b.getBoundingClientRect().top<innerHeight*.6).length;
+const now=Math.round(reached*step);
+if(now<=xp)return;
+const gain=now-xp;xp=now;
+label.textContent=xp+' XP';ava.style.setProperty('--xp',xp+'%');
+ava.classList.remove('bump');void ava.offsetWidth;ava.classList.add('bump');
+const f=document.createElement('span');f.className='plus-xp';f.textContent='+'+gain+' XP';hud.appendChild(f);setTimeout(()=>f.remove(),1500);
+if(xp>=100&&!won){won=true;ava.classList.add('won');prize()}};
+ava.onclick=()=>won?prize():message(`<strong>${xp} / 100 XP</strong>Гортайте до кінця сторінки, там чекає ачівка.`,3500);
+addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
+})();
+</script>
+</body>
+</html>
