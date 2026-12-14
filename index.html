@@ -235,6 +235,7 @@ a.rv-name:hover{color:var(--v)}
 .rv-num{font-weight:600}
 .rv-date{color:#24164Aa6}
 .rv-tag{padding:4px 12px;border-radius:99px;background:#7C3AED1a;color:var(--d);font:500 11px Unbounded,sans-serif}
+.rv-budget{padding:4px 12px;border-radius:99px;border:1px solid #7C3AED40;font-weight:600;white-space:nowrap}
 .rv-auto{color:#24164Aa6;font-size:12px}
 .rv-act{display:flex;align-items:center;gap:12px}
 .rv-act .btn{padding:10px 18px;font-size:11px}
@@ -775,6 +776,10 @@ function slide(v){
     st.setAttribute('aria-hidden','true'); meta.append(st, el('span','rv-num',Number(v.rating).toFixed(1)));
   }
   meta.append(el('span','rv-date',fmt(v.date)), el('span','rv-tag','Фриланс'));
+  if(v.budget&&v.budget.amount>0){
+    const cur=v.budget.currency==='UAH'?'грн':v.budget.currency;
+    meta.append(el('span','rv-budget','Бюджет: '+Number(v.budget.amount).toLocaleString('uk-UA')+' '+cur));
+  }
   if(v.translated) meta.append(el('span','rv-auto','Автопереклад'));
   const act=el('div','rv-act'), src=https(v.source);
   if(src){const a=el('a','btn','Першоджерело ↗'); a.href=src; a.target='_blank'; a.rel='noopener'; act.append(a);}
