@@ -5,10 +5,11 @@
  * українською і пише рівно три файли, без дублювання даних:
  *
  *   reviews.json        — лише масив відгуків (те, що показує слайдер)
- *   profile.json        — лише об'єкт профілю (цифри блоку «Фриланс»)
+ *   profile.json        — лише об'єкт профілю (міні-профіль і цифри блоку «Фриланс»)
  *   reviews-cache.json  — пам'ять перекладів (єдиний навмисний дубль)
  *
- * Комітити треба всі три.
+ * Опис послуг у профіль НЕ витягується: він редагується вручну в index.html.
+ * Комітити треба всі три файли.
  */
 import {writeFile, readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -142,6 +143,12 @@ const rating = a => {
 const web = u => (typeof u === 'string' && /^https:\/\/(www\.)?freelancehunt\.com\//.test(u) ? u : '');
 const firstOf = (...xs) => xs.find(x => x && typeof x === 'object') ?? {};
 
+const photo = av => {
+  if (typeof av === 'string') return /^https:\/\//.test(av) ? av : '';
+  const url = av?.large?.url ?? av?.medium?.url ?? av?.small?.url ?? av?.url ?? '';
+  return /^https:\/\//.test(url) ? url : '';
+};
+
 const person = (a, r) => {
   const p = firstOf(
     a.from_user, a.from, a.employer, a.client, a.author, a.user, a.customer, a.reviewer, a.review_author,
@@ -152,14 +159,9 @@ const person = (a, r) => {
   const name = [p.first_name, p.last_name].filter(Boolean).join(' ').trim()
     || p.name || p.full_name || p.login || p.username || '';
 
-  const av = p.avatar;
-  const avatar = typeof av === 'string'
-    ? av
-    : (av?.large?.url ?? av?.medium?.url ?? av?.small?.url ?? av?.thumb?.url ?? av?.url ?? '');
-
   const url = web(p.url) || web(p.profile_url) || web(p.links?.self?.web) || web(p.links?.self);
 
-  return {name: String(name).trim(), avatar: /^https:\/\//.test(avatar) ? avatar : '', url};
+  return {name: String(name).trim(), avatar: photo(p.avatar), url};
 };
 
 /** Категорія за посиланням на джерело; усе невідоме — «Фриланс». */
@@ -326,7 +328,6 @@ const cachePrune = () => {
   }
 };
 
-/** Перекладає рядок через кеш; повертає переклад і ознаку, чи він відрізняється. */
 const localize = async text => {
   const src = String(text ?? '').trim();
   if (!src) return {text: src, changed: false};
@@ -354,8 +355,7 @@ const localize = async text => {
 // ---------------------------------------------------------------- картка
 /**
  * Оригінал пишемо лише тоді, коли він відрізняється від перекладу:
- * інакше це те саме поле двічі. Сторінка показує «Показати оригінал»
- * тільки за наявності v.original і v.translated.
+ * інакше це те саме поле двічі.
  */
 const build = async (r, fallbackSource) => {
   const a = r.attributes ?? {};
@@ -407,7 +407,6 @@ const build = async (r, fallbackSource) => {
     rating: rating(a),
     date: a.published_at ?? null,
     translated,
-    // поля нижче — тільки коли справді потрібні
     ...(translated && original !== text ? {original} : {}),
     ...(translated && originalTitle && originalTitle !== title ? {originalTitle} : {}),
     author: person(a, r),
@@ -416,23 +415,6 @@ const build = async (r, fallbackSource) => {
 };
 
 // ------------------------------------------------------------ блок «Фриланс»
-const parseCv = cv => {
-  const out = [];
-  for (const raw of String(cv ?? '').replace(/\r/g, '').split('\n')) {
-    const line = raw
-      .replace(/^[\s•·▪◦‣–—*+\-]+/, '')
-      .replace(/^\d+[.)]\s+/, '')
-      .trim();
-    if (line.length < 4 || line.length > 120) continue;
-    if (/https?:\/\/|www\.|@|тел\.|телефон|\+?\d[\d\s()\-]{8,}/i.test(line)) continue;
-    if (/^(навички|скіли|skills|послуги|services|досвід|додатково|контакти)[:.]?$/i.test(line)) continue;
-    if (out.some(x => x.toLowerCase() === line.toLowerCase())) continue;
-    out.push(line);
-    if (out.length >= 8) break;
-  }
-  return out;
-};
-
 const merge = (...objs) => {
   const out = {};
   for (const o of objs) {
@@ -443,7 +425,11 @@ const merge = (...objs) => {
   return out;
 };
 
-const buildProfile = async (a, webUrl) => {
+/**
+ * Тільки цифри й статуси. Опис послуг свідомо не беремо з cv —
+ * він редагується вручну в index.html.
+ */
+const buildProfile = (a, webUrl) => {
   const skills = Array.isArray(a.skills)
     ? a.skills
         .filter(s => s && typeof s.name === 'string' && s.name.trim())
@@ -454,21 +440,19 @@ const buildProfile = async (a, webUrl) => {
   const positive = num(a.positive_reviews) ?? 0;
   const negative = num(a.negative_reviews) ?? 0;
   const total = positive + negative;
-
-  const services = [];
-  for (const line of parseCv(a.cv)){
-    const t = await localize(line);
-    services.push(t.text);
-  }
+  const status = String(a.status?.name ?? '').trim();
 
   return {
     updated: new Date().toISOString(),
     name: [a.first_name, a.last_name].filter(Boolean).join(' ').trim() || a.login || '',
     url: webUrl,
+    avatar: photo(a.avatar),
     city: a.location?.city?.name ?? '',
     country: a.location?.country?.name ?? '',
     online: Boolean(a.is_online),
     plus: Boolean(a.is_plus_active),
+    status,
+    available: /available/i.test(status),
     memberSince: typeof a.created_at === 'string' ? a.created_at.slice(0, 10) : null,
     rating: to5(num(a.average_grade) ?? num(a.average_rating)),
     ratingPoints: num(a.rating),
@@ -480,8 +464,7 @@ const buildProfile = async (a, webUrl) => {
     arbitrages: num(a.arbitrages) ?? 0,
     firstPlaces: positions.filter(p => p === 1).length,
     bestPosition: positions.length ? Math.min(...positions) : 0,
-    skills,
-    services
+    skills
   };
 };
 
@@ -539,7 +522,7 @@ try {
   const merged = merge(freelancer?.data?.attributes, me?.data?.attributes);
   console.log('Поля профілю:', Object.keys(merged).join(', '));
 
-  const profile = await buildProfile(merged, profileWeb);
+  const profile = buildProfile(merged, profileWeb);
   await writeFile(OUT_PROFILE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
     'Профіль:', 'оцінка', profile.rating ?? '—',
@@ -547,7 +530,8 @@ try {
     '| балів', profile.ratingPoints ?? '—',
     '| спеціальностей', profile.skills.length,
     '| №1 у', profile.firstPlaces,
-    '| послуг з резюме', profile.services.length
+    '| аватар', profile.avatar ? 'є' : 'немає',
+    '| статус:', profile.status || '—', profile.online ? '(онлайн)' : '(офлайн)'
   );
 } catch (e) {
   console.log('Статистику профілю не оновлено:', e.message);
