@@ -381,13 +381,13 @@ a.rv-name:hover{color:var(--v)}
 </section>
 <section id="reviews">
 <h2 class="rv">Відгуки <em>замовників</em></h2>
-<div class="rv-slider" aria-roledescription="carousel" aria-label="Відгуки замовників">
+<div class="rv-slider" role="region" aria-roledescription="carousel" aria-label="Відгуки замовників">
 <div class="rv-viewport" id="rv-view">
 <div class="rv-track" id="rv-track" tabindex="0" aria-label="Гортайте відгуки стрілками або свайпом"><article class="card rv-slide"><p class="rv-text">Завантаження…</p></article></div>
 </div>
+<div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
 <p class="rv-live" id="rv-live" role="status" aria-live="polite"></p>
 <noscript><p class="rv-text">Відгуки замовників — у профілі на <a href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Freelancehunt</a>.</p></noscript>
-<div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
 </section>
@@ -768,15 +768,12 @@ addEventListener('scroll',check,{passive:true});addEventListener('resize',check)
 const PROFILE = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
 const AUTOPLAY_MS = 7000;
 const SWIPE_MIN = 40;
-const MOVE_MS = 620;
 const GAP_FALLBACK = 20;
 
 const track = document.getElementById('rv-track');
 if (!track) return;
 
-// Вікно, яке обрізає й маскує, але САМЕ НЕ РУХАЄТЬСЯ. Раніше overflow і mask
-// висіли на треку, що трансформується, тому «вікно» їхало разом із картками —
-// звідси й зсунуті картки та зникнення.
+// Вікно, яке обрізає й маскує, але САМЕ НЕ РУХАЄТЬСЯ.
 const view = document.getElementById('rv-view') || track.parentElement || track;
 const nav = document.getElementById('rv-nav');
 const dotsBox = document.getElementById('rv-dots');
@@ -792,6 +789,7 @@ let ctl = null;
 let dots = null;
 let slides = [];
 let cur = 0;
+let n = 0;          // скільки справжніх відгуків
 let cardW = 0, step = 0;
 
 /* ---------------- картка ---------------- */
@@ -856,14 +854,17 @@ function slide(v, i, total){
     const st = el('span', 'rv-stars', '★★★★★');
     st.style.setProperty('--p', (rate / 5 * 100).toFixed(0) + '%');
     st.setAttribute('aria-hidden', 'true');
-    const n = el('span', 'rv-num', rate.toFixed(1));
-    n.setAttribute('aria-label', 'Оцінка ' + rate.toFixed(1) + ' з 5');
-    meta.append(st, n);
+    const num = el('span', 'rv-num', rate.toFixed(1));
+    num.setAttribute('aria-label', 'Оцінка ' + rate.toFixed(1) + ' з 5');
+    meta.append(st, num);
   }
 
   const date = fmtDate(v.date);
   if (date) meta.append(el('span', 'rv-date', date));
-  meta.append(el('span', 'rv-tag', 'Фриланс'));
+
+  // джерело відгуку: «Фриланс», «Фейсбук» тощо — береться з даних, не з розмітки
+  const category = String(v.category ?? '').trim();
+  if (category) meta.append(el('span', 'rv-tag', category));
 
   const b = v.budget;
   if (b && Number(b.amount) > 0){
@@ -912,10 +913,6 @@ const gap = () => {
   return Number.isFinite(g) ? g : GAP_FALLBACK;
 };
 
-/**
- * Ширину картки задаємо явно в пікселях і з border-box, щоб крок слайдера
- * дорівнював рівно width + gap. Інакше падінги роздувають картку і центрування їде.
- */
 function layout(){
   if (!slides.length) return;
   const vw = view.clientWidth || track.clientWidth || 0;
@@ -940,6 +937,8 @@ function place(i, animate){
 }
 
 /* ---------------- стан ---------------- */
+const indexOf = i => ((i % n) + n) % n;   // номер відгуку без урахування копій
+
 function paint(silent){
   if (!slides.length) return;
   cur = Math.max(0, Math.min(cur, slides.length - 1));
@@ -951,34 +950,36 @@ function paint(silent){
     s.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
   });
   if (!dots || !dots.length) return;
-  const act = logical(cur);
+  const act = indexOf(cur);
   dots.forEach((d, k) => {
     d.classList.toggle('on', k === act);
     d.setAttribute('aria-current', k === act ? 'true' : 'false');
   });
-  if (live && !silent) live.textContent = 'Відгук ' + (act + 1) + ' з ' + dots.length;
+  if (live && !silent) live.textContent = 'Відгук ' + (act + 1) + ' з ' + n;
 }
-
-const logical = i => {
-  const n = slides.length > 2 ? slides.length - 2 : 1;
-  if (n < 2) return 0;
-  return (i === 0 ? n : i === n + 1 ? 1 : i) - 1;
-};
 
 /* ---------------- запуск ---------------- */
 function init(list){
   const items = list.filter(v => v && typeof v === 'object').slice(0, 12);
-  const n = items.length;
+  n = items.length;
   if (!n) return fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
 
-  // Клони по краях: картка, що в'їжджає, вже стоїть праворуч і рухається разом з усіма.
-  const nodes = [];
-  if (n > 1) nodes.push(slide(items[n - 1], n - 1, n));
-  items.forEach((v, i) => nodes.push(slide(v, i, n)));
-  if (n > 1) nodes.push(slide(items[0], 0, n));
-  track.replaceChildren(...nodes);
-  slides = [...track.children];
-  cur = n > 1 ? 1 : 0;
+  if (n > 1){
+    // Три копії списку. Стрічка рухається лише в межах середньої копії, тому
+    // ліворуч і праворуч від поточної картки ЗАВЖДИ є сусід — край не порожніє
+    // і нічого не «пересідає» посеред показу.
+    const nodes = [];
+    for (let k = 0; k < 3; k++){
+      items.forEach((v, i) => nodes.push(slide(v, i, n)));
+    }
+    track.replaceChildren(...nodes);
+    slides = [...track.children];
+    cur = n;                       // перша картка середньої копії
+  } else {
+    track.replaceChildren(slide(items[0], 0, 1));
+    slides = [...track.children];
+    cur = 0;
+  }
 
   layout();
   if (nav) nav.hidden = n < 2;
@@ -988,7 +989,7 @@ function init(list){
       const d = el('button', 'rv-dot');
       d.type = 'button';
       d.setAttribute('aria-label', 'Відгук ' + (i + 1) + ' з ' + n);
-      d.addEventListener('click', () => to(i + 1));
+      d.addEventListener('click', () => to(i + n));
       dotsBox.append(d);
       return d;
     });
@@ -999,7 +1000,7 @@ function init(list){
   if (n < 2) return;
 
   const paused = new Set();
-  let timer = null, settleTimer = null;
+  let timer = null;
 
   const allowed = () => !mqReduce.matches && !document.hidden && paused.size === 0;
   const stop = () => { if (timer){ clearTimeout(timer); timer = null; } };
@@ -1008,29 +1009,20 @@ function init(list){
   const release = k => { paused.delete(k); schedule(); };
   ctl = {hold, release, stop, schedule};
 
-  const settle = () => {
-    if (cur === n + 1){ cur = 1; place(cur, false); }
-    else if (cur === 0){ cur = n; place(cur, false); }
-    paint();
-  };
-  const after = () => {
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, mqReduce.matches ? 0 : MOVE_MS + 80);
-  };
-
   function to(target){
     cur = Math.max(0, Math.min(target, slides.length - 1));
     paint();
     place(cur, !mqReduce.matches);
-    after();
     schedule();
   }
 
   function move(delta){
-    let target = cur + delta;
-    if (target > n + 1){ cur -= n; place(cur, false); target -= n; }
-    else if (target < 0){ cur += n; place(cur, false); target += n; }
-    to(target);
+    let t = cur + delta;
+    // Вийшли за межі середньої копії — миттєво пересідаємо на n карток.
+    // Вміст і сусіди там ідентичні, тому стрибка не видно.
+    if (t < n){ cur += n; place(cur, false); t += n; }
+    else if (t > 2 * n - 1){ cur -= n; place(cur, false); t -= n; }
+    to(t);
   }
 
   const prev = document.getElementById('rv-prev');
@@ -1042,8 +1034,8 @@ function init(list){
     if (e.target !== track && e.target.closest && e.target.closest('a,button')) return;
     if (e.key === 'ArrowLeft'){ e.preventDefault(); move(-1); }
     else if (e.key === 'ArrowRight'){ e.preventDefault(); move(1); }
-    else if (e.key === 'Home'){ e.preventDefault(); to(1); }
-    else if (e.key === 'End'){ e.preventDefault(); to(n); }
+    else if (e.key === 'Home'){ e.preventDefault(); to(n); }
+    else if (e.key === 'End'){ e.preventDefault(); to(2 * n - 1); }
   });
 
   // свайп; вертикальний жест лишаємо сторінці
@@ -1081,7 +1073,7 @@ function init(list){
   let rt = null;
   const remeasure = () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { layout(); place(cur, false); }, 100);
+    rt = setTimeout(() => { layout(); place(cur, false); paint(true); }, 100);
   };
   addEventListener('resize', remeasure);
   if (window.ResizeObserver){
@@ -1095,7 +1087,7 @@ function init(list){
 fetch('reviews.json', {cache: 'no-cache'})
   .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
   .then(json => {
-    // сумісність: файл може бути масивом (старий формат) або об'єктом {profile, reviews}
+    // файл може бути масивом (поточний формат) або об'єктом {reviews:[...]}
     const list = Array.isArray(json) ? json
       : (json && Array.isArray(json.reviews) ? json.reviews : null);
     if (list && list.length) init(list);
@@ -1122,10 +1114,10 @@ const upd = document.getElementById('fl-updated');
 const DEBUG = /[?&]debug\b/.test(location.search);
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const nf = n => Number(n).toLocaleString('uk-UA');
+const nf = num => Number(num).toLocaleString('uk-UA');
 const fmtDay = d => { const t = new Date(d); return isNaN(t.getTime()) ? '' : t.toLocaleDateString('uk-UA', {day: 'numeric', month: 'long', year: 'numeric'}); };
 // «у 1 спеціальності», «у 21 спеціальності», «у 4 спеціальностях»
-const inSpecs = n => 'у ' + n + ' ' + ((n % 10 === 1 && n % 100 !== 11) ? 'спеціальності' : 'спеціальностях');
+const inSpecs = count => 'у ' + count + ' ' + ((count % 10 === 1 && count % 100 !== 11) ? 'спеціальності' : 'спеціальностях');
 
 const cell = (value, label, hint) => {
   const c = el('div', 'fl-stat');
@@ -1134,29 +1126,16 @@ const cell = (value, label, hint) => {
   return c;
 };
 
-/**
- * Дані беруться з двох місць, у порядку надійності:
- *   1) freelance.json — окремий файл;
- *   2) reviews.json → .profile — той самий об'єкт, який оновлює Action.
- * Другий варіант працює навіть якщо у workflow комітиться лише reviews.json.
- */
+/** profile.json — єдине джерело цифр. freelance.json — легасі-назва на перехідний період. */
 async function load(){
-  try {
-    const r = await fetch('freelance.json', {cache: 'no-cache'});
-    if (r.ok){
+  for (const file of ['profile.json', 'freelance.json']){
+    try {
+      const r = await fetch(file, {cache: 'no-cache'});
+      if (!r.ok) continue;
       const p = await r.json();
       if (p && typeof p === 'object' && !Array.isArray(p)) return p;
-    }
-  } catch {}
-
-  try {
-    const r = await fetch('reviews.json', {cache: 'no-cache'});
-    if (r.ok){
-      const j = await r.json();
-      if (j && !Array.isArray(j) && j.profile && typeof j.profile === 'object') return j.profile;
-    }
-  } catch {}
-
+    } catch {}
+  }
   return null;
 }
 
@@ -1222,15 +1201,11 @@ load().then(p => {
     render(p);
     return;
   }
-  // нічого не знайшли: ховаємо порожні блоки, лишаємо статичний список послуг
   box.hidden = true;
   if (chipsBox) chipsBox.hidden = true;
-  console.warn('[freelance] немає даних: ні freelance.json, ні reviews.json → .profile');
-  // діагностика: сторінка ?debug показує причину прямо в блоці
+  console.warn('[freelance] немає profile.json');
   if (DEBUG && upd){
-    upd.replaceChildren(document.createTextNode(
-      'Дані з Freelancehunt не завантажено (немає freelance.json і reviews.json). Запустіть Action.'
-    ));
+    upd.replaceChildren(document.createTextNode('Дані з Freelancehunt не завантажено: немає profile.json. Запустіть Action.'));
     upd.hidden = false;
   }
 });
