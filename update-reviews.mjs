@@ -78,7 +78,9 @@ const build = async r => {
     }
   }
   const source = web(r.links?.self?.web) || web(a.links?.self?.web) || web(a.project?.url) || web(a.project?.links?.self?.web) || 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
-  return {title, text, rating: to5(rating(a)), date: a.published_at, translated, original, originalTitle, author: person(a), source};
+  const b = a.project?.budget;
+  const budget = Number(b?.amount) > 0 ? {amount: Number(b.amount), currency: b.currency || 'UAH'} : null;
+  return {title, text, budget, rating: to5(rating(a)), date: a.published_at, translated, original, originalTitle, author: person(a), source};
 };
 
 const me = await get('/my/profile');
@@ -102,4 +104,4 @@ console.log('Автор першого відгуку:', JSON.stringify(list[0]?
 
 if (!list.length) throw new Error('Відгуків з текстом не знайдено');
 await writeFile('reviews.json', JSON.stringify(list, null, 2));
-console.log('Збережено:', list.length, 'оцінки:', list.map(l => l.rating).join(', '), 'переклад:', list.map(l => l.translated).join(', '));
+console.log('Збережено:', list.length, 'оцінки:', list.map(l => l.rating).join(', '), 'переклад:', list.map(l => l.translated).join(', '), 'бюджети:', list.map(l => l.budget?.amount ?? 'немає').join(', '));
