@@ -212,7 +212,8 @@ body{background-attachment:fixed}
 
 /* --- Відгуки: слайдер --- */
 #reviews .rv-slider{max-width:1100px;margin:0 auto 28px}
-.rv-track{--gap:20px;display:flex;gap:var(--gap);overflow:hidden;position:relative;padding:16px 0 36px;touch-action:pan-y;transition:transform .6s cubic-bezier(.22,.61,.36,1);will-change:transform;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.rv-viewport{--gap:20px;position:relative;overflow:hidden;padding:16px 0 36px;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.rv-track{display:flex;gap:var(--gap);transition:transform .6s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .rv-track.no-anim{transition:none}
 .rv-slide{flex:0 0 auto;width:min(800px,80%);min-width:0;position:relative;display:flex;flex-direction:column;gap:18px;padding:30px 34px;overflow:hidden;transition:opacity .5s}
 .card.rv-slide{box-shadow:inset 0 1px 0 #fff,0 8px 22px #6D28D91f}
@@ -245,7 +246,7 @@ a.rv-name:hover{color:var(--v)}
 .rv-dots{display:flex;gap:8px}
 .rv-dot{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#7C3AED40;cursor:pointer;transition:.3s}
 .rv-dot.on{width:28px;background:linear-gradient(90deg,#7C3AED,#DB2777)}
-@media(max-width:640px){.rv-track{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rv-track{--gap:10px}.rv-slide{width:86%;padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
+@media(max-width:640px){.rv-track{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rv-viewport{--gap:10px}.rv-slide{padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
 
 /* блок «ШІFT.Фриланс»: динамічні показники */
 .fl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0 18px}
@@ -258,6 +259,7 @@ a.rv-name:hover{color:var(--v)}
 .fl-chip b{font:600 10px Unbounded,sans-serif;color:#DB2777;letter-spacing:.02em}
 .fl-updated{margin:10px 0 0;font-size:11px;color:#24164A73}
 .fl-updated a{color:inherit;text-decoration:underline}
+.fl-stats[hidden],.fl-chips[hidden],.fl-updated[hidden]{display:none}
 /* фолбек слайдера відгуків */
 .rv-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .rv-fallback{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
@@ -379,11 +381,13 @@ a.rv-name:hover{color:var(--v)}
 </section>
 <section id="reviews">
 <h2 class="rv">Відгуки <em>замовників</em></h2>
-<div class="rv-slider" role="region" aria-roledescription="carousel" aria-label="Відгуки замовників">
+<div class="rv-slider" aria-roledescription="carousel" aria-label="Відгуки замовників">
+<div class="rv-viewport" id="rv-view">
 <div class="rv-track" id="rv-track" tabindex="0" aria-label="Гортайте відгуки стрілками або свайпом"><article class="card rv-slide"><p class="rv-text">Завантаження…</p></article></div>
-<div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
+</div>
 <p class="rv-live" id="rv-live" role="status" aria-live="polite"></p>
 <noscript><p class="rv-text">Відгуки замовників — у профілі на <a href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Freelancehunt</a>.</p></noscript>
+<div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
 </section>
@@ -765,10 +769,15 @@ const PROFILE = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews
 const AUTOPLAY_MS = 7000;
 const SWIPE_MIN = 40;
 const MOVE_MS = 620;
+const GAP_FALLBACK = 20;
 
 const track = document.getElementById('rv-track');
 if (!track) return;
 
+// Вікно, яке обрізає й маскує, але САМЕ НЕ РУХАЄТЬСЯ. Раніше overflow і mask
+// висіли на треку, що трансформується, тому «вікно» їхало разом із картками —
+// звідси й зсунуті картки та зникнення.
+const view = document.getElementById('rv-view') || track.parentElement || track;
 const nav = document.getElementById('rv-nav');
 const dotsBox = document.getElementById('rv-dots');
 const live = document.getElementById('rv-live');
@@ -779,11 +788,11 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const fmtDate = d => { const t = new Date(d); return isNaN(t.getTime()) ? '' : t.toLocaleDateString('uk-UA', {day: 'numeric', month: 'long', year: 'numeric'}); };
 const asRate = r => { const n = Number(r); return Number.isFinite(n) && n > 0 ? Math.min(5, n) : null; };
 
-let ctl = null;         // пауза автопрокрутки, створюється в init()
+let ctl = null;
 let dots = null;
 let slides = [];
 let cur = 0;
-let step = 0, cardW = 0;
+let cardW = 0, step = 0;
 
 /* ---------------- картка ---------------- */
 function slide(v, i, total){
@@ -836,7 +845,6 @@ function slide(v, i, total){
       p.textContent = shown ? original : body;
       btn.textContent = shown ? 'Показати переклад' : 'Показати оригінал';
       btn.setAttribute('aria-expanded', String(shown));
-      // поки читають оригінал, автопрокрутка стоїть
       if (ctl) shown ? ctl.hold('read') : ctl.release('read');
     });
     s.append(btn);
@@ -883,6 +891,7 @@ function slide(v, i, total){
 /* ---------------- заглушка ---------------- */
 function fallback(msg){
   const card = el('article', 'card rv-slide');
+  card.style.width = '100%';
   const box = el('div', 'rv-fallback');
   box.append(el('p', 'rv-text', msg));
   const a = el('a', 'btn', 'Відгуки на Freelancehunt ↗');
@@ -897,35 +906,43 @@ function fallback(msg){
   if (live) live.textContent = msg;
 }
 
-/* ---------------- геометрія ---------------- */
-const logical = i => {
-  const n = slides.length > 2 ? slides.length - 2 : 1;
-  if (n < 2) return 0;
-  return (i === 0 ? n : i === n + 1 ? 1 : i) - 1;
+/* ---------------- геометрія в пікселях ---------------- */
+const gap = () => {
+  const g = parseFloat(getComputedStyle(track).columnGap);
+  return Number.isFinite(g) ? g : GAP_FALLBACK;
 };
 
-function measure(){
+/**
+ * Ширину картки задаємо явно в пікселях і з border-box, щоб крок слайдера
+ * дорівнював рівно width + gap. Інакше падінги роздувають картку і центрування їде.
+ */
+function layout(){
   if (!slides.length) return;
-  const r0 = slides[0].getBoundingClientRect();
-  const r1 = slides.length > 1 ? slides[1].getBoundingClientRect() : null;
-  cardW = r0.width;
-  step = r1 ? r1.left - r0.left : r0.width;
+  const vw = view.clientWidth || track.clientWidth || 0;
+  if (!vw) return;
+  const frac = vw <= 640 ? 0.86 : 0.8;
+  const w = Math.max(160, Math.min(800, Math.round(vw * frac)));
+  for (const s of slides){
+    s.style.boxSizing = 'border-box';
+    s.style.width = w + 'px';
+  }
+  cardW = w;
+  step = w + gap();
 }
 
-function offsetOf(i){
-  // ліва межа контенту треку; горизонтальних падінгів немає
-  return (track.clientWidth - cardW) / 2 - i * step;
-}
+const offsetOf = i => Math.round(((view.clientWidth || 0) - cardW) / 2 - i * step);
 
 function place(i, animate){
   if (!slides.length) return;
   if (!animate) track.classList.add('no-anim');
-  track.style.transform = 'translate3d(' + offsetOf(i).toFixed(2) + 'px,0,0)';
-  if (!animate){ void track.offsetWidth; track.classList.remove('no-anim'); }
+  track.style.transform = 'translate3d(' + offsetOf(i) + 'px,0,0)';
+  if (!animate) { void track.offsetWidth; track.classList.remove('no-anim'); }
 }
 
-/* ---------------- рендер стану ---------------- */
+/* ---------------- стан ---------------- */
 function paint(silent){
+  if (!slides.length) return;
+  cur = Math.max(0, Math.min(cur, slides.length - 1));
   slides.forEach((s, i) => {
     const d = Math.abs(i - cur);
     s.classList.toggle('on', d === 0);
@@ -933,22 +950,28 @@ function paint(silent){
     s.classList.toggle('far', d > 1);
     s.setAttribute('aria-hidden', d === 0 ? 'false' : 'true');
   });
-  if (!dots) return;
+  if (!dots || !dots.length) return;
+  const act = logical(cur);
   dots.forEach((d, k) => {
-    d.classList.toggle('on', k === logical(cur));
-    d.setAttribute('aria-current', k === logical(cur) ? 'true' : 'false');
+    d.classList.toggle('on', k === act);
+    d.setAttribute('aria-current', k === act ? 'true' : 'false');
   });
-  if (live && !silent) live.textContent = 'Відгук ' + (logical(cur) + 1) + ' з ' + dots.length;
+  if (live && !silent) live.textContent = 'Відгук ' + (act + 1) + ' з ' + dots.length;
 }
 
-/* ---------------- ініціалізація ---------------- */
+const logical = i => {
+  const n = slides.length > 2 ? slides.length - 2 : 1;
+  if (n < 2) return 0;
+  return (i === 0 ? n : i === n + 1 ? 1 : i) - 1;
+};
+
+/* ---------------- запуск ---------------- */
 function init(list){
   const items = list.filter(v => v && typeof v === 'object').slice(0, 12);
   const n = items.length;
   if (!n) return fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
 
-  // Клони по краях: завдяки їм картка, що в'їжджає, завжди вже стоїть праворуч,
-  // а не «вистрибує» з-під поточної.
+  // Клони по краях: картка, що в'їжджає, вже стоїть праворуч і рухається разом з усіма.
   const nodes = [];
   if (n > 1) nodes.push(slide(items[n - 1], n - 1, n));
   items.forEach((v, i) => nodes.push(slide(v, i, n)));
@@ -957,21 +980,20 @@ function init(list){
   slides = [...track.children];
   cur = n > 1 ? 1 : 0;
 
-  measure();
+  layout();
   if (nav) nav.hidden = n < 2;
 
-  if (n > 1) {
-  dots = items.map((_, i) => {
-    const d = el('button', 'rv-dot');
-    d.type = 'button';
-    d.setAttribute('aria-label', 'Відгук ' + (i + 1) + ' з ' + n);
-    d.addEventListener('click', () => to(i + 1));
-    dotsBox.append(d);
-    return d;
-  });
+  if (n > 1){
+    dots = items.map((_, i) => {
+      const d = el('button', 'rv-dot');
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Відгук ' + (i + 1) + ' з ' + n);
+      d.addEventListener('click', () => to(i + 1));
+      dotsBox.append(d);
+      return d;
+    });
   }
 
-  // крапки мають існувати до першого paint(), інакше стартовий стан не підсвічується
   paint(true);
   place(cur, false);
   if (n < 2) return;
@@ -986,8 +1008,6 @@ function init(list){
   const release = k => { paused.delete(k); schedule(); };
   ctl = {hold, release, stop, schedule};
 
-
-  // після переходу по клону непомітно пересідаємо на справжню картку
   const settle = () => {
     if (cur === n + 1){ cur = 1; place(cur, false); }
     else if (cur === 0){ cur = n; place(cur, false); }
@@ -995,21 +1015,19 @@ function init(list){
   };
   const after = () => {
     clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, mqReduce.matches ? 0 : MOVE_MS + 60);
+    settleTimer = setTimeout(settle, mqReduce.matches ? 0 : MOVE_MS + 80);
   };
 
   function to(target){
-    const animate = !mqReduce.matches;
-    cur = target;
+    cur = Math.max(0, Math.min(target, slides.length - 1));
     paint();
-    place(cur, animate);
+    place(cur, !mqReduce.matches);
     after();
     schedule();
   }
 
   function move(delta){
     let target = cur + delta;
-    // вийшли за край вікна клонів — миттєво пересідаємо, це не видно, бо вміст ідентичний
     if (target > n + 1){ cur -= n; place(cur, false); target -= n; }
     else if (target < 0){ cur += n; place(cur, false); target += n; }
     to(target);
@@ -1020,7 +1038,6 @@ function init(list){
   if (prev) prev.addEventListener('click', () => move(-1));
   if (next) next.addEventListener('click', () => move(1));
 
-  // клавіатура: стрілки не перехоплюємо, коли фокус на посиланні чи кнопці всередині
   track.addEventListener('keydown', e => {
     if (e.target !== track && e.target.closest && e.target.closest('a,button')) return;
     if (e.key === 'ArrowLeft'){ e.preventDefault(); move(-1); }
@@ -1045,7 +1062,6 @@ function init(list){
       move(dx < 0 ? 1 : -1);
       return;
     }
-    // тап по боковій картці
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return;
     if (e.target !== track) return;
     const r = slides[cur].getBoundingClientRect();
@@ -1054,8 +1070,7 @@ function init(list){
   });
   track.addEventListener('pointercancel', () => { p = null; });
 
-  // пауза на наведення, фокус і приховану вкладку
-  const box = track.parentElement || track;
+  const box = view;
   box.addEventListener('mouseenter', () => hold('hover'));
   box.addEventListener('mouseleave', () => release('hover'));
   box.addEventListener('focusin', () => hold('focus'));
@@ -1063,32 +1078,34 @@ function init(list){
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else schedule(); });
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', schedule);
 
-  // перерахунок при зміні розміру вікна чи шрифтів
   let rt = null;
   const remeasure = () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { measure(); place(cur, false); }, 120);
+    rt = setTimeout(() => { layout(); place(cur, false); }, 100);
   };
   addEventListener('resize', remeasure);
-  if (window.ResizeObserver) new ResizeObserver(remeasure).observe(track);
+  if (window.ResizeObserver){
+    try { new ResizeObserver(remeasure).observe(view); } catch {}
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure).catch(() => {});
 
   schedule();
 }
 
-/* ---------------- запуск ---------------- */
 fetch('reviews.json', {cache: 'no-cache'})
   .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-  .then(list => {
-    if (Array.isArray(list) && list.length) init(list);
+  .then(json => {
+    // сумісність: файл може бути масивом (старий формат) або об'єктом {profile, reviews}
+    const list = Array.isArray(json) ? json
+      : (json && Array.isArray(json.reviews) ? json.reviews : null);
+    if (list && list.length) init(list);
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
   .catch(err => {
-    // локальний file://, відсутній reviews.json або збій мережі — сторінка не «висить» на «Завантаження…»
     console.warn('[reviews]', err && err.message);
     fallback('Не вдалося завантажити відгуки на цій сторінці. Усі відгуки є у профілі на Freelancehunt.');
   });
 })();
-
 
 </script>
 
@@ -1102,6 +1119,7 @@ if (!box) return;
 const chipsBox = document.getElementById('fl-chips');
 const list = document.getElementById('fl-services');
 const upd = document.getElementById('fl-updated');
+const DEBUG = /[?&]debug\b/.test(location.search);
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const nf = n => Number(n).toLocaleString('uk-UA');
@@ -1109,85 +1127,113 @@ const fmtDay = d => { const t = new Date(d); return isNaN(t.getTime()) ? '' : t.
 // «у 1 спеціальності», «у 21 спеціальності», «у 4 спеціальностях»
 const inSpecs = n => 'у ' + n + ' ' + ((n % 10 === 1 && n % 100 !== 11) ? 'спеціальності' : 'спеціальностях');
 
-function cell(value, label, hint){
+const cell = (value, label, hint) => {
   const c = el('div', 'fl-stat');
   c.append(el('b', null, value), el('span', null, label));
   if (hint) c.title = hint;
   return c;
+};
+
+/**
+ * Дані беруться з двох місць, у порядку надійності:
+ *   1) freelance.json — окремий файл;
+ *   2) reviews.json → .profile — той самий об'єкт, який оновлює Action.
+ * Другий варіант працює навіть якщо у workflow комітиться лише reviews.json.
+ */
+async function load(){
+  try {
+    const r = await fetch('freelance.json', {cache: 'no-cache'});
+    if (r.ok){
+      const p = await r.json();
+      if (p && typeof p === 'object' && !Array.isArray(p)) return p;
+    }
+  } catch {}
+
+  try {
+    const r = await fetch('reviews.json', {cache: 'no-cache'});
+    if (r.ok){
+      const j = await r.json();
+      if (j && !Array.isArray(j) && j.profile && typeof j.profile === 'object') return j.profile;
+    }
+  } catch {}
+
+  return null;
 }
 
-fetch('freelance.json', {cache: 'no-cache'})
-  .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-  .then(p => {
-    if (!p || typeof p !== 'object') return;
+function render(p){
+  const cells = [];
+  const rating = Number(p.rating);
+  if (Number.isFinite(rating) && rating > 0){
+    cells.push(cell(rating.toFixed(1), 'середня оцінка', 'Середня оцінка відгуків на Freelancehunt'));
+  }
+  if (Number(p.projects) > 0){
+    cells.push(cell(nf(p.projects), 'успішних проєктів', 'Завершених проєктів на Freelancehunt'));
+  }
+  const first = Number(p.firstPlaces) || 0;
+  const best = Number(p.bestPosition) || 0;
+  if (first > 0){
+    cells.push(cell('№1', inSpecs(first), 'Перше місце в рейтингу спеціальностей'));
+  } else if (best > 0){
+    cells.push(cell('№' + best, 'у рейтингу напряму', 'Найвища позиція в рейтингу спеціальностей'));
+  }
+  if (Number(p.ratingPoints) > 0){
+    cells.push(cell(nf(p.ratingPoints), 'балів рейтингу', 'Сумарні бали рейтингу на Freelancehunt'));
+  }
+  if (cells.length){
+    box.replaceChildren(...cells);
+    box.hidden = false;
+  }
 
-    // --- показники ---
-    const cells = [];
-    const rating = Number(p.rating);
-    if (Number.isFinite(rating) && rating > 0){
-      cells.push(cell(rating.toFixed(1), 'середня оцінка', 'Середня оцінка відгуків на Freelancehunt'));
-    }
-    if (Number(p.projects) > 0){
-      cells.push(cell(nf(p.projects), 'успішних проєктів', 'Завершених проєктів на Freelancehunt'));
-    }
-    const first = Number(p.firstPlaces) || 0;
-    const best = Number(p.bestPosition) || 0;
-    if (first > 0){
-      cells.push(cell('№1', inSpecs(first), 'Перше місце в рейтингу спеціальностей'));
-    } else if (best > 0){
-      cells.push(cell('№' + best, 'у рейтингу напряму', 'Найвища позиція в рейтингу спеціальностей'));
-    }
-    if (Number(p.ratingPoints) > 0){
-      cells.push(cell(nf(p.ratingPoints), 'балів рейтингу', 'Сумарні бали рейтингу на Freelancehunt'));
-    }
-    if (cells.length){ box.replaceChildren(...cells); box.hidden = false; }
-
-    // --- спеціальності з позиціями ---
-    const skills = Array.isArray(p.skills) ? p.skills.filter(s => s && s.name) : [];
-    if (skills.length && chipsBox){
-      const chips = skills.slice(0, 8).map(s => {
-        const c = el('span', 'fl-chip', String(s.name));
-        const pos = Number(s.position) || 0;
-        if (pos > 0){
-          c.append(el('b', null, '№' + pos));
-          if (pos === 1) c.dataset.pos = '1';
-        }
-        return c;
-      });
-      chipsBox.replaceChildren(...chips);
-      chipsBox.hidden = false;
-    }
-
-    // --- з чим працюю (з резюме) ---
-    const services = Array.isArray(p.services) ? p.services.filter(x => typeof x === 'string' && x.trim()) : [];
-    if (list && services.length >= 3){
-      list.replaceChildren(...services.slice(0, 8).map(x => el('li', null, x.trim())));
-    }
-
-    // --- коли оновлено ---
-    if (upd){
-      const day = fmtDay(p.updated);
-      if (day){
-        upd.replaceChildren(
-          document.createTextNode('Дані з Freelancehunt станом на ' + day + ' · '),
-          (() => {
-            const a = el('a', null, 'профіль ↗');
-            a.href = p.url || 'https://freelancehunt.com/freelancer/oleg_chingaev.html';
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            return a;
-          })()
-        );
-        upd.hidden = false;
+  const skills = Array.isArray(p.skills) ? p.skills.filter(s => s && s.name) : [];
+  if (skills.length && chipsBox){
+    const chips = skills.slice(0, 8).map(s => {
+      const c = el('span', 'fl-chip', String(s.name));
+      const pos = Number(s.position) || 0;
+      if (pos > 0){
+        c.append(el('b', null, '№' + pos));
+        if (pos === 1) c.dataset.pos = '1';
       }
+      return c;
+    });
+    chipsBox.replaceChildren(...chips);
+    chipsBox.hidden = false;
+  }
+
+  const services = Array.isArray(p.services) ? p.services.filter(x => typeof x === 'string' && x.trim()) : [];
+  if (list && services.length >= 3){
+    list.replaceChildren(...services.slice(0, 8).map(x => el('li', null, x.trim())));
+  }
+
+  if (upd){
+    const day = fmtDay(p.updated);
+    if (day){
+      const a = el('a', null, 'профіль ↗');
+      a.href = p.url || 'https://freelancehunt.com/freelancer/oleg_chingaev.html';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      upd.replaceChildren(document.createTextNode('Дані з Freelancehunt станом на ' + day + ' · '), a);
+      upd.hidden = false;
     }
-  })
-  .catch(err => {
-    // немає файлу (напр. локальний file://) — лишаємо статичний текст і просто ховаємо порожні блоки
-    console.warn('[freelance]', err && err.message);
-    box.hidden = true;
-    if (chipsBox) chipsBox.hidden = true;
-  });
+  }
+}
+
+load().then(p => {
+  if (p){
+    render(p);
+    return;
+  }
+  // нічого не знайшли: ховаємо порожні блоки, лишаємо статичний список послуг
+  box.hidden = true;
+  if (chipsBox) chipsBox.hidden = true;
+  console.warn('[freelance] немає даних: ні freelance.json, ні reviews.json → .profile');
+  // діагностика: сторінка ?debug показує причину прямо в блоці
+  if (DEBUG && upd){
+    upd.replaceChildren(document.createTextNode(
+      'Дані з Freelancehunt не завантажено (немає freelance.json і reviews.json). Запустіть Action.'
+    ));
+    upd.hidden = false;
+  }
+});
 })();
 </script>
 </body>
