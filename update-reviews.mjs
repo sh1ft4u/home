@@ -11,11 +11,11 @@ const CACHE_VERSION = 1;
 
 const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_LIMIT) || 3);
 const MIN_LEN = 40;
-const HTTP_TIMEOUT = 15_000;      // мс, на один запит до API
-const TR_TIMEOUT = 12_000;        // мс, на один запит до перекладача
+const HTTP_TIMEOUT = 15_000;
+const TR_TIMEOUT = 12_000;
 const TR_RETRIES = 2;
-const TR_CHUNK = 1200;            // символів на один запит перекладу
-const CACHE_TTL_DAYS = 400;       // старіші записи кешу чистимо
+const TR_CHUNK = 1200;
+const CACHE_TTL_DAYS = 400;
 const CACHE_MAX = 500;
 
 const PROFILE_WEB = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
@@ -27,10 +27,6 @@ if (!TOKEN) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ------------------------------------------------------------------- HTTP-шар
-/**
- * GET до API з таймаутом, ретраями на 429/5xx і читанням Retry-After.
- * Повертає розпарсений JSON або null — скрипт не має падати на одному запиті.
- */
 const get = async (path, attempt = 0) => {
   let res;
   try {
@@ -78,7 +74,6 @@ const get = async (path, attempt = 0) => {
 };
 
 // --------------------------------------------------------------------- числа
-/** Дістає число зі скаляра або з типового об'єкта вигляду {value|amount|score}. */
 const num = v => {
   if (v && typeof v === 'object') v = v.value ?? v.amount ?? v.score ?? v.average ?? null;
   if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
@@ -86,7 +81,6 @@ const num = v => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** Freelancehunt показує оцінку за 5-бальною шкалою, а API віддає за 10-бальною. */
 const to5 = n => {
   if (!Number.isFinite(n) || n <= 0) return null;
   const v = n > 5 ? n / 2 : n;
@@ -96,10 +90,8 @@ const to5 = n => {
 const RATING_FIELDS = ['average_grade', 'average_rating', 'rating', 'grade', 'mark', 'score'];
 
 /**
- * Об'єкт grades на Freelancehunt може бути двома різними речами:
- *   1) розподілом оцінок: {"5": 12, "4": 4, "3": 0} — ключ це оцінка, значення це кількість;
- *   2) розбивкою за критеріями: {"quality": 5, "deadline": 4}.
- * Перший випадок рахуємо як зважене середнє, другий — як просте.
+ * grades буває або розподілом оцінок ({"5":12,"4":4}), або розбивкою за
+ * критеріями ({"quality":5,"deadline":4}). Перший рахуємо як зважене середнє.
  */
 const ratingFromGrades = g => {
   if (!g || typeof g !== 'object') return null;
@@ -150,9 +142,6 @@ const person = (a, r) => {
 };
 
 // ------------------------------------------------------------------ переклад
-// Літери, яких немає в російській, і навпаки. Короткі українські фрази без
-// і/ї/є/ґ свідомо відправляються на детекцію: якщо перекладач побачить uk,
-// текст лишиться оригінальним і прапорець не ставиться.
 const HAS_LETTER = /\p{L}/u;
 const UK_ONLY = /[іїєґ]/i;
 const RU_ONLY = /[ыэъё]/i;
@@ -164,7 +153,6 @@ const isUk = t => {
   return UK_ONLY.test(s);
 };
 
-/** Ріже довгий текст на шматки по реченнях, щоб не ловити 413 від перекладача. */
 const chunk = (text, size = TR_CHUNK) => {
   if (text.length <= size) return [text];
   const parts = [];
@@ -217,7 +205,6 @@ const translateOnce = async (text, attempt = 0) => {
   return {text: out, detected};
 };
 
-/** Переклад шматками + визначення мови. */
 const translate = async source => {
   const chunks = chunk(source);
   const done = [];
@@ -249,8 +236,9 @@ const loadCache = async () => {
   }
 
   try {
-    const old = JSON.parse(await readFile(OUT_REVIEWS, 'utf8'));
-    if (Array.isArray(old)) {
+    const raw = JSON.parse(await readFile(OUT_REVIEWS, 'utf8'));
+    const old = Array.isArray(raw) ? raw : (Array.isArray(raw?.reviews) ? raw.reviews : null);
+    if (old){
       let n = 0;
       for (const o of old) {
         if (!o?.original) continue;
@@ -298,7 +286,6 @@ const cachePrune = () => {
   }
 };
 
-/** Перекладає один рядок, використовуючи той самий кеш, що й відгуки. */
 const localize = async text => {
   const src = String(text ?? '').trim();
   if (!src) return src;
@@ -390,11 +377,6 @@ const build = async (r, fallbackSource) => {
 };
 
 // ------------------------------------------------------------ блок «Фриланс»
-/**
- * Резюме з профілю — вільний текст, тому беру з нього короткі рядки-пункти.
- * Якщо резюме суцільним абзацом або з контактами, повертається порожній масив
- * і на сторінці лишається статичний список послуг.
- */
 const parseCv = cv => {
   const out = [];
   for (const raw of String(cv ?? '').replace(/\r/g, '').split('\n')) {
@@ -422,7 +404,7 @@ const merge = (...objs) => {
   return out;
 };
 
-const buildFreelance = async (a, webUrl) => {
+const buildProfile = async (a, webUrl) => {
   const skills = Array.isArray(a.skills)
     ? a.skills
         .filter(s => s && typeof s.name === 'string' && s.name.trim())
@@ -434,10 +416,8 @@ const buildFreelance = async (a, webUrl) => {
   const negative = num(a.negative_reviews) ?? 0;
   const total = positive + negative;
 
-  // послуги з резюме: спершу перевіряємо, що їх справді вдалось начитати
-  const rawServices = parseCv(a.cv);
   const services = [];
-  for (const line of rawServices) services.push(await localize(line));
+  for (const line of parseCv(a.cv)) services.push(await localize(line));
 
   return {
     updated: new Date().toISOString(),
@@ -513,21 +493,22 @@ if (!list.length) throw new Error('Відгуків з текстом не зн�
 
 console.log('Автор першого відгуку:', JSON.stringify(list[0].author), 'джерело:', list[0].source);
 
-// --- статистика профілю (не має ламати відгуки, якщо щось піде не так) ---
+// --- статистика профілю; не має ламати відгуки, якщо щось піде не так ---
+let profile = null;
 try {
   const freelancer = await get(`/freelancers/${myId}`);
   const merged = merge(freelancer?.data?.attributes, me?.data?.attributes);
   console.log('Поля профілю:', Object.keys(merged).join(', '));
 
-  const fl = await buildFreelance(merged, profileWeb);
-  await writeFile(OUT_FREELANCE, JSON.stringify(fl, null, 2) + '\n');
+  profile = await buildProfile(merged, profileWeb);
+  await writeFile(OUT_FREELANCE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
-    'Фриланс:', 'оцінка', fl.rating ?? '—',
-    '| проєктів', fl.projects ?? '—',
-    '| балів', fl.ratingPoints ?? '—',
-    '| спеціальностей', fl.skills.length,
-    '| №1 у', fl.firstPlaces,
-    '| послуг з резюме', fl.services.length
+    'Фриланс:', 'оцінка', profile.rating ?? '—',
+    '| проєктів', profile.projects ?? '—',
+    '| балів', profile.ratingPoints ?? '—',
+    '| спеціальностей', profile.skills.length,
+    '| №1 у', profile.firstPlaces,
+    '| послуг з резюме', profile.services.length
   );
 } catch (e) {
   console.log('Статистику профілю не оновлено:', e.message);
@@ -539,7 +520,8 @@ if (cacheDirty) {
   console.log('Кеш збережено:', Object.keys(cacheData.items).length, 'записів');
 }
 
-await writeFile(OUT_REVIEWS, JSON.stringify(list, null, 2) + '\n');
+// profile лежить у тому ж файлі — тоді достатньо комітити один reviews.json
+await writeFile(OUT_REVIEWS, JSON.stringify({profile, reviews: list}, null, 2) + '\n');
 
 console.log(
   'Збережено відгуків:', list.length,
