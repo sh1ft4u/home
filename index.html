@@ -209,6 +209,39 @@ body{background-attachment:fixed}
 @keyframes pop{from{scale:.4;opacity:0}}
 @media(max-width:700px){.hud{left:10px;bottom:12px}.ava{width:54px;height:54px}.snow-btn{width:36px;height:36px;font-size:17px}}
 @media print{.snow,.hud{display:none}}
+
+/* --- Відгуки: слайдер --- */
+#reviews .rv-slider{max-width:880px;margin:0 auto 28px}
+.rv-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:16px 16px 36px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rv-track::-webkit-scrollbar{display:none}
+.rv-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:18px;padding:30px 34px;overflow:hidden}
+.card.rv-slide{box-shadow:inset 0 1px 0 #fff,0 8px 22px #6D28D91f}
+.rv-slide::before{content:"\201C";position:absolute;right:26px;top:-14px;font:700 150px/1 Unbounded,sans-serif;background:linear-gradient(135deg,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.16;pointer-events:none}
+.rv-author{display:flex;align-items:center;gap:16px;min-width:0}
+.rv-ava{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 20px #7C3AED38;background:linear-gradient(135deg,#C4B5FD,#F9A8D4)}
+span.rv-ava{display:grid;place-items:center;font:600 22px Unbounded,sans-serif;color:#fff}
+.rv-who{min-width:0}
+.rv-name{display:block;font:500 15px/1.3 Unbounded,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+a.rv-name:hover{color:var(--v)}
+.rv-proj{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#24164Aa6}
+.rv-text{margin:6px 0 0;font-size:16px;line-height:1.75}
+.rv-orig{align-self:flex-start;background:none;border:0;padding:0;font:500 12px Inter,sans-serif;color:var(--d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.rv-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:16px;border-top:1px solid #7C3AED22}
+.rv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px}
+.rv-stars{--p:100%;font-size:17px;letter-spacing:2px;background:linear-gradient(90deg,#F59E0B var(--p),#D9D0EE var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-num{font-weight:600}
+.rv-date{color:#24164Aa6}
+.rv-tag{padding:4px 12px;border-radius:99px;background:#7C3AED1a;color:var(--d);font:500 11px Unbounded,sans-serif}
+.rv-auto{color:#24164Aa6;font-size:12px}
+.rv-act{display:flex;align-items:center;gap:12px}
+.rv-act .btn{padding:10px 18px;font-size:11px}
+.rv-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:-4px}
+.rv-arrow{width:42px;height:42px;border-radius:50%;border:2px solid var(--v);background:#ffffffa6;color:var(--d);font-size:18px;line-height:1;cursor:pointer;transition:.25s}
+.rv-arrow:hover{background:var(--v);color:#fff}
+.rv-dots{display:flex;gap:8px}
+.rv-dot{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#7C3AED40;cursor:pointer;transition:.3s}
+.rv-dot.on{width:28px;background:linear-gradient(90deg,#7C3AED,#DB2777)}
+@media(max-width:640px){.rv-slide{padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -328,10 +361,9 @@ body{background-attachment:fixed}
 </section>
 <section id="reviews">
 <h2 class="rv">Відгуки <em>замовників</em></h2>
-<div class="grid">
-<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
-<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
-<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
+<div class="rv-slider" aria-roledescription="carousel" aria-label="Відгуки замовників">
+<div class="rv-track" id="rv-track" tabindex="0"><article class="card rv-slide"><p class="rv-text">Завантаження…</p></article></div>
+<div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
 </section>
@@ -706,14 +738,80 @@ addEventListener('scroll',check,{passive:true});addEventListener('resize',check)
 })();
 </script>
 <script>
+(function(){
+const track=document.getElementById('rv-track'); if(!track)return;
+const nav=document.getElementById('rv-nav'), dotsBox=document.getElementById('rv-dots');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const https=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+const el=(tag,cls,txt)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;};
+const fmt=d=>new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+
+function slide(v){
+  const s=el('article','card rv-slide'), au=v.author||{}, name=au.name||'Замовник';
+  const head=el('div','rv-author'), ava=https(au.avatar);
+  const initial=el('span','rv-ava',(name[0]||'З').toUpperCase());
+  if(ava){
+    const img=el('img','rv-ava'); img.src=ava; img.alt=name; img.loading='lazy'; img.referrerPolicy='no-referrer';
+    img.onerror=()=>img.replaceWith(initial); head.append(img);
+  } else head.append(initial);
+  const who=el('div','rv-who'), link=https(au.url);
+  const nm=link?el('a','rv-name',name):el('span','rv-name',name);
+  if(link){nm.href=link; nm.target='_blank'; nm.rel='noopener';}
+  who.append(nm); if(v.title) who.append(el('span','rv-proj',v.title));
+  head.append(who); s.append(head);
+
+  const p=el('p','rv-text',v.text); s.append(p);
+  if(v.translated&&v.original){
+    let shown=false; const b=el('button','rv-orig','Показати оригінал'); b.type='button';
+    b.onclick=()=>{shown=!shown; p.textContent=shown?v.original:v.text; b.textContent=shown?'Показати переклад':'Показати оригінал';};
+    s.append(b);
+  }
+  const foot=el('div','rv-foot'), meta=el('div','rv-meta');
+  if(v.rating){
+    const st=el('span','rv-stars','★★★★★'); st.style.setProperty('--p',Math.min(100,v.rating/5*100)+'%');
+    st.setAttribute('aria-hidden','true'); meta.append(st, el('span','rv-num',Number(v.rating).toFixed(1)));
+  }
+  meta.append(el('span','rv-date',fmt(v.date)), el('span','rv-tag','Фриланс'));
+  if(v.translated) meta.append(el('span','rv-auto','Автопереклад'));
+  const act=el('div','rv-act'), src=https(v.source);
+  if(src){const a=el('a','btn','Першоджерело ↗'); a.href=src; a.target='_blank'; a.rel='noopener'; act.append(a);}
+  foot.append(meta,act); s.append(foot);
+  return s;
+}
+
+function init(list){
+  track.replaceChildren(...list.map(slide));
+  const slides=[...track.children], n=slides.length;
+  if(n<2)return;
+  nav.hidden=false;
+  const dots=slides.map((_,i)=>{const d=el('button','rv-dot'); d.type='button'; d.setAttribute('aria-label','Відгук '+(i+1)); d.onclick=()=>go(i); dotsBox.append(d); return d;});
+  const step=()=>slides[1].offsetLeft-slides[0].offsetLeft;
+  const cur=()=>Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/step())));
+  const go=i=>track.scrollTo({left:((i%n)+n)%n*step(),behavior:reduce?'auto':'smooth'});
+  const mark=()=>{const c=cur(); dots.forEach((d,i)=>d.classList.toggle('on',i===c));};
+  track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+  document.getElementById('rv-prev').onclick=()=>go(cur()-1);
+  document.getElementById('rv-next').onclick=()=>go(cur()+1);
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur()-1); if(e.key==='ArrowRight')go(cur()+1);});
+  mark();
+  if(reduce)return;
+  let t=null, hold=false;
+  const start=()=>{stop(); if(!hold) t=setInterval(()=>go(cur()+1),7000);};
+  const stop=()=>{clearInterval(t); t=null;};
+  const box=track.parentElement;
+  box.addEventListener('mouseenter',()=>{hold=true; stop();});
+  box.addEventListener('mouseleave',()=>{hold=false; start();});
+  box.addEventListener('focusin',()=>{hold=true; stop();});
+  box.addEventListener('focusout',()=>{hold=false; start();});
+  box.addEventListener('touchstart',stop,{passive:true});
+  box.addEventListener('touchend',start,{passive:true});
+  start();
+}
+
 fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
-  document.querySelectorAll('.review').forEach((c,i)=>{
-    const v=list[i]; if(!v)return;
-    c.querySelector('h3').textContent=v.title;
-    c.querySelector('p').textContent=v.text; c.querySelector('p').title=v.translated?'Оригінал: '+v.original:'';
-    c.querySelector('small').textContent=(v.rating?'★ '+Number(v.rating).toFixed(1)+' · ':'')+new Date(v.date).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})+(v.translated?' · Автопереклад':'');
-  });
-}).catch(()=>{});
+  if(Array.isArray(list)&&list.length) init(list); else track.replaceChildren();
+}).catch(()=>track.replaceChildren());
+})();
 </script>
 </body>
 </html>
