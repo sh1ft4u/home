@@ -480,8 +480,12 @@ const buildProfile = (a, webUrl, dates = {}) => {
     // нижче — те, чого може не бути в API: на сторінці показуємо лише наявне
     lastProject: dates.lastProject ?? null,
     lastReview: dates.lastReview ?? null,
-    clients: num(pick(a, ['employers_count', 'clients_count', 'collaborations', 'collaborations_count', 'counters.employers', 'counters.clients'])),
-    contestWins: num(pick(a, ['contest_wins', 'contests_won', 'wins_contests', 'counters.contests', 'counters.contest_wins'])),
+    // назви полів з реального профілю Freelancehunt (перевірено на API)
+    contestWins: num(pick(a, ['completed_contests'])),
+    successRate: num(pick(a, ['success_rate'])),
+    answerMinutes: num(pick(a, ['answered_average_minutes'])),
+    activeProjects: num(pick(a, ['active_projects'])),
+    viewCount: num(pick(a, ['view_count'])),
     skills
   };
 };
@@ -574,8 +578,9 @@ try {
     '| №1 у', profile.firstPlaces,
     '| аватар', profile.avatar ? 'є' : 'немає',
     '| проєкт', profile.lastProject ?? '—',
-    '| замовники', profile.clients ?? '—',
     '| конкурси', profile.contestWins ?? '—',
+    '| успішність', profile.successRate ?? '—',
+    '| відповідь', profile.answerMinutes ?? '—',
     '| статус:', profile.status || '—', profile.online ? '(онлайн)' : '(офлайн)'
   );
 } catch (e) {
