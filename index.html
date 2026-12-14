@@ -211,6 +211,16 @@ body{background-attachment:fixed}
 @media print{.snow,.hud{display:none}}
 </style>
 </head>
+  <script>
+fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
+  document.querySelectorAll('.review').forEach((c,i)=>{
+    const v=list[i]; if(!v)return;
+    c.querySelector('h3').textContent=v.title;
+    c.querySelector('p').textContent=v.text;
+    c.querySelector('small').textContent=new Date(v.date).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+  });
+}).catch(()=>{});
+</script>
 <body>
 <nav>
 <a href="#top"><b>ШІFT</b></a>
@@ -367,7 +377,7 @@ const tubes=[
 let tubeNo=0;
 const layer=(d,w,c,o,x)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" transform="translate(${-x} ${-x*1.3})" style="filter:blur(${x*.8}px)"/>`;
 document.querySelectorAll('section h2').forEach((h,i)=>{
-if(i%2&&i!==7)return;
+if(i%2&&i!==7&&i!==9)return;
 const left=i%4===2;
 h.closest('section').insertAdjacentHTML('afterbegin',`<svg class="tube" style="${left?'left:0;transform:scaleX(-1)':'right:0'}" viewBox="0 0 600 420" aria-hidden="true">${tubes[tubeNo++%5].map(d=>layer(d,50,'url(#lg)',1,0)+layer(d,32,'#fff',.14,4)+layer(d,16,'#fff',.22,8)).join('')}</svg>`);
 });
