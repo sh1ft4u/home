@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T19:23:28.498Z",
+  "updated": "2026-12-14T19:37:11.955Z",
   "name": "Олег Чингаєв",
   "url": "https://freelancehunt.com/freelancer/oleg_chingaev.html",
   "avatar": "https://content.freelancehunt.com/profile/photo/225/oleg_chingaev.png",
@@ -20,6 +20,10 @@
   "arbitrages": 0,
   "firstPlaces": 3,
   "bestPosition": 1,
+  "lastProject": null,
+  "lastReview": "2026-12-09T12:44:40+02:00",
+  "clients": null,
+  "contestWins": null,
   "skills": [
     {
       "name": "AI створення відео",
