@@ -54,7 +54,7 @@ if (!TOKEN) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ------------------------------------------------------------------- HTTP-шар
-const get = async (path, attempt = 0) => {
+const get = async (path, attempt = 0, silent = false) => {
   let res;
   try {
     res = await fetch(API + path, {
@@ -77,7 +77,7 @@ const get = async (path, attempt = 0) => {
   }
 
   const body = await res.text();
-  console.log(path, res.status);
+  if (!silent) console.log(path, res.status);
 
   if ((res.status === 429 || res.status >= 500) && attempt < TR_RETRIES) {
     const ra = Number(res.headers.get('retry-after'));
@@ -88,7 +88,7 @@ const get = async (path, attempt = 0) => {
   }
 
   if (!res.ok) {
-    console.log(body.slice(0, 500));
+    if (!silent) console.log(body.slice(0, 500));
     return null;
   }
 
@@ -415,6 +415,19 @@ const build = async (r, fallbackSource) => {
 };
 
 // ------------------------------------------------------------ блок «Фриланс»
+const pick = (src, keys) => {
+  for (const k of keys){
+    let cur = src;
+    let ok = true;
+    for (const part of k.split('.')){
+      if (cur && typeof cur === 'object' && part in cur) cur = cur[part];
+      else { ok = false; break; }
+    }
+    if (ok && cur !== null && cur !== undefined && cur !== '') return cur;
+  }
+  return null;
+};
+
 const merge = (...objs) => {
   const out = {};
   for (const o of objs) {
@@ -429,7 +442,7 @@ const merge = (...objs) => {
  * Тільки цифри й статуси. Опис послуг свідомо не беремо з cv —
  * він редагується вручну в index.html.
  */
-const buildProfile = (a, webUrl) => {
+const buildProfile = (a, webUrl, dates = {}) => {
   const skills = Array.isArray(a.skills)
     ? a.skills
         .filter(s => s && typeof s.name === 'string' && s.name.trim())
@@ -464,6 +477,11 @@ const buildProfile = (a, webUrl) => {
     arbitrages: num(a.arbitrages) ?? 0,
     firstPlaces: positions.filter(p => p === 1).length,
     bestPosition: positions.length ? Math.min(...positions) : 0,
+    // нижче — те, чого може не бути в API: на сторінці показуємо лише наявне
+    lastProject: dates.lastProject ?? null,
+    lastReview: dates.lastReview ?? null,
+    clients: num(pick(a, ['employers_count', 'clients_count', 'collaborations', 'collaborations_count', 'counters.employers', 'counters.clients'])),
+    contestWins: num(pick(a, ['contest_wins', 'contests_won', 'wins_contests', 'counters.contests', 'counters.contest_wins'])),
     skills
   };
 };
@@ -522,7 +540,31 @@ try {
   const merged = merge(freelancer?.data?.attributes, me?.data?.attributes);
   console.log('Поля профілю:', Object.keys(merged).join(', '));
 
-  const profile = buildProfile(merged, profileWeb);
+  // дата останнього відгуку — з того, що вже завантажили
+  const lastReview = raw
+    .map(r => r?.attributes?.published_at)
+    .filter(Boolean)
+    .sort()
+    .pop() ?? null;
+
+  // дата останнього проєкту: спершу поля профілю, далі типовий список проєктів
+  let lastProject = pick(merged, [
+    'last_project_at', 'latest_project_at', 'last_project.published_at',
+    'last_project.completed_at', 'last_project.created_at'
+  ]);
+  if (!lastProject){
+    const res = (await get(`/freelancers/${myId}/projects`, 0, true)) ?? (await get('/my/projects', 0, true));
+    const arr = Array.isArray(res?.data) ? res.data : [];
+    const stamps = arr
+      .map(x => pick(x?.attributes ?? {}, ['completed_at', 'finished_at', 'published_at', 'updated_at', 'created_at']))
+      .filter(Boolean)
+      .sort();
+    lastProject = stamps.pop() ?? null;
+    if (lastProject) console.log('Останній проєкт — зі списку проєктів');
+    else console.log('Дата останнього проєкту недоступна в API — покажемо останній відгук');
+  }
+
+  const profile = buildProfile(merged, profileWeb, {lastProject, lastReview});
   await writeFile(OUT_PROFILE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
     'Профіль:', 'оцінка', profile.rating ?? '—',
@@ -531,6 +573,9 @@ try {
     '| спеціальностей', profile.skills.length,
     '| №1 у', profile.firstPlaces,
     '| аватар', profile.avatar ? 'є' : 'немає',
+    '| проєкт', profile.lastProject ?? '—',
+    '| замовники', profile.clients ?? '—',
+    '| конкурси', profile.contestWins ?? '—',
     '| статус:', profile.status || '—', profile.online ? '(онлайн)' : '(офлайн)'
   );
 } catch (e) {
