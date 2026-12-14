@@ -211,20 +211,10 @@ body{background-attachment:fixed}
 @media print{.snow,.hud{display:none}}
 </style>
 </head>
-  <script>
-fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
-  document.querySelectorAll('.review').forEach((c,i)=>{
-    const v=list[i]; if(!v)return;
-    c.querySelector('h3').textContent=v.title;
-    c.querySelector('p').textContent=v.text;
-    c.querySelector('small').textContent=new Date(v.date).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
-  });
-}).catch(()=>{});
-</script>
 <body>
 <nav>
 <a href="#top"><b>ШІFT</b></a>
-<div><a href="#about">Про мене</a><a href="#eco">Напрями екосистеми</a><a href="#awards">Досягнення та досвід</a><a href="#cases">Кейси</a><a href="#faq">Питання</a><a href="#contacts">Контакти</a></div>
+<div><a href="#about">Про мене</a><a href="#eco">Напрями екосистеми</a><a href="#awards">Досягнення та досвід</a><a href="#cases">Кейси</a><a href="#reviews">Відгуки</a><a href="#faq">Питання</a><a href="#contacts">Контакти</a></div>
 <a class="btn main" href="#contacts">Зв’язатися</a>
 </nav>
 
@@ -336,7 +326,15 @@ fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Портфоліо →</a></div>
 </section>
- <section id="reviews"> </section>
+<section id="reviews">
+<h2 class="rv">Відгуки <em>замовників</em></h2>
+<div class="grid">
+<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
+<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
+<div class="card rv review"><h3>Відгук замовника</h3><p>Завантаження…</p><small></small></div>
+</div>
+<div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
+</section>
 <section><h2 class="rv">Як я <em>працюю</em></h2><div class="ab-row ab-work"><div class="ab-art" id="ab-run"></div><div class="grid ab-steps">
 <div class="card rv"><span class="big">01</span><h3>Запит та <em>ідея</em></h3><p>Ви описуєте завдання: сайт, інтерактив для уроку чи консультація.</p></div>
 <div class="card rv"><span class="big">02</span><h3>Прототип і <em>концепція</em></h3><p>Пропоную структуру, візуальний стиль та оптимальні ШІ/веб-інструменти.</p></div>
@@ -706,6 +704,16 @@ if(xp>=100&&!won){won=true;ava.classList.add('won');prize()}};
 ava.onclick=()=>won?prize():message(`<strong>${xp} / 100 XP</strong>Гортайте до кінця сторінки, там чекає ачівка.`,3500);
 addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
 })();
+</script>
+<script>
+fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
+  document.querySelectorAll('.review').forEach((c,i)=>{
+    const v=list[i]; if(!v)return;
+    c.querySelector('h3').textContent=v.title;
+    c.querySelector('p').textContent=v.text; c.querySelector('p').title=v.translated?'Оригінал: '+v.original:'';
+    c.querySelector('small').textContent=(v.rating?'★ '+Number(v.rating).toFixed(1)+' · ':'')+new Date(v.date).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})+(v.translated?' · Автопереклад':'');
+  });
+}).catch(()=>{});
 </script>
 </body>
 </html>
