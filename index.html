@@ -246,6 +246,16 @@ a.rv-name:hover{color:var(--v)}
 .rv-dot{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#7C3AED40;cursor:pointer;transition:.3s}
 .rv-dot.on{width:28px;background:linear-gradient(90deg,#7C3AED,#DB2777)}
 @media(max-width:640px){.rv-track{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rv-slide{--gap:10px;width:86%;padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
+
+/* правки: доступність і фолбек слайдера відгуків */
+.rv-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.rv-fallback{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.rv-fallback .rv-text{margin:0}
+.rv-orig[aria-expanded=true]{color:var(--v)}
+.rv-dot{position:relative}
+.rv-dot::after{content:"";position:absolute;inset:-11px;border-radius:99px}
+.rv-slide:focus-visible,.rv-arrow:focus-visible,.rv-dot:focus-visible,.rv-orig:focus-visible,.rv-act .btn:focus-visible{outline:2px solid var(--v);outline-offset:3px;border-radius:10px}
+@media(max-width:640px){.rv-fallback{align-items:stretch}}
 </style>
 </head>
 <body>
@@ -291,15 +301,6 @@ a.rv-name:hover{color:var(--v)}
 <h3 style="text-align:center;margin-top:40px">Що <em>вмію</em></h3>
 <p style="text-align:center">Натискайте на навички, щоб зібрати їх у мішок.</p>
 <div class="ab-art ab-bag" id="ab-skills"></div>
-</section>
-
-<section id="wins">
-<h2 class="rv"><em>Досвід</em> у дії</h2>
-<div class="grid">
-<div class="card rv" style="background-color:#FCE7F38c"><span class="big">100%</span>автономні 3D-вебкімнати: працюють прямо в браузері без інтернету, реєстрацій та платних підписок</div>
-<div class="card rv" style="background-color:#D1FAE58c"><span class="big">45 хв</span>уроки «під ключ» за НУШ: похвилинний сценарій, інтерактив, робочі аркуші та пульт вчителя</div>
-<div class="card rv"><span class="big">10+</span>ШІ-інструментів у роботі: від коміксів і візуалу до веб-додатків та методичних систем</div>
-</div>
 </section>
 
 <section id="awards">
@@ -365,9 +366,11 @@ a.rv-name:hover{color:var(--v)}
 </section>
 <section id="reviews">
 <h2 class="rv">Відгуки <em>замовників</em></h2>
-<div class="rv-slider" aria-roledescription="carousel" aria-label="Відгуки замовників">
-<div class="rv-track" id="rv-track" tabindex="0"><article class="card rv-slide"><p class="rv-text">Завантаження…</p></article></div>
+<div class="rv-slider" role="region" aria-roledescription="carousel" aria-label="Відгуки замовників">
+<div class="rv-track" id="rv-track" tabindex="0" aria-label="Гортайте відгуки стрілками або свайпом"><article class="card rv-slide"><p class="rv-text">Завантаження…</p></article></div>
 <div class="rv-nav" id="rv-nav" hidden><button class="rv-arrow" type="button" id="rv-prev" aria-label="Попередній відгук">‹</button><div class="rv-dots" id="rv-dots"></div><button class="rv-arrow" type="button" id="rv-next" aria-label="Наступний відгук">›</button></div>
+<p class="rv-live" id="rv-live" role="status" aria-live="polite"></p>
+<noscript><p class="rv-text">Відгуки замовників — у профілі на <a href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Freelancehunt</a>.</p></noscript>
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
 </section>
@@ -743,101 +746,264 @@ addEventListener('scroll',check,{passive:true});addEventListener('resize',check)
 </script>
 <script>
 (function(){
-const track=document.getElementById('rv-track'); if(!track)return;
-const nav=document.getElementById('rv-nav'), dotsBox=document.getElementById('rv-dots');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const https=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
-const el=(tag,cls,txt)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;};
-const fmt=d=>new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+'use strict';
 
-function slide(v){
-  const s=el('article','card rv-slide'), au=v.author||{}, name=au.name||'Замовник';
-  const head=el('div','rv-author'), ava=https(au.avatar);
-  const initial=el('span','rv-ava',(name[0]||'З').toUpperCase());
-  if(ava){
-    const img=el('img','rv-ava'); img.src=ava; img.alt=name; img.loading='lazy'; img.referrerPolicy='no-referrer';
-    img.onerror=()=>img.replaceWith(initial); head.append(img);
-  } else head.append(initial);
-  const who=el('div','rv-who'), link=https(au.url);
-  const nm=link?el('a','rv-name',name):el('span','rv-name',name);
-  if(link){nm.href=link; nm.target='_blank'; nm.rel='noopener';}
-  who.append(nm); if(v.title) who.append(el('span','rv-proj',v.title));
-  head.append(who); s.append(head);
+const PROFILE = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
+const AUTOPLAY_MS = 7000;
+const SWIPE_MIN = 40;
 
-  const p=el('p','rv-text',v.text); s.append(p);
-  if(v.translated&&v.original){
-    let shown=false; const b=el('button','rv-orig','Показати оригінал'); b.type='button';
-    b.onclick=()=>{shown=!shown; p.textContent=shown?v.original:v.text; b.textContent=shown?'Показати переклад':'Показати оригінал';};
-    s.append(b);
+const track = document.getElementById('rv-track');
+if (!track) return;
+
+const nav = document.getElementById('rv-nav');
+const dotsBox = document.getElementById('rv-dots');
+const live = document.getElementById('rv-live');
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+const https = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '');
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const fmtDate = d => { const t = new Date(d); return isNaN(t.getTime()) ? '' : t.toLocaleDateString('uk-UA', {day: 'numeric', month: 'long', year: 'numeric'}); };
+const asRate = r => { const n = Number(r); return Number.isFinite(n) && n > 0 ? Math.min(5, n) : null; };
+
+let ctl = null;   // керування автопрокруткою, створюється в init()
+
+/* ---------------- картка ---------------- */
+function slide(v, i, total){
+  const au = v.author || {};
+  const name = String(au.name || '').trim() || 'Замовник';
+
+  const s = el('article', 'card rv-slide');
+  s.setAttribute('role', 'group');
+  s.setAttribute('aria-roledescription', 'відгук');
+  s.setAttribute('aria-label', (i + 1) + ' з ' + total);
+
+  const head = el('div', 'rv-author');
+  const initial = el('span', 'rv-ava', (name[0] || 'З').toUpperCase());
+  const avaUrl = https(au.avatar);
+
+  if (avaUrl){
+    const img = el('img', 'rv-ava');
+    img.src = avaUrl;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => img.replaceWith(initial), {once: true});
+    head.append(img);
+  } else {
+    head.append(initial);
   }
-  const foot=el('div','rv-foot'), meta=el('div','rv-meta');
-  if(v.rating){
-    const st=el('span','rv-stars','★★★★★'); st.style.setProperty('--p',Math.min(100,v.rating/5*100)+'%');
-    st.setAttribute('aria-hidden','true'); meta.append(st, el('span','rv-num',Number(v.rating).toFixed(1)));
+
+  const who = el('div', 'rv-who');
+  const link = https(au.url);
+  const nm = link ? el('a', 'rv-name', name) : el('span', 'rv-name', name);
+  if (link){ nm.href = link; nm.target = '_blank'; nm.rel = 'noopener noreferrer'; }
+  who.append(nm);
+  if (v.title) who.append(el('span', 'rv-proj', String(v.title)));
+  head.append(who);
+  s.append(head);
+
+  const body = String(v.text ?? '').trim() || '—';
+  const p = el('p', 'rv-text', body);
+  s.append(p);
+
+  const original = String(v.original ?? '').trim();
+  if (v.translated && original && original !== body){
+    let shown = false;
+    const btn = el('button', 'rv-orig', 'Показати оригінал');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', () => {
+      shown = !shown;
+      p.textContent = shown ? original : body;
+      btn.textContent = shown ? 'Показати переклад' : 'Показати оригінал';
+      btn.setAttribute('aria-expanded', String(shown));
+      // поки читають оригінал, автопрокрутка стоїть
+      if (ctl) shown ? ctl.hold('read') : ctl.release('read');
+    });
+    s.append(btn);
   }
-  meta.append(el('span','rv-date',fmt(v.date)), el('span','rv-tag','Фриланс'));
-  if(v.budget&&v.budget.amount>0){
-    const cur=v.budget.currency==='UAH'?'грн':v.budget.currency;
-    meta.append(el('span','rv-budget','Бюджет: '+Number(v.budget.amount).toLocaleString('uk-UA')+' '+cur));
+
+  const meta = el('div', 'rv-meta');
+  const rate = asRate(v.rating);
+  if (rate != null){
+    const st = el('span', 'rv-stars', '★★★★★');
+    st.style.setProperty('--p', (rate / 5 * 100).toFixed(0) + '%');
+    st.setAttribute('aria-hidden', 'true');
+    const n = el('span', 'rv-num', rate.toFixed(1));
+    n.setAttribute('aria-label', 'Оцінка ' + rate.toFixed(1) + ' з 5');
+    meta.append(st, n);
   }
-  if(v.translated) meta.append(el('span','rv-auto','Автопереклад'));
-  const act=el('div','rv-act'), src=https(v.source);
-  if(src){const a=el('a','btn','Першоджерело ↗'); a.href=src; a.target='_blank'; a.rel='noopener'; act.append(a);}
-  foot.append(meta,act); s.append(foot);
+
+  const date = fmtDate(v.date);
+  if (date) meta.append(el('span', 'rv-date', date));
+  meta.append(el('span', 'rv-tag', 'Фриланс'));
+
+  const b = v.budget;
+  if (b && Number(b.amount) > 0){
+    const cur = !b.currency || b.currency === 'UAH' ? 'грн' : String(b.currency);
+    meta.append(el('span', 'rv-budget', 'Бюджет: ' + Number(b.amount).toLocaleString('uk-UA') + ' ' + cur));
+  }
+  if (v.translated) meta.append(el('span', 'rv-auto', 'Автопереклад'));
+
+  const act = el('div', 'rv-act');
+  const src = https(v.source);
+  if (src){
+    const a = el('a', 'btn', 'Першоджерело ↗');
+    a.href = src;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    act.append(a);
+  }
+
+  const foot = el('div', 'rv-foot');
+  foot.append(meta, act);
+  s.append(foot);
   return s;
 }
 
-function init(list){
-  track.replaceChildren(...list.map(slide));
-  const slides=[...track.children], n=slides.length;
-  if(n<2)return;
-  nav.hidden=false;
-  const dots=slides.map((_,i)=>{const d=el('button','rv-dot'); d.type='button'; d.setAttribute('aria-label','Відгук '+(i+1)); d.onclick=()=>go(i); dotsBox.append(d); return d;});
-  let c=0;
-  const go=i=>{
-    c=((i%n)+n)%n;
-    slides.forEach((s,k)=>{
-      let o=(k-c+n)%n; if(o>n/2)o-=n;
-      // картка, що переходить з одного боку на інший, не пролітає через центр
-      s.classList.toggle('jump',Math.abs(o-(s._o??o))>1);
-      s._o=o; s.style.setProperty('--o',o); s.inert=o!==0;
-      s.classList.toggle('far',Math.abs(o)>1);
-    });
-    dots.forEach((d,k)=>d.classList.toggle('on',k===c));
-  };
-  document.getElementById('rv-prev').onclick=()=>go(c-1);
-  document.getElementById('rv-next').onclick=()=>go(c+1);
-  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(c-1); if(e.key==='ArrowRight')go(c+1);});
-  // клік по боковій картці та свайп пальцем
-  let x0=null;
-  track.addEventListener('pointerdown',e=>{x0=e.clientX;});
-  track.addEventListener('pointercancel',()=>{x0=null;});
-  track.addEventListener('pointerup',e=>{
-    if(x0===null)return; const dx=e.clientX-x0; x0=null;
-    if(Math.abs(dx)>40) return go(c+(dx<0?1:-1));
-    if(e.target!==track)return;
-    const r=slides[c].getBoundingClientRect();
-    if(e.clientX<r.left)go(c-1); else if(e.clientX>r.right)go(c+1);
-  });
-  go(0);
-  if(reduce)return;
-  let t=null, hold=false;
-  const start=()=>{stop(); if(!hold) t=setInterval(()=>go(c+1),7000);};
-  const stop=()=>{clearInterval(t); t=null;};
-  const box=track.parentElement;
-  box.addEventListener('mouseenter',()=>{hold=true; stop();});
-  box.addEventListener('mouseleave',()=>{hold=false; start();});
-  box.addEventListener('focusin',()=>{hold=true; stop();});
-  box.addEventListener('focusout',()=>{hold=false; start();});
-  box.addEventListener('touchstart',stop,{passive:true});
-  box.addEventListener('touchend',start,{passive:true});
-  start();
+/* ---------------- заглушка замість слайдера ---------------- */
+function fallback(msg){
+  const card = el('article', 'card rv-slide');
+  card.style.setProperty('--o', 0);
+  const box = el('div', 'rv-fallback');
+  box.append(el('p', 'rv-text', msg));
+  const a = el('a', 'btn', 'Відгуки на Freelancehunt ↗');
+  a.href = PROFILE;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  box.append(a);
+  card.append(box);
+  track.replaceChildren(card);
+  if (nav) nav.hidden = true;
+  if (live) live.textContent = msg;
 }
 
-fetch('reviews.json').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
-  if(Array.isArray(list)&&list.length) init(list); else track.replaceChildren();
-}).catch(()=>track.replaceChildren());
+/* ---------------- слайдер ---------------- */
+function init(list){
+  const items = list.filter(v => v && typeof v === 'object').slice(0, 12);
+  const slides = items.map((v, i) => slide(v, i, items.length));
+  track.replaceChildren(...slides);
+
+  const n = slides.length;
+  if (live) live.textContent = 'Відгуків: ' + n;
+  if (n < 2) return;
+  if (nav) nav.hidden = false;
+
+  let c = 0;
+  const paused = new Set();
+  let timer = null;
+
+  const allowed = () => !mqReduce.matches && !document.hidden && paused.size === 0;
+  const stop = () => { if (timer){ clearTimeout(timer); timer = null; } };
+  const schedule = () => { stop(); if (allowed()) timer = setTimeout(() => go(c + 1), AUTOPLAY_MS); };
+  const hold = k => { paused.add(k); schedule(); };
+  const release = k => { paused.delete(k); schedule(); };
+  ctl = {hold, release, stop, schedule};
+
+  const dots = slides.map((_, i) => {
+    const d = el('button', 'rv-dot');
+    d.type = 'button';
+    d.setAttribute('aria-label', 'Відгук ' + (i + 1) + ' з ' + n);
+    d.addEventListener('click', () => go(i));
+    dotsBox.append(d);
+    return d;
+  });
+
+  function go(i){
+    c = ((i % n) + n) % n;
+    slides.forEach((s, k) => {
+      let o = (k - c + n) % n;
+      if (o > n / 2) o -= n;
+      // картка, яка переходить з одного боку на інший, не має пролітати через центр
+      s.classList.toggle('jump', Math.abs(o - (s._o ?? o)) > 1);
+      s._o = o;
+      s.style.setProperty('--o', o);
+      s.inert = o !== 0;
+      s.classList.toggle('far', Math.abs(o) > 1);
+      s.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
+    });
+    dots.forEach((d, k) => {
+      d.classList.toggle('on', k === c);
+      d.setAttribute('aria-current', k === c ? 'true' : 'false');
+    });
+    if (live) live.textContent = 'Відгук ' + (c + 1) + ' з ' + n;
+    schedule();
+  }
+
+  const prev = document.getElementById('rv-prev');
+  const next = document.getElementById('rv-next');
+  if (prev) prev.addEventListener('click', () => go(c - 1));
+  if (next) next.addEventListener('click', () => go(c + 1));
+
+  // клавіатура: не перехоплюємо стрілки, коли фокус на кнопці чи посиланні всередині
+  track.addEventListener('keydown', e => {
+    if (e.target !== track && e.target.closest && e.target.closest('a,button')) return;
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); go(c - 1); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); go(c + 1); }
+    else if (e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if (e.key === 'End'){ e.preventDefault(); go(n - 1); }
+  });
+
+  // свайп і клік по боковій картці; вертикальний жест лишаємо сторінці
+  let p = null;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    p = {x: e.clientX, y: e.clientY, id: e.pointerId, moved: false};
+  });
+  track.addEventListener('pointermove', e => {
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) p.moved = true;
+  });
+  track.addEventListener('pointerup', e => {
+    if (!p || e.pointerId !== p.id) return;
+    const st = p;
+    p = null;
+    const dx = e.clientX - st.x;
+    const dy = e.clientY - st.y;
+
+    if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.2){
+      go(c + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (st.moved) return;                              // це був скрол сторінки, а не клік
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return; // і не «тап», якщо палець зсунувся
+    if (e.target !== track) return;
+    const r = slides[c].getBoundingClientRect();
+    if (e.clientX < r.left) go(c - 1);
+    else if (e.clientX > r.right) go(c + 1);
+  });
+  track.addEventListener('pointercancel', () => { p = null; });
+
+  // пауза на наведення, фокус і приховану вкладку
+  const box = track.parentElement || track;
+  box.addEventListener('mouseenter', () => hold('hover'));
+  box.addEventListener('mouseleave', () => release('hover'));
+  box.addEventListener('focusin', () => hold('focus'));
+  box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) release('focus'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else schedule(); });
+
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', schedule);
+
+  go(0);
+}
+
+/* ---------------- запуск ---------------- */
+fetch('reviews.json', {cache: 'no-cache'})
+  .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+  .then(list => {
+    if (Array.isArray(list) && list.length) init(list);
+    else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
+  })
+  .catch(err => {
+    // локальний file://, відсутній reviews.json або збій мережі — сторінка не має «висіти» на «Завантаження…»
+    console.warn('[reviews]', err && err.message);
+    fallback('Не вдалося завантажити відгуки на цій сторінці. Усі відгуки є у профілі на Freelancehunt.');
+  });
 })();
+
 </script>
 </body>
 </html>
