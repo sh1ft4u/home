@@ -1,3 +1,15 @@
+/**
+ * update-reviews.mjs
+ *
+ * Тягне з Freelancehunt API v2 відгуки та статистику профілю, перекладає
+ * українською і пише рівно три файли, без дублювання даних:
+ *
+ *   reviews.json        — лише масив відгуків (те, що показує слайдер)
+ *   profile.json        — лише об'єкт профілю (цифри блоку «Фриланс»)
+ *   reviews-cache.json  — пам'ять перекладів (єдиний навмисний дубль)
+ *
+ * Комітити треба всі три.
+ */
 import {writeFile, readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 
@@ -5,9 +17,9 @@ import {createHash} from 'node:crypto';
 const TOKEN = process.env.FH_TOKEN?.trim();
 const API = 'https://api.freelancehunt.com/v2';
 const OUT_REVIEWS = 'reviews.json';
-const OUT_FREELANCE = 'freelance.json';
+const OUT_PROFILE = 'profile.json';
 const CACHE_FILE = 'reviews-cache.json';
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
 
 const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_LIMIT) || 3);
 const MIN_LEN = 40;
@@ -18,7 +30,21 @@ const TR_CHUNK = 1200;
 const CACHE_TTL_DAYS = 400;
 const CACHE_MAX = 500;
 
-const PROFILE_WEB = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
+// Джерело відгуку. Поки всі дані з Freelancehunt, але поле є в кожному записі,
+// тож у reviews.json можна вручну дописати відгук з іншої платформи.
+const DEFAULT_CATEGORY = 'Фриланс';
+const CATEGORY_BY_HOST = {
+  'freelancehunt.com': 'Фриланс',
+  'www.freelancehunt.com': 'Фриланс',
+  'facebook.com': 'Фейсбук',
+  'www.facebook.com': 'Фейсбук',
+  'linkedin.com': 'LinkedIn',
+  'www.linkedin.com': 'LinkedIn',
+  'upwork.com': 'Upwork',
+  'kwork.com': 'Kwork'
+};
+
+const PROFILE_WEB = 'https://freelancehunt.com/freelancer/oleg_chingaev.html';
 
 if (!TOKEN) {
   throw new Error('Немає FH_TOKEN. Додайте секрет у Settings → Secrets and variables → Actions.');
@@ -89,10 +115,6 @@ const to5 = n => {
 
 const RATING_FIELDS = ['average_grade', 'average_rating', 'rating', 'grade', 'mark', 'score'];
 
-/**
- * grades буває або розподілом оцінок ({"5":12,"4":4}), або розбивкою за
- * критеріями ({"quality":5,"deadline":4}). Перший рахуємо як зважене середнє.
- */
 const ratingFromGrades = g => {
   if (!g || typeof g !== 'object') return null;
   const entries = Object.entries(g).map(([k, v]) => [Number(k), Number(v)]);
@@ -118,7 +140,6 @@ const rating = a => {
 
 // ------------------------------------------------------------------ автор
 const web = u => (typeof u === 'string' && /^https:\/\/(www\.)?freelancehunt\.com\//.test(u) ? u : '');
-
 const firstOf = (...xs) => xs.find(x => x && typeof x === 'object') ?? {};
 
 const person = (a, r) => {
@@ -139,6 +160,19 @@ const person = (a, r) => {
   const url = web(p.url) || web(p.profile_url) || web(p.links?.self?.web) || web(p.links?.self);
 
   return {name: String(name).trim(), avatar: /^https:\/\//.test(avatar) ? avatar : '', url};
+};
+
+/** Категорія за посиланням на джерело; усе невідоме — «Фриланс». */
+const categoryOf = (source, explicit) => {
+  const given = String(explicit ?? '').trim();
+  if (given) return given;
+  try {
+    const host = new URL(source).hostname.toLowerCase();
+    for (const [k, v] of Object.entries(CATEGORY_BY_HOST)){
+      if (host === k || host.endsWith('.' + k)) return v;
+    }
+  } catch {}
+  return DEFAULT_CATEGORY;
 };
 
 // ------------------------------------------------------------------ переклад
@@ -218,17 +252,31 @@ const translate = async source => {
 };
 
 // ---------------------------------------------------------------------- кеш
+// Формат запису: {o: оригінал, t: переклад, at: час}. Нічого зайвого.
 const keyOf = (...parts) => createHash('sha1').update(parts.join('\n')).digest('hex').slice(0, 16);
 
 let cacheData = {version: CACHE_VERSION, items: {}};
 let cacheDirty = false;
 
+const normalizeEntry = e => {
+  if (!e || typeof e !== 'object') return null;
+  const o = e.o ?? e.original ?? '';
+  const t = e.t ?? e.text ?? '';
+  if (!o && !t) return null;
+  return {o, t, at: Number(e.at) || Date.now()};
+};
+
 const loadCache = async () => {
   try {
     const raw = JSON.parse(await readFile(CACHE_FILE, 'utf8'));
     if (raw && typeof raw === 'object' && raw.items && typeof raw.items === 'object') {
-      cacheData = {version: CACHE_VERSION, items: raw.items};
-      console.log('Кеш:', Object.keys(cacheData.items).length, 'записів');
+      const items = {};
+      for (const [k, v] of Object.entries(raw.items)){
+        const e = normalizeEntry(v);
+        if (e) items[k] = e;
+      }
+      cacheData = {version: CACHE_VERSION, items};
+      console.log('Кеш:', Object.keys(items).length, 'записів');
       return;
     }
   } catch {
@@ -237,25 +285,18 @@ const loadCache = async () => {
 
   try {
     const raw = JSON.parse(await readFile(OUT_REVIEWS, 'utf8'));
-    const old = Array.isArray(raw) ? raw : (Array.isArray(raw?.reviews) ? raw.reviews : null);
-    if (old){
-      let n = 0;
-      for (const o of old) {
-        if (!o?.original) continue;
-        cacheData.items[keyOf(o.originalTitle || '', o.original)] = {
-          title: o.title || '',
-          text: o.text || '',
-          translated: Boolean(o.translated),
-          original: o.original,
-          originalTitle: o.originalTitle || '',
-          at: Date.now()
-        };
-        n++;
-      }
-      if (n) {
-        cacheDirty = true;
-        console.log('Міграція кешу з reviews.json:', n, 'записів');
-      }
+    const old = Array.isArray(raw) ? raw : (Array.isArray(raw?.reviews) ? raw.reviews : []);
+    let n = 0;
+    for (const r of old){
+      const o = r?.original ?? '';
+      const t = r?.text ?? '';
+      if (!o) continue;
+      cacheData.items[keyOf(o)] = {o, t, at: Date.now()};
+      n++;
+    }
+    if (n){
+      cacheDirty = true;
+      console.log('Міграція кешу з reviews.json:', n, 'записів');
     }
   } catch {
     // немає чого мігрувати
@@ -264,91 +305,87 @@ const loadCache = async () => {
 
 const cacheGet = key => {
   const e = cacheData.items[key];
-  if (!e || typeof e !== 'object') return null;
-  return {title: e.title, text: e.text, translated: Boolean(e.translated)};
+  return e && typeof e.o === 'string' ? e : null;
 };
 
-const cacheSet = (key, value) => {
-  cacheData.items[key] = {...value, at: Date.now()};
+const cacheSet = (key, o, t) => {
+  cacheData.items[key] = {o, t, at: Date.now()};
   cacheDirty = true;
 };
 
 const cachePrune = () => {
   const minAt = Date.now() - CACHE_TTL_DAYS * 86_400_000;
   let entries = Object.entries(cacheData.items).filter(([, e]) => (e?.at ?? 0) > minAt);
-  if (entries.length > CACHE_MAX) {
+  if (entries.length > CACHE_MAX){
     entries = entries.sort((a, b) => (b[1].at ?? 0) - (a[1].at ?? 0)).slice(0, CACHE_MAX);
     cacheDirty = true;
   }
-  if (entries.length !== Object.keys(cacheData.items).length) {
+  if (entries.length !== Object.keys(cacheData.items).length){
     cacheData.items = Object.fromEntries(entries);
     cacheDirty = true;
   }
 };
 
+/** Перекладає рядок через кеш; повертає переклад і ознаку, чи він відрізняється. */
 const localize = async text => {
   const src = String(text ?? '').trim();
-  if (!src) return src;
+  if (!src) return {text: src, changed: false};
 
-  const key = keyOf('line', src);
+  const key = keyOf(src);
   const hit = cacheGet(key);
-  if (hit && hit.text) return hit.text;
-  if (isUk(src)) {
-    cacheSet(key, {title: '', text: src, translated: false, original: src, originalTitle: ''});
-    return src;
+  if (hit) return {text: hit.t || src, changed: Boolean(hit.t) && hit.t !== src};
+
+  if (isUk(src)){
+    cacheSet(key, src, src);
+    return {text: src, changed: false};
   }
 
   try {
     const t = await translate(src);
     const out = (t.detected !== 'uk' && t.text) ? t.text : src;
-    cacheSet(key, {title: '', text: out, translated: out !== src, original: src, originalTitle: ''});
-    return out;
+    cacheSet(key, src, out);
+    return {text: out, changed: out !== src};
   } catch (e) {
-    console.log('Переклад рядка не вдався:', e.message);
-    return src;
+    console.log('Переклад не вдався:', e.message);
+    return {text: src, changed: false};
   }
 };
 
 // ---------------------------------------------------------------- картка
+/**
+ * Оригінал пишемо лише тоді, коли він відрізняється від перекладу:
+ * інакше це те саме поле двічі. Сторінка показує «Показати оригінал»
+ * тільки за наявності v.original і v.translated.
+ */
 const build = async (r, fallbackSource) => {
   const a = r.attributes ?? {};
   const original = String(a.comment ?? '').trim();
   const originalTitle = String(a.project?.name ?? '').trim();
 
-  let title = originalTitle || 'Відгук замовника';
+  const key = keyOf(original);
+  const hit = cacheGet(key);
+
   let text = original;
+  let title = originalTitle || 'Відгук замовника';
   let translated = false;
 
-  const key = keyOf(originalTitle, original);
-  const cached = cacheGet(key);
-
-  if (cached) {
-    title = cached.title || title;
-    text = cached.text || text;
-    translated = cached.translated;
+  if (hit){
+    text = hit.t || original;
+    translated = Boolean(hit.t) && hit.t !== original;
   } else {
     try {
-      if (!isUk(original)) {
-        const t = await translate(original);
-        if (t.detected !== 'uk' && t.text && t.text !== original) {
-          text = t.text;
-          translated = true;
-        }
-      }
-      if (originalTitle && !isUk(originalTitle)) {
-        const t = await translate(originalTitle);
-        if (t.detected !== 'uk' && t.text && t.text !== originalTitle) {
-          title = t.text;
-          translated = true;
-        }
-      }
-      cacheSet(key, {title, text, translated, original, originalTitle});
+      const t = await localize(original);
+      text = t.text;
+      translated = t.changed;
     } catch (e) {
       console.log('Переклад не вдався:', e.message);
-      title = originalTitle || 'Відгук замовника';
-      text = original;
-      translated = false;
     }
+  }
+
+  if (originalTitle){
+    const t = await localize(originalTitle);
+    title = t.text || originalTitle;
+    if (t.changed) translated = true;
   }
 
   const source = web(r.links?.self?.web)
@@ -365,12 +402,14 @@ const build = async (r, fallbackSource) => {
   return {
     title,
     text,
+    category: categoryOf(source, a.source_name ?? a.channel),
     budget,
     rating: rating(a),
     date: a.published_at ?? null,
     translated,
-    original,
-    originalTitle,
+    // поля нижче — тільки коли справді потрібні
+    ...(translated && original !== text ? {original} : {}),
+    ...(translated && originalTitle && originalTitle !== title ? {originalTitle} : {}),
     author: person(a, r),
     source
   };
@@ -417,7 +456,10 @@ const buildProfile = async (a, webUrl) => {
   const total = positive + negative;
 
   const services = [];
-  for (const line of parseCv(a.cv)) services.push(await localize(line));
+  for (const line of parseCv(a.cv)){
+    const t = await localize(line);
+    services.push(t.text);
+  }
 
   return {
     updated: new Date().toISOString(),
@@ -426,7 +468,6 @@ const buildProfile = async (a, webUrl) => {
     city: a.location?.city?.name ?? '',
     country: a.location?.country?.name ?? '',
     online: Boolean(a.is_online),
-    available: String(a.status?.name ?? '').toLowerCase().startsWith('available'),
     plus: Boolean(a.is_plus_active),
     memberSince: typeof a.created_at === 'string' ? a.created_at.slice(0, 10) : null,
     rating: to5(num(a.average_grade) ?? num(a.average_rating)),
@@ -436,7 +477,6 @@ const buildProfile = async (a, webUrl) => {
     reviewsTotal: num(a.reviews_count) ?? (total || null),
     positive,
     negative,
-    successRate: total > 0 ? Math.round(positive / total * 100) : null,
     arbitrages: num(a.arbitrages) ?? 0,
     firstPlaces: positions.filter(p => p === 1).length,
     bestPosition: positions.length ? Math.min(...positions) : 0,
@@ -452,7 +492,7 @@ const me = await get('/my/profile');
 const myId = me?.data?.id;
 if (!myId) throw new Error('Не вдалося отримати профіль — перевірте FH_TOKEN і права токена.');
 
-const profileWeb = web(me.data?.url) || web(me.data?.links?.self?.web) || PROFILE_WEB.replace('#reviews', '');
+const profileWeb = web(me.data?.url) || web(me.data?.links?.self?.web) || PROFILE_WEB;
 
 const reviews = (await get(`/freelancers/${myId}/reviews`)) ?? (await get('/my/reviews'));
 const raw = reviews?.data;
@@ -487,23 +527,22 @@ const picked = usable.filter(r => {
 }).slice(0, MAX_REVIEWS);
 
 const list = [];
-for (const r of picked) list.push(await build(r, PROFILE_WEB));
+for (const r of picked) list.push(await build(r, profileWeb));
 
 if (!list.length) throw new Error('Відгуків з текстом не знайдено');
 
 console.log('Автор першого відгуку:', JSON.stringify(list[0].author), 'джерело:', list[0].source);
 
 // --- статистика профілю; не має ламати відгуки, якщо щось піде не так ---
-let profile = null;
 try {
   const freelancer = await get(`/freelancers/${myId}`);
   const merged = merge(freelancer?.data?.attributes, me?.data?.attributes);
   console.log('Поля профілю:', Object.keys(merged).join(', '));
 
-  profile = await buildProfile(merged, profileWeb);
-  await writeFile(OUT_FREELANCE, JSON.stringify(profile, null, 2) + '\n');
+  const profile = await buildProfile(merged, profileWeb);
+  await writeFile(OUT_PROFILE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
-    'Фриланс:', 'оцінка', profile.rating ?? '—',
+    'Профіль:', 'оцінка', profile.rating ?? '—',
     '| проєктів', profile.projects ?? '—',
     '| балів', profile.ratingPoints ?? '—',
     '| спеціальностей', profile.skills.length,
@@ -515,17 +554,16 @@ try {
 }
 
 cachePrune();
-if (cacheDirty) {
+if (cacheDirty){
   await writeFile(CACHE_FILE, JSON.stringify(cacheData, null, 2));
   console.log('Кеш збережено:', Object.keys(cacheData.items).length, 'записів');
 }
 
-// profile лежить у тому ж файлі — тоді достатньо комітити один reviews.json
-await writeFile(OUT_REVIEWS, JSON.stringify({profile, reviews: list}, null, 2) + '\n');
+await writeFile(OUT_REVIEWS, JSON.stringify(list, null, 2) + '\n');
 
 console.log(
   'Збережено відгуків:', list.length,
   '| оцінки:', list.map(l => l.rating ?? '—').join(', '),
   '| переклад:', list.map(l => (l.translated ? 'так' : 'ні')).join(', '),
-  '| бюджети:', list.map(l => l.budget?.amount ?? 'немає').join(', ')
+  '| категорії:', list.map(l => l.category).join(', ')
 );
