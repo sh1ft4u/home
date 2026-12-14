@@ -211,11 +211,14 @@ body{background-attachment:fixed}
 @media print{.snow,.hud{display:none}}
 
 /* --- Відгуки: слайдер --- */
-#reviews .rv-slider{max-width:880px;margin:0 auto 28px}
-.rv-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:16px 16px 36px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.rv-track::-webkit-scrollbar{display:none}
-.rv-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:18px;padding:30px 34px;overflow:hidden}
-.card.rv-slide{box-shadow:inset 0 1px 0 #fff,0 8px 22px #6D28D91f}
+#reviews .rv-slider{max-width:1100px;margin:0 auto 28px}
+.rv-track{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;padding:16px 0 36px;touch-action:pan-y;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
+.rv-slide{--o:0;--gap:20px;grid-area:1/1;justify-self:center;width:min(800px,80%);min-width:0;position:relative;display:flex;flex-direction:column;gap:18px;padding:30px 34px;overflow:hidden;translate:calc(var(--o) * (100% + var(--gap))) 0}
+.card.rv-slide{box-shadow:inset 0 1px 0 #fff,0 8px 22px #6D28D91f;transition:translate .6s,opacity .6s}
+.card.rv-slide[inert]{opacity:.55;cursor:pointer}
+.card.rv-slide.far{opacity:0}
+.card.rv-slide.jump{transition:none}
+@media(prefers-reduced-motion:reduce){.card.rv-slide{transition:none}}
 .rv-slide::before{content:"\201C";position:absolute;right:26px;top:-14px;font:700 150px/1 Unbounded,sans-serif;background:linear-gradient(135deg,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.16;pointer-events:none}
 .rv-author{display:flex;align-items:center;gap:16px;min-width:0}
 .rv-ava{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 20px #7C3AED38;background:linear-gradient(135deg,#C4B5FD,#F9A8D4)}
@@ -241,7 +244,7 @@ a.rv-name:hover{color:var(--v)}
 .rv-dots{display:flex;gap:8px}
 .rv-dot{width:10px;height:10px;padding:0;border:0;border-radius:99px;background:#7C3AED40;cursor:pointer;transition:.3s}
 .rv-dot.on{width:28px;background:linear-gradient(90deg,#7C3AED,#DB2777)}
-@media(max-width:640px){.rv-slide{padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
+@media(max-width:640px){.rv-track{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.rv-slide{--gap:10px;width:86%;padding:24px 20px}.rv-slide::before{font-size:110px}.rv-ava{width:52px;height:52px}.rv-foot{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -785,18 +788,36 @@ function init(list){
   if(n<2)return;
   nav.hidden=false;
   const dots=slides.map((_,i)=>{const d=el('button','rv-dot'); d.type='button'; d.setAttribute('aria-label','Відгук '+(i+1)); d.onclick=()=>go(i); dotsBox.append(d); return d;});
-  const step=()=>slides[1].offsetLeft-slides[0].offsetLeft;
-  const cur=()=>Math.max(0,Math.min(n-1,Math.round(track.scrollLeft/step())));
-  const go=i=>track.scrollTo({left:((i%n)+n)%n*step(),behavior:reduce?'auto':'smooth'});
-  const mark=()=>{const c=cur(); dots.forEach((d,i)=>d.classList.toggle('on',i===c));};
-  track.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
-  document.getElementById('rv-prev').onclick=()=>go(cur()-1);
-  document.getElementById('rv-next').onclick=()=>go(cur()+1);
-  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur()-1); if(e.key==='ArrowRight')go(cur()+1);});
-  mark();
+  let c=0;
+  const go=i=>{
+    c=((i%n)+n)%n;
+    slides.forEach((s,k)=>{
+      let o=(k-c+n)%n; if(o>n/2)o-=n;
+      // картка, що переходить з одного боку на інший, не пролітає через центр
+      s.classList.toggle('jump',Math.abs(o-(s._o??o))>1);
+      s._o=o; s.style.setProperty('--o',o); s.inert=o!==0;
+      s.classList.toggle('far',Math.abs(o)>1);
+    });
+    dots.forEach((d,k)=>d.classList.toggle('on',k===c));
+  };
+  document.getElementById('rv-prev').onclick=()=>go(c-1);
+  document.getElementById('rv-next').onclick=()=>go(c+1);
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(c-1); if(e.key==='ArrowRight')go(c+1);});
+  // клік по боковій картці та свайп пальцем
+  let x0=null;
+  track.addEventListener('pointerdown',e=>{x0=e.clientX;});
+  track.addEventListener('pointercancel',()=>{x0=null;});
+  track.addEventListener('pointerup',e=>{
+    if(x0===null)return; const dx=e.clientX-x0; x0=null;
+    if(Math.abs(dx)>40) return go(c+(dx<0?1:-1));
+    if(e.target!==track)return;
+    const r=slides[c].getBoundingClientRect();
+    if(e.clientX<r.left)go(c-1); else if(e.clientX>r.right)go(c+1);
+  });
+  go(0);
   if(reduce)return;
   let t=null, hold=false;
-  const start=()=>{stop(); if(!hold) t=setInterval(()=>go(cur()+1),7000);};
+  const start=()=>{stop(); if(!hold) t=setInterval(()=>go(c+1),7000);};
   const stop=()=>{clearInterval(t); t=null;};
   const box=track.parentElement;
   box.addEventListener('mouseenter',()=>{hold=true; stop();});
