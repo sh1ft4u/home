@@ -4,12 +4,5 @@
   "teachingStart": "",
   "teachingLabel": "Загальний стаж педагогічної діяльності",
   "platforms": [],
-  "extra": [
-    {
-      "value": 240,
-      "label": "Кількість звернень",
-      "prefix": "",
-      "suffix": "~"
-    }
-  ]
+  "extra": []
 }
