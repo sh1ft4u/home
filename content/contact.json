@@ -1,1 +1,16 @@
-
+{
+  "enabled": true,
+  "first_name": "Олег",
+  "last_name": "Чингаєв",
+  "title": "Розробник інтерактивних освітніх платформ",
+  "org": "ШІFT",
+  "phone": "",
+  "email": "",
+  "site": "https://sh1ft4u.github.io/home/",
+  "telegram": "sh1ft4u",
+  "note": "",
+  "button_label": "Зберегти контакт",
+  "show_qr": true,
+  "qr_label": "QR-код",
+  "qr_target": "vcard"
+}
