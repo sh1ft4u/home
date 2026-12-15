@@ -1,0 +1,24 @@
+name: SEO з адмінки
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/seo.json'
+
+permissions:
+  contents: write
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Записати мета-теги в index.html
+        run: python3 scripts/apply-seo.py
+      - name: Закомітити, якщо щось змінилось
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "SEO: мета-теги оновлено з адмінки" && git push)
