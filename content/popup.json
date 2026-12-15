@@ -1,0 +1,24 @@
+{
+  "enabled": true,
+  "tint": "violet",
+  "badge": "Акція",
+  "title": "Знижка *20%* на перший проєкт",
+  "timer": {
+    "enabled": true,
+    "mode": "visit",
+    "minutes": 60,
+    "label": "До кінця пропозиції залишилось",
+    "over_text": "Пропозиція завершилась"
+  },
+  "text": "Напишіть мені сьогодні — обговоримо задачу й зафіксуємо знижку.\n\nМісць на цей місяць небагато.",
+  "image": "",
+  "image_layout": "side",
+  "button_label": "Отримати знижку",
+  "button_link": "#contacts",
+  "button2_label": "Не зараз",
+  "button2_link": "",
+  "rules": {
+    "delay": 1,
+    "frequency": "session"
+  }
+}
