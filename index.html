@@ -1893,9 +1893,11 @@ const $=s=>document.querySelector(s);
 const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 const em=(n,s)=>{String(s||'').split('*').forEach((p,i)=>{if(!p)return;if(i%2){const m=el('em');m.textContent=p;n.append(m)}else n.append(p)});return n};
 const url=u=>{u=String(u||'').trim();return /^(https?:|mailto:|tel:)/i.test(u)||!/^[a-z][a-z0-9+.-]*:/i.test(u)?u:''};
+/* шляхи до файлів з адмінки: «/img/a.png», «./img/a.png», «../img/a.png» → «img/a.png», щоб працювало і на github.io/репозиторій/, і в корені домену */
+const asset=u=>url(String(u||'').trim().replace(/^(?:\.{1,2}\/|\/(?!\/))+/,''));
 const h3=t=>em(el('h3'),t);
 const txt=(t,tag='p')=>{const e=el(tag);e.textContent=t||'';return e};
-const pic=s=>{const d=el('div','pic');if(url(s)){const i=el('img');i.src=url(s);i.alt='';i.onerror=()=>i.remove();d.append(i)}return d};
+const pic=s=>{const d=el('div','pic');if(asset(s)){const i=el('img');i.src=asset(s);i.alt='';i.onerror=()=>i.remove();d.append(i)}return d};
 const btn=(u,t,main)=>{const a=el('a','btn'+(main?' main':''));a.href=url(u);a.target='_blank';a.rel='noopener';a.textContent=t;return a};
 const list=v=>Array.isArray(v)?v:[];
 const card=(tag='div')=>el(tag,'card case rv in');
@@ -1910,7 +1912,7 @@ function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;
  const sets={
   photo:list(c.photo).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));return d}),
   video:list(c.video).map(x=>{const d=card(),v=el('video');v.controls=true;v.playsInline=true;v.preload='none';
-   if(url(x.poster))v.poster=url(x.poster);if(url(x.video))v.src=url(x.video);d.append(v,h3(x.title),txt(x.text));return d}),
+   if(asset(x.poster))v.poster=asset(x.poster);if(asset(x.video))v.src=asset(x.video);d.append(v,h3(x.title),txt(x.text));return d}),
   rooms:list(c.rooms).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));
    if(url(x.link))d.append(btn(x.link,x.button||'Детальніше →',true));return d})};
  let first=null;
@@ -1939,7 +1941,7 @@ function eco(d){d=d||{};const arts=[...document.querySelectorAll('#eco>article.d
   const q=k=>a.querySelector('[data-eco="'+k+'"]');
   const title=q('title');if(title&&x.title){title.replaceChildren();em(title,x.title)}
   const pic=a.querySelector('.head .pic');
-  if(pic&&url(x.image)){let im=pic.querySelector('img');if(!im){im=el('img');im.alt='';im.onerror=()=>im.remove();pic.append(im)}im.src=url(x.image)}
+  if(pic&&asset(x.image)){let im=pic.querySelector('img');if(!im){im=el('img');im.alt='';im.onerror=()=>im.remove();pic.append(im)}im.src=asset(x.image)}
   const lead=q('lead');if(lead){lead.hidden=!x.lead;if(x.lead){const s=el('strong');s.textContent=x.lead;lead.replaceChildren(s)}}
   const tx=q('text');if(tx){const ps=String(x.text||'').split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);tx.hidden=!ps.length;
    if(ps.length){tx.textContent=ps[0];let prev=tx;ps.slice(1).forEach(t=>{const p=el('p');p.textContent=t;prev.after(p);prev=p})}}
@@ -1965,7 +1967,7 @@ function ecoExtra(d){const ex=list(d&&d.extra).filter(x=>x&&(x.title||x.text));i
  let last=all().pop();
  ex.forEach(x=>{const a=el('article','card dir rv in');a.dataset.extra='1';
   const b=el('button','head');b.type='button';b.setAttribute('aria-expanded','false');
-  const pic=el('span','pic');if(url(x.image)){const im=el('img');im.alt='';im.src=url(x.image);im.onerror=()=>im.remove();pic.append(im)}
+  const pic=el('span','pic');if(asset(x.image)){const im=el('img');im.alt='';im.src=asset(x.image);im.onerror=()=>im.remove();pic.append(im)}
   const pl=el('span','plus');pl.setAttribute('aria-hidden','true');pl.textContent='+';
   b.append(pic,em(el('h3'),x.title||''),pl);
   const body=el('div','body'),w=el('div'),inner=el('div','inner');
@@ -2061,7 +2063,7 @@ function popup(d){d=d||{};
  const preview=new URLSearchParams(location.search).get('popup')==='1';
  if(!preview&&d.enabled!==true)return;
  const T=d.timer||{},R=d.rules||{},S=v=>String(v||'').trim();
- const title=S(d.title),text=S(d.text),badge=S(d.badge),img=url(d.image),bl=S(d.button_label),b2=S(d.button2_label);
+ const title=S(d.title),text=S(d.text),badge=S(d.badge),img=asset(d.image),bl=S(d.button_label),b2=S(d.button2_label);
  const wantTimer=T.enabled===true&&(T.mode==='visit'?Number(T.minutes)>0:!!S(T.end));
  if(!title&&!text&&!img&&!wantTimer&&!bl)return;
  const t0=new Date(),p2=n=>('0'+n).slice(-2),today=t0.getFullYear()+'-'+p2(t0.getMonth()+1)+'-'+p2(t0.getDate());
