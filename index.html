@@ -3,23 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- seo:start -->
 <title>ШІFT — Олег Чингаєв</title>
 <meta name="description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
-<meta name="author" content="Олег Чингаєв">
-<meta name="theme-color" content="#7C3AED">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:site_name" content="ШІFT">
 <meta property="og:title" content="ШІFT — Олег Чингаєв: цифрові рішення, освіта та ШІ">
 <meta property="og:description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ШІFT — Олег Чингаєв">
+<meta name="twitter:title" content="ШІFT — Олег Чингаєв: цифрові рішення, освіта та ШІ">
 <meta name="twitter:description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
-<!-- TODO: коли буде адреса сайту, додайте тут (повні https-посилання):
-<link rel="canonical" href="https://ВАШ-САЙТ/">
-<meta property="og:url" content="https://ВАШ-САЙТ/">
-<meta property="og:image" content="https://ВАШ-САЙТ/img/og.jpg">   (картинка 1200×630)
-<meta name="twitter:image" content="https://ВАШ-САЙТ/img/og.jpg"> -->
+<!-- seo:end -->
+<meta name="author" content="Олег Чингаєв">
+<meta name="theme-color" content="#7C3AED">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Олег Чингаєв","jobTitle":"Розробник освітніх платформ, вчитель, digital-фахівець","description":"Інтерактивні 3D-вебкімнати для НУШ, сайти, дизайн та ШІ-автоматизація.","sameAs":["https://freelancehunt.com/freelancer/oleg_chingaev.html","https://t.me/sh1ft4u","https://www.facebook.com/groups/sh1ft.edu","https://www.instagram.com/sh1ft4u","https://www.tiktok.com/@sh1ft.4u"]}
@@ -360,6 +357,18 @@ nav>.btn:hover{translate:none;box-shadow:0 6px 16px #7C3AED33}
 .anim-btn[aria-pressed=false]{border-color:#A8A2C0;filter:grayscale(1);opacity:.75;background:linear-gradient(135deg,#fff 46%,#8C86A3 46% 54%,#fff 54%)}
 .snow-btn:disabled{opacity:.45;pointer-events:none}
 .snow-btn[hidden]{display:none}
+/* ===== Керування з адмінки: розділи, оголошення, меню ===== */
+.sec-off{display:none!important}
+#menu a[hidden]{display:none!important}
+.site-banner{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;position:relative;z-index:3;margin-top:var(--nh,52px);padding:10px 48px 10px 16px;color:#fff;background:linear-gradient(90deg,#7C3AED,#DB2777);font:500 13px/1.45 Inter,sans-serif;text-align:center}
+.site-banner[hidden]{display:none}
+.site-banner.b-warning{background:#F59E0B;color:#24164A}
+.site-banner.b-success{background:#10B981;color:#fff}
+.site-banner a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.site-banner .b-x{position:absolute;right:10px;top:50%;translate:0 -50%;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff33;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+html.has-banner header.hero{padding-top:56px}
+@media print{.site-banner{display:none}}
+
 @media(max-width:700px){.anim-btn{width:36px;height:36px;font-size:16px}}
 
 /* ===== Режим без анімацій ===== */
@@ -464,6 +473,7 @@ nav.open+.rbar{opacity:0}
 </nav>
 <div class="rbar" aria-hidden="true"><i></i></div>
 
+<div class="site-banner" id="site-banner" role="status" hidden></div>
 <header class="hero" id="top">
 <div class="txt">
 <h1><em>ШІFT</em> — екосистема <em>цифрових рішень</em>, <em>освіти</em> та ШІ</h1>
@@ -497,8 +507,8 @@ nav.open+.rbar{opacity:0}
 <div class="card rv"><h3>Фрилансер і <em>ФОП</em></h3><p>Працюю з комп’ютерними програмами, веб-розробкою та штучним інтелектом і розвиваю екосистему ШІFT як ФОП. Для бізнесу та експертів роблю сайти, дизайн, візуал і впроваджую ШІ-інструменти для економії часу.</p></div></div>
 <div class="ab-row"><div class="card rv"><h3>Вчитель і <em>практик</em></h3><p>Працюю в Ліцеї Нової Галещини (Полтавська область), де щодня тестую цифрові інструменти в реальному навчальному процесі НУШ. Для вчителів створюю готові інтерактивні уроки, які запускаються в один клік без інтернету.</p></div>
 <div class="ab-art" id="ab-class"></div></div>
-<h3 style="text-align:center;margin-top:40px">Що <em>вмію</em></h3>
-<p style="text-align:center">Натискайте на навички, щоб зібрати їх у мішок.</p>
+<h3 data-about="skills-title" style="text-align:center;margin-top:40px">Що <em>вмію</em></h3>
+<p data-about="skills-hint" style="text-align:center">Натискайте на навички, щоб зібрати їх у мішок.</p>
 <div class="ab-art ab-bag" id="ab-skills"></div>
 </section>
 
@@ -542,7 +552,7 @@ nav.open+.rbar{opacity:0}
 </article>
 </section>
 
-<section>
+<section id="why">
 <div data-p="-70" style="left:2%;top:20px;opacity:.5"><div class="ring"><i></i><i></i><i></i></div></div>
 <h2 class="rv">Чому обирають <em>співпрацю</em> зі мною</h2>
 <div class="ab-art ab-office" id="ab-office"></div>
@@ -595,7 +605,7 @@ nav.open+.rbar{opacity:0}
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки →</a></div>
 </section>
-<section><h2 class="rv">Як я <em>працюю</em></h2><div class="ab-row ab-work"><div class="ab-art" id="ab-run"></div><div class="grid ab-steps">
+<section id="work"><h2 class="rv">Як я <em>працюю</em></h2><div class="ab-row ab-work"><div class="ab-art" id="ab-run"></div><div class="grid ab-steps">
 <div class="card rv"><span class="big">01</span><h3>Запит та <em>ідея</em></h3><p>Ви описуєте завдання: сайт, інтерактив для уроку чи консультація.</p></div>
 <div class="card rv"><span class="big">02</span><h3>Прототип і <em>концепція</em></h3><p>Пропоную структуру, візуальний стиль та оптимальні ШІ/веб-інструменти.</p></div>
 <div class="card rv"><span class="big">03</span><h3>Розробка та <em>тестування</em></h3><p>Збираю готовий продукт, перевіряю роботу на різних екранах.</p></div>
@@ -645,6 +655,8 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const count=(end,draw)=>{if(still)return draw(end);let t0;const step=t=>{t0??=t;const k=Math.min((t-t0)/1400,1);draw(Math.round(end*(1-(1-k)**3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const seen=(el,fn)=>new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:.4}).observe(el);
 document.querySelectorAll('.big').forEach(el=>{const m=el.textContent.match(/^(\d+)(.*)$/);if(!m)return;seen(el,()=>count(+m[1],n=>el.textContent=String(n).padStart(m[1].length,'0')+m[2]))});
+let whyTok=0,whyObs=null,whyDone=false;
+const initWhy=()=>{const tok=++whyTok;if(whyObs)whyObs.disconnect();
 const meters=[...document.querySelectorAll('.meter')],pie=document.querySelector('.pie');
 const cols=meters.map(m=>m.style.getPropertyValue('--c')),names=meters.map(m=>m.querySelector('em').textContent);
 let active=-1,grown=0;
@@ -654,7 +666,7 @@ pie.innerHTML=`<defs>${cols.map((c,i)=>`<linearGradient id="pg${i}" x1="0" y1="0
 <ellipse class="orbit" cy="12" rx="132" ry="90" fill="none" stroke="url(#lg)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round"/><g class="segs"></g>
 <text y="12" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="28" fill="#6D28D9"></text><text y="28" text-anchor="middle" font-size="9" fill="#24164A"></text>`;
 const segs=pie.querySelector('.segs'),[num,cap]=pie.querySelectorAll('text');
-const paint=k=>{grown=k;let a=-Math.PI/2;
+const paint=k=>{if(tok!==whyTok)return;grown=k;if(k===100)whyDone=true;let a=-Math.PI/2;
 const list=meters.map((m,i)=>{const share=m.dataset.v/100*Math.PI*2*k/100,s0=a+.025,e=Math.max(s0+.001,a+share-.025);a+=share;
 const v=Math.round(m.dataset.v*k/100);m.style.setProperty('--w',v+'%');m.querySelector('.pct').textContent=v+'%';return{i,s0,e,v,mid:(s0+e)/2}});
 segs.innerHTML=k?list.sort((x,y)=>Math.sin(x.mid)-Math.sin(y.mid)).map(({i,s0,e,v,mid})=>{
@@ -667,7 +679,8 @@ const pick=i=>{if(i!==active&&grown===100){active=i;paint(100)}};
 segs.onpointerover=e=>{const g=e.target.closest('.seg');if(g)pick(+g.dataset.i)};
 pie.onpointerleave=()=>pick(-1);
 meters.forEach((m,i)=>{m.onpointerenter=()=>pick(i);m.onpointerleave=()=>pick(-1)});
-paint(0);seen(pie,()=>count(100,paint));
+paint(0);if(whyDone)paint(100);else{whyObs=new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();count(100,paint)}},{threshold:.4});whyObs.observe(pie)}};
+window.rebuildWhy=initWhy;initWhy();
 const tabs=[...document.querySelectorAll('[data-tab]')];
 tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>{const on=x===t;x.classList.toggle('main',on);x.setAttribute('aria-pressed',on);document.getElementById('tab-'+x.dataset.tab).hidden=!on});
 document.querySelectorAll('video').forEach(v=>v.pause())});
@@ -893,8 +906,10 @@ cls.innerHTML=scene(R(0,0,80,56,'#FEF3C7')+R(0,40,80,16,'#E7C9A0')
 +'<g fill="#fff" font-weight="700" text-anchor="middle"><text x="29" y="14" font-size="5">ШІ + НУШ</text><text x="29" y="22" font-size="4">&lt;/&gt; 3D-урок</text><text class="ab-say s1" x="29" y="29" font-size="3">Сьогодні створимо гру!</text><text class="ab-say s2" x="29" y="29" font-size="3">Хто напише промпт?</text><text class="ab-say s3" x="29" y="29" font-size="3">Крутимо 3D-модель!</text></g>'
 +`<g class="ab-guy">${guy(56,16,1.2)}<path class="ab-stick" d="M59 32L47 21" stroke="#FACC15" stroke-width="1.2"/></g>`
 +pupil(5,'#5B3A1E','#3B82F6')+pupil(19,'#111827','#EC4899')+pupil(33,'#D97706','#22C55E')+pupil(47,'#7C2D12','#8B5CF6'),'Піксельний вчитель біля дошки розповідає учням');
-const skills=['HTML5 / CSS3 / JS','Промпт-інжиніринг та ШІ','Методика НУШ','Гейміфікація','UI/UX дизайн','Контент для соцмереж'];
-const spots=[[2,6],[62,2],[0,40],[68,36],[5,72],[60,76]];
+const buildBag=skills=>{
+const rows=Math.max(1,Math.ceil(skills.length/2)),XL=[2,0,5,3],XR=[62,68,60,65];
+const spots=skills.map((_,i)=>{const r=i>>1;return[(i%2?XR:XL)[r%4],rows>1?4+r*(72/(rows-1)):30]});
+bag.style.height=Math.max(480,rows*74+60)+'px';
 bag.innerHTML=`<svg class="ab-hero" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">${guy(2,2)}<g class="ab-sack">${R(22,11,4,3,'#B7791F')+R(21,13,6,1,'#24164A')+R(19,14,10,2,'#D69E45')+R(17,16,14,9,'#D69E45')+R(19,25,10,1,'#B7791F')}<text x="24" y="21.5" text-anchor="middle" font-size="3.6" font-weight="800" fill="#24164A">SKILLS</text></g></svg><p class="ab-count" aria-live="polite"></p>`;
 const count=bag.querySelector('.ab-count'),hero=bag.querySelector('.ab-hero');let got=0,busy=false;
 const show=()=>count.textContent=`У мішку: ${got} / ${skills.length}`;show();
@@ -905,6 +920,8 @@ setTimeout(()=>{hero.style.translate='';c.classList.add('ab-in');c.style.left='5
 if(got===skills.length){busy=true;count.textContent='Усі навички зібрано! Висипаю…';setTimeout(()=>hero.classList.add('ab-dump'),600);
 setTimeout(()=>{chips.forEach(x=>x.home());got=0;show()},1300);setTimeout(()=>{hero.classList.remove('ab-dump');busy=false},2200)}},500)};
 bag.appendChild(c);return c});
+};
+buildBag(['HTML5 / CSS3 / JS','Промпт-інжиніринг та ШІ','Методика НУШ','Гейміфікація','UI/UX дизайн','Контент для соцмереж']);window.setSkills=buildBag;
 const run=document.querySelector('.runner'),seen=new Set();
 const io=new IntersectionObserver(es=>{es.forEach(e=>{const on=e.intersectionRatio>=.35;e.target.classList.toggle('ab-play',on);on?seen.add(e.target):seen.delete(e.target)});run&&run.classList.toggle('ab-away',seen.size>0)},{threshold:[0,.35]});
 const awd=document.getElementById('ab-award');
@@ -1090,8 +1107,8 @@ const message=(html,ms)=>{ach.innerHTML=html;ach.hidden=false;clearTimeout(timer
 const prize=()=>message('<strong>🏆 Ачівка отримана!</strong>«Дослідник ШІFT»: 100 XP. Ви пройшли всю сторінку.'+((Seasons.current.greeting)?' '+String(Seasons.current.greeting).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])):''),7000);
 const check=()=>{
 const end=scrollY+innerHeight>=document.documentElement.scrollHeight-40;
-const reached=end?blocks.length:blocks.filter(b=>b.getBoundingClientRect().top<innerHeight*.6).length;
-const now=Math.round(reached*step);
+const bl=blocks.filter(b=>b.offsetHeight>0),reached=end?bl.length:bl.filter(b=>b.getBoundingClientRect().top<innerHeight*.6).length;
+const now=Math.round(reached*100/(bl.length||1));
 if(now<=xp)return;
 const gain=now-xp;xp=now;
 label.textContent=xp+' XP';ava.style.setProperty('--xp',xp+'%');
@@ -1919,6 +1936,77 @@ function ecoExtra(d){const ex=list(d&&d.extra).filter(x=>x&&(x.title||x.text));i
   last.after(a);last=a});
  sec.addEventListener('click',e=>{const hd=e.target.closest&&e.target.closest('.head');if(!hd)return;const c=hd.parentNode;
   if(c.classList.contains('open'))sec.querySelectorAll('article.dir[data-extra]').forEach(o=>{if(o!==c)shut(o)})})}
+
+/* ===== Нові розділи адмінки: головний екран і меню, «Про мене», «Чому обирають», порядок розділів, оголошення, SEO ===== */
+const syncMenu=()=>document.querySelectorAll('#menu a[href^="#"]').forEach(a=>{const id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);a.hidden=!!(t&&(t.classList.contains('sec-off')||t.hidden))});
+const strs=v=>list(v).map(x=>typeof x==='string'?x:x&&(x.text||x.value)).filter(Boolean);
+const heading=(n,t)=>{if(n&&t){n.replaceChildren();em(n,t)}};
+
+function home(d){d=d||{};
+ heading($('.hero h1'),d.title);
+ if(d.badges!==undefined){const bl=strs(d.badges);document.querySelectorAll('.hero .stage .badge').forEach((b,i)=>{const w=b.parentNode;if(bl[i]){b.textContent=bl[i];w.hidden=false}else w.hidden=true})}
+ const tk=strs(d.ticker),T=$('.ticker');
+ if(T&&tk.length){const seg=tk.map(t=>'✦ '+t+' ').join(''),full=seg.repeat(Math.max(2,Math.ceil(260/seg.length)));[...T.children].forEach(c=>c.textContent=full)}
+ const rb=[...document.querySelectorAll('.hero .txt .row a')];
+ ['primary','secondary'].forEach((k,i)=>{const a=rb[i];if(!a)return;if(d[k+'_label'])a.textContent=d[k+'_label'];if(url(d[k+'_link']))a.href=url(d[k+'_link'])});
+ const menu=$('#menu'),cta=$('nav>.btn'),mc=menu&&menu.querySelector('.menu-cta'),m=list(d.menu).filter(x=>x&&x.label&&url(x.link));
+ if(menu&&m.length){const close=()=>{const n=$('nav');if(n&&n.classList.contains('open'))n.querySelector('.burger').click()};
+  const as=m.map(x=>{const a=el('a');a.href=url(x.link);a.textContent=x.label;a.addEventListener('click',close);return a});if(mc)as.push(mc);menu.replaceChildren(...as)}
+ if(d.cta_label){if(cta)cta.textContent=d.cta_label;if(mc)mc.textContent=d.cta_label}
+ if(url(d.cta_link)){if(cta)cta.href=url(d.cta_link);if(mc)mc.href=url(d.cta_link)}
+ syncMenu()}
+
+function about(d){d=d||{};const s=$('#about');if(!s)return;
+ heading(s.querySelector('h2'),d.title);
+ const cards=s.querySelectorAll('.ab-row .card');
+ [['card1_title','card1_text'],['card2_title','card2_text']].forEach(([t,x],i)=>{const c=cards[i];if(!c)return;
+  heading(c.querySelector('h3'),d[t]);if(d[x])c.querySelector('p').textContent=d[x]});
+ heading(s.querySelector('[data-about="skills-title"]'),d.skills_title);
+ const hint=s.querySelector('[data-about="skills-hint"]');if(hint&&d.skills_hint)hint.textContent=d.skills_hint;
+ const sk=strs(d.skills);if(sk.length&&window.setSkills)window.setSkills(sk)}
+
+const PAL=['#7C3AED','#DB2777','#38BDF8','#10B981','#F59E0B','#EF4444'];
+function why(d){d=d||{};const s=$('#why');if(!s)return;
+ heading(s.querySelector('h2'),d.title);
+ const cap=s.querySelector('.why>.card:first-child p');if(cap&&d.caption)cap.textContent=d.caption;
+ const it=list(d.items).filter(x=>x&&x.title&&Number(x.percent)>0);
+ if(it.length){const sum=it.reduce((a,x)=>a+Number(x.percent),0),v=it.map(x=>Math.round(Number(x.percent)*100/sum));
+  v[v.indexOf(Math.max(...v))]+=100-v.reduce((a,b)=>a+b,0);
+  const box=s.querySelector('.why>.card:nth-child(2)');
+  box.replaceChildren(...it.map((x,i)=>{const m=el('div','meter');m.dataset.v=v[i];m.style.setProperty('--c',/^#[0-9a-f]{3,8}$/i.test(x.color||'')?x.color:PAL[i%PAL.length]);
+   const b=el('b'),e=el('em'),p=el('span','pct');e.textContent=x.title;p.textContent=v[i]+'%';b.append(e,p);m.append(b,el('i'),txt(x.text));return m}));
+  if(window.rebuildWhy)window.rebuildWhy()}}
+
+function layout(d){const T=$('.ticker');if(!T)return;const done=new Set();let ref=T;
+ list(d&&d.sections).forEach(x=>{if(!x||!x.key||done.has(x.key))return;const s=document.getElementById(x.key);if(!s)return;
+  done.add(x.key);ref.after(s);ref=s;s.classList.toggle('sec-off',x.visible===false)});
+ syncMenu()}
+
+function banner(d){const b=$('#site-banner');if(!b)return;d=d||{};
+ const t=new Date(),p2=n=>('0'+n).slice(-2),today=t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());
+ const s=String(d.start||'').slice(0,10),e=String(d.end||'').slice(0,10),text=String(d.text||'').trim();
+ let on=d.enabled===true&&!!text&&(!s||today>=s)&&(!e||today<=e);
+ const key='b'+[...text].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+ try{if(sessionStorage.getItem('shift-banner')===key)on=false}catch(_){}
+ b.className='site-banner b-'+(['warning','success'].includes(d.style)?d.style:'info');
+ b.replaceChildren();
+ if(on){const sp=el('span');sp.textContent=text;b.append(sp);
+  if(url(d.link)&&d.link_label){const a=el('a');a.href=url(d.link);a.textContent=d.link_label;if(/^https?:/i.test(a.href)&&a.origin!==location.origin){a.target='_blank';a.rel='noopener'}b.append(a)}
+  if(d.dismissible!==false){const x=el('button','b-x');x.type='button';x.setAttribute('aria-label','Закрити');x.textContent='×';
+   x.onclick=()=>{b.hidden=true;document.documentElement.classList.remove('has-banner');try{sessionStorage.setItem('shift-banner',key)}catch(_){}};b.append(x)}}
+ b.hidden=!on;document.documentElement.classList.toggle('has-banner',on)}
+
+function seo(d){d=d||{};if(d.title)document.title=d.title;
+ const set=(sel,v)=>{const m=v&&document.head.querySelector(sel);if(m)m.setAttribute('content',v)};
+ const st=d.share_title||d.title,sd=d.share_description||d.description;
+ set('meta[name="description"]',d.description);set('meta[property="og:title"]',st);set('meta[name="twitter:title"]',st);
+ set('meta[property="og:description"]',sd);set('meta[name="twitter:description"]',sd);set('meta[property="og:site_name"]',d.site_name);
+ const id=String(d.analytics||'').trim();
+ if(/^G-[A-Z0-9]{4,}$/.test(id)&&!window.gtag){const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(sc);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id)}}
+
+const loadJSON=(f,fn)=>fetch('content/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{try{fn(d)}catch(e){console.warn('['+f+']',e)}}).catch(e=>console.warn('['+f+'] не завантажено, лишається статичний вміст',e));
+[['home.json',home],['about.json',about],['why.json',why],['layout.json',layout],['banner.json',banner],['seo.json',seo]].forEach(([f,fn])=>loadJSON(f,fn));
 
 fetch('content/eco.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{eco(d);ecoExtra(d)}).catch(e=>console.warn('[eco.json] лишається статичний вміст',e));
 fetch('content/site.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
