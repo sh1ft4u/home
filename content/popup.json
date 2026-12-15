@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "tint": "violet",
+  "tint": "rose",
   "badge": "Акція",
   "title": "Знижка *20%* на перший проєкт",
   "timer": {
@@ -12,7 +12,7 @@
     "over_text": "Пропозиція завершилась"
   },
   "text": "Напишіть мені сьогодні — обговоримо задачу й зафіксуємо знижку.\n\nМісць на цей місяць небагато.",
-  "image": "/img/osvita.jpg",
+  "image": "/img/oleh.jpg",
   "image_layout": "side",
   "button_label": "Отримати знижку",
   "button_link": "#contacts",
