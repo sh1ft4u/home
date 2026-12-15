@@ -405,3 +405,68 @@ collections:
           - { label: "Адреса сайту", name: site_url, widget: string, required: false, pattern: ['^https://.+', "Повна адреса, що починається з https://"], hint: "Напр. https://example.com/ — потрібна для картинки прев’ю та canonical" }
           - { label: "Назва сайту", name: site_name, widget: string, required: false }
           - { label: "Google Analytics (ID вимірювання)", name: analytics, widget: string, required: false, pattern: ['^(G-[A-Z0-9]{4,})?$', "Формат G-XXXXXXXXXX"], hint: "Порожньо = аналітика не підключається. Зверніть увагу на згоду на cookie для відвідувачів з ЄС." }
+
+      - name: popup
+        label: Спливаюче вікно (попап)
+        file: content/popup.json
+        format: json
+        fields:
+          - { label: Показувати попап, name: enabled, widget: boolean, default: false, hint: "Головний вимикач. Щоб подивитися попап без вмикання, додайте до адреси сайту ?popup=1 (дати, повтори й відлік тоді ігноруються)." }
+          - label: Колір скла
+            name: tint
+            widget: select
+            default: violet
+            options:
+              - { label: "Фіолетово-рожевий", value: violet }
+              - { label: "Рожево-помаранчевий", value: rose }
+              - { label: "Блакитно-зелений", value: ocean }
+              - { label: "Темний", value: dark }
+          - { label: "Мітка над заголовком", name: badge, widget: string, required: false, hint: "Напр. «Акція», «Новинка». Порожньо = не показувати" }
+          - { label: Великий заголовок, name: title, widget: string, required: false, hint: "*слово* між зірочками виділяється кольором" }
+          - label: Таймер зворотного відліку
+            name: timer
+            widget: object
+            required: false
+            fields:
+              - { label: Показувати таймер, name: enabled, widget: boolean, default: false }
+              - label: Тип відліку
+                name: mode
+                widget: select
+                default: date
+                options:
+                  - { label: "До конкретної дати й часу (однаково для всіх)", value: date }
+                  - { label: "Від першого візиту відвідувача (N хвилин)", value: visit }
+              - { label: "Кінець відліку", name: end, widget: datetime, date_format: "YYYY-MM-DD", time_format: "HH:mm", format: "YYYY-MM-DDTHH:mm", picker_utc: false, required: false, hint: "Для типу «до дати». Час за Києвом." }
+              - { label: "Хвилин від першого візиту", name: minutes, widget: number, value_type: int, min: 1, default: 30, required: false, hint: "Для типу «від першого візиту»" }
+              - { label: "Підпис над таймером", name: label, widget: string, required: false, hint: "Напр. «До кінця акції залишилось»" }
+              - { label: "Текст, коли час вийшов", name: over_text, widget: string, required: false, hint: "Порожньо = після завершення попап більше не показується. Якщо заповнено — показується цей текст замість таймера." }
+          - { label: Основний текст, name: text, widget: text, required: false, hint: "Порожній рядок = новий абзац" }
+          - { label: Картинка, name: image, widget: image, required: false }
+          - label: Розташування картинки
+            name: image_layout
+            widget: select
+            default: side
+            options:
+              - { label: "Збоку від тексту", value: side }
+              - { label: "Зверху над текстом", value: top }
+          - { label: Головна кнопка — текст, name: button_label, widget: string, required: false }
+          - { label: Головна кнопка — посилання, name: button_link, widget: string, required: false, hint: "#contacts, #eco або https://… Порожньо = кнопка просто закриває вікно" }
+          - { label: Друга кнопка — текст, name: button2_label, widget: string, required: false, hint: "Напр. «Не зараз»" }
+          - { label: Друга кнопка — посилання, name: button2_link, widget: string, required: false, hint: "Порожньо = закриває вікно" }
+          - label: Коли показувати
+            name: rules
+            widget: object
+            required: false
+            fields:
+              - { label: "Затримка перед появою (секунд)", name: delay, widget: number, value_type: int, min: 0, default: 1 }
+              - label: Як часто показувати
+                name: frequency
+                widget: select
+                default: session
+                options:
+                  - { label: "Щоразу при відкритті сторінки", value: every }
+                  - { label: "Один раз за візит (сесію)", value: session }
+                  - { label: "Раз на добу", value: day }
+                  - { label: "Лише один раз для кожного відвідувача", value: once }
+              - { label: "Показувати з (дата)", name: start, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
+              - { label: "Показувати до (дата, включно)", name: end, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
