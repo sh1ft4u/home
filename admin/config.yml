@@ -83,6 +83,9 @@ collections:
         format: json
         fields:
           - { label: Дата оновлення (залиште як є, якщо не знаєте), name: updatedAt, widget: string, required: false }
+          - { label: "Виконано проєктів (вручну; порожньо = береться з профілю Freelancehunt)", name: projects, widget: number, value_type: int, min: 0, required: false }
+          - { label: "Початок педагогічної діяльності", name: teachingStart, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Стаж на сайті рахується від цієї дати й змінюється щодня. Порожньо = 2021-09-01" }
+          - { label: Підпис плитки зі стажем, name: teachingLabel, widget: string, required: false, default: "Загальний стаж педагогічної діяльності" }
           - label: Соцмережі (підписники)
             name: platforms
             widget: list
