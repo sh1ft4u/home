@@ -273,3 +273,135 @@ collections:
               - { label: Валюта бюджету, name: currency, widget: select, default: UAH, required: false, options: [{ label: "грн (UAH)", value: UAH }, { label: USD, value: USD }, { label: EUR, value: EUR }] }
               - { label: Посилання на першоджерело, name: source, widget: string, required: false, hint: "Лише https://… Кнопка «Першоджерело ↗» з’явиться, якщо заповнено" }
               - { label: Показувати на сторінці, name: visible, widget: boolean, default: true }
+
+      - name: home
+        label: Головний екран і меню
+        file: content/home.json
+        format: json
+        fields:
+          - { label: Головний заголовок, name: title, widget: string, hint: "*слово* між зірочками виділяється кольором. Вступний текст під заголовком редагується в «Основний контент → Головний екран»." }
+          - label: Бейджі навколо персонажа
+            name: badges
+            widget: list
+            required: false
+            hint: "Перші 3 бейджі показуються навколо персонажа; якщо залишити менше — зайві зникнуть."
+            field: { label: Текст, name: text, widget: string }
+          - label: Бігуча стрічка під шапкою
+            name: ticker
+            widget: list
+            required: false
+            field: { label: Слово або фраза, name: text, widget: string }
+          - { label: Головна кнопка — текст, name: primary_label, widget: string, required: false }
+          - { label: Головна кнопка — посилання, name: primary_link, widget: string, required: false, hint: "#about, #eco, #cases, #reviews, #awards, #faq, #contacts, #why, #work або повне https://…" }
+          - { label: Друга кнопка — текст, name: secondary_label, widget: string, required: false }
+          - { label: Друга кнопка — посилання, name: secondary_link, widget: string, required: false, hint: "#about, #eco, #cases, #reviews, #awards, #faq, #contacts, #why, #work або повне https://…" }
+          - label: Пункти меню
+            name: menu
+            widget: list
+            required: false
+            summary: "{{fields.label}} → {{fields.link}}"
+            hint: "Пункти меню зверху сторінки. Якщо розділ прихований, його пункт зникає автоматично."
+            fields:
+              - { label: Назва, name: label, widget: string }
+              - { label: Посилання, name: link, widget: string, hint: "#about, #eco, #cases, #reviews, #awards, #faq, #contacts, #why, #work або повне https://…" }
+          - { label: "Кнопка «Зв’язатися» — текст", name: cta_label, widget: string, required: false }
+          - { label: "Кнопка «Зв’язатися» — посилання", name: cta_link, widget: string, required: false }
+
+      - name: about
+        label: Про мене і навички
+        file: content/about.json
+        format: json
+        fields:
+          - { label: Заголовок розділу, name: title, widget: string, hint: "*слово* — виділення кольором" }
+          - { label: Перша картка — заголовок, name: card1_title, widget: string }
+          - { label: Перша картка — текст, name: card1_text, widget: text }
+          - { label: Друга картка — заголовок, name: card2_title, widget: string }
+          - { label: Друга картка — текст, name: card2_text, widget: text }
+          - { label: Заголовок «Що вмію», name: skills_title, widget: string, required: false }
+          - { label: Підказка під заголовком, name: skills_hint, widget: string, required: false }
+          - label: Навички
+            name: skills
+            widget: list
+            required: false
+            hint: "Кожна навичка з’являється біля персонажа, її можна «зібрати» в мішок. Додавайте скільки потрібно: місце навколо персонажа розраховується автоматично."
+            field: { label: Навичка, name: text, widget: string }
+
+      - name: why
+        label: Чому обирають співпрацю
+        file: content/why.json
+        format: json
+        fields:
+          - { label: Заголовок розділу, name: title, widget: string, hint: "*слово* — виділення кольором" }
+          - { label: Підпис під діаграмою, name: caption, widget: string, required: false }
+          - label: Акценти (діаграма і шкали)
+            name: items
+            widget: list
+            summary: "{{fields.title}} — {{fields.percent}}"
+            hint: "Діаграма сама перераховується: якщо сума не дорівнює 100, частки пропорційно вирівнюються."
+            fields:
+              - { label: Назва, name: title, widget: string }
+              - { label: Частка (число), name: percent, widget: number, value_type: int, min: 1, max: 100 }
+              - { label: Колір, name: color, widget: color, default: "#7C3AED" }
+              - { label: Опис, name: text, widget: text, required: false }
+
+      - name: layout
+        label: Порядок і видимість розділів
+        file: content/layout.json
+        format: json
+        fields:
+          - label: Розділи сторінки
+            name: sections
+            widget: list
+            summary: "{{fields.key}}{{fields.visible}}"
+            hint: "Перетягуйте пункти, щоб змінити порядок розділів на сторінці. Вимкніть «Показувати», щоб сховати розділ. Розділ, якого немає в списку, лишається на своєму місці після впорядкованих."
+            fields:
+              - label: Розділ
+                name: key
+                widget: select
+                options:
+                  - { label: "Про мене та навички", value: about }
+                  - { label: "Цифри та соцмережі", value: stats }
+                  - { label: "Напрями (екосистема)", value: eco }
+                  - { label: "Чому обирають співпрацю", value: why }
+                  - { label: "Вітрина проєктів", value: cases }
+                  - { label: "Мої досягнення", value: awards }
+                  - { label: "Відгуки", value: reviews }
+                  - { label: "Як я працюю", value: work }
+                  - { label: "Часті запитання", value: faq }
+                  - { label: "Контакти", value: contacts }
+              - { label: Показувати, name: visible, widget: boolean, default: true }
+
+      - name: banner
+        label: Оголошення зверху сторінки
+        file: content/banner.json
+        format: json
+        fields:
+          - { label: Показувати оголошення, name: enabled, widget: boolean, default: false }
+          - { label: Текст, name: text, widget: string, required: false }
+          - { label: Текст посилання, name: link_label, widget: string, required: false, hint: "Напр. «Записатися»" }
+          - { label: Посилання, name: link, widget: string, required: false, hint: "#about, #eco, #cases, #reviews, #awards, #faq, #contacts, #why, #work або повне https://…" }
+          - label: Вигляд
+            name: style
+            widget: select
+            default: info
+            options:
+              - { label: "Фіолетовий (звичайне)", value: info }
+              - { label: "Жовтий (увага)", value: warning }
+              - { label: "Зелений (хороша новина)", value: success }
+          - { label: "Показувати з (дата)", name: start, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Порожньо = одразу" }
+          - { label: "Показувати до (дата, включно)", name: end, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Порожньо = без обмеження. Після цієї дати оголошення зникне саме." }
+          - { label: "Дозволити відвідувачу закрити (×)", name: dismissible, widget: boolean, default: true }
+
+      - name: seo
+        label: SEO і соцмережі
+        file: content/seo.json
+        format: json
+        fields:
+          - { label: "Назва сторінки (вкладка браузера, Google)", name: title, widget: string }
+          - { label: Опис сторінки (Google), name: description, widget: text, hint: "Бажано до 160 символів" }
+          - { label: "Заголовок при поширенні посилання", name: share_title, widget: string, required: false, hint: "Telegram, Facebook, LinkedIn. Порожньо = як назва сторінки" }
+          - { label: "Опис при поширенні посилання", name: share_description, widget: text, required: false, hint: "Порожньо = як опис сторінки" }
+          - { label: "Картинка для прев’ю посилання", name: image, widget: image, required: false, hint: "Рекомендовано 1200×630. Працює лише разом з адресою сайту нижче." }
+          - { label: "Адреса сайту", name: site_url, widget: string, required: false, pattern: ['^https://.+', "Повна адреса, що починається з https://"], hint: "Напр. https://example.com/ — потрібна для картинки прев’ю та canonical" }
+          - { label: "Назва сайту", name: site_name, widget: string, required: false }
+          - { label: "Google Analytics (ID вимірювання)", name: analytics, widget: string, required: false, pattern: ['^(G-[A-Z0-9]{4,})?$', "Формат G-XXXXXXXXXX"], hint: "Порожньо = аналітика не підключається. Зверніть увагу на згоду на cookie для відвідувачів з ЄС." }
