@@ -1,9 +1,9 @@
 {
-  "enabled": false,
-  "text": "",
+  "enabled": true,
+  "text": "Скористай знижкою зараз!",
+  "link_label": "Знижка!",
   "link": "",
-  "link_label": "",
-  "style": "info",
+  "style": "success",
   "start": "",
   "end": "",
   "dismissible": true
