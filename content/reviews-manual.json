@@ -1,3 +1,28 @@
 {
-  "items": []
+  "items": [
+    {
+      "name": "тест",
+      "avatar": "https://picsum.photos/id/582/1920/1280.webp",
+      "url": "",
+      "text": "Все сподобалось, дуже професійно! Буду звертатися ще раз.",
+      "project": "Інтерактивна веб кімната",
+      "rating": 5,
+      "date": "2026-12-15",
+      "category": "Facebook",
+      "source": "",
+      "visible": true
+    },
+    {
+      "name": "Тестовик Тест",
+      "avatar": "https://picsum.photos/id/64/1920/1280.webp",
+      "url": "",
+      "text": "Все дуже круто!! Було несподівано зроблено так класно",
+      "project": "",
+      "rating": 5,
+      "date": "2026-12-15",
+      "category": "Telegram",
+      "source": "",
+      "visible": true
+    }
+  ]
 }
