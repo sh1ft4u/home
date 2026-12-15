@@ -1,0 +1,44 @@
+{
+  "sections": [
+    {
+      "key": "about",
+      "visible": true
+    },
+    {
+      "key": "stats",
+      "visible": true
+    },
+    {
+      "key": "eco",
+      "visible": true
+    },
+    {
+      "key": "why",
+      "visible": true
+    },
+    {
+      "key": "cases",
+      "visible": true
+    },
+    {
+      "key": "awards",
+      "visible": true
+    },
+    {
+      "key": "reviews",
+      "visible": true
+    },
+    {
+      "key": "work",
+      "visible": true
+    },
+    {
+      "key": "faq",
+      "visible": true
+    },
+    {
+      "key": "contacts",
+      "visible": true
+    }
+  ]
+}

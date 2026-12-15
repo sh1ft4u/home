@@ -1,0 +1,40 @@
+{
+  "title": "*ШІFT* — екосистема *цифрових рішень*, *освіти* та ШІ",
+  "badges": [
+    "EdTech",
+    "AI-інструменти",
+    "Digital & Freelance"
+  ],
+  "ticker": [
+    "EdTech",
+    "3D-вебкімнати",
+    "ШІ-автоматизація",
+    "Методика НУШ",
+    "UI/UX дизайн",
+    "Гейміфікація"
+  ],
+  "primary_label": "Обрати напрям ШІFT",
+  "primary_link": "#eco",
+  "secondary_label": "Дізнатися більше про мене",
+  "secondary_link": "#about",
+  "menu": [
+    {
+      "label": "Про мене",
+      "link": "#about"
+    },
+    {
+      "label": "Напрями",
+      "link": "#eco"
+    },
+    {
+      "label": "Кейси",
+      "link": "#cases"
+    },
+    {
+      "label": "Відгуки",
+      "link": "#reviews"
+    }
+  ],
+  "cta_label": "Зв’язатися",
+  "cta_link": "#contacts"
+}
