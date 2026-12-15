@@ -8,19 +8,15 @@
       "enabled": true,
       "start": "12-01",
       "end": "01-20",
-      "effect": "snow",
-      "accessory": "santa",
+      "effect": "flag",
+      "emoji": "",
       "density": 2,
+      "accessory": "bunny",
       "greeting": "Зі святами!",
       "phrases": [
-        {
-          "text": "З прийдешніми святами!"
-        },
-        {
-          "text": "Шапка гріє навіть пікселі!"
-        }
+        "Круто!",
+        "Клас!"
       ],
-      "emoji": "",
       "force": false
     },
     {
@@ -30,15 +26,11 @@
       "start": "02-10",
       "end": "02-15",
       "effect": "hearts",
-      "accessory": "none",
-      "density": 2,
-      "greeting": "",
-      "phrases": [
-        {
-          "text": "Сьогодні я закоханий у чистий код!"
-        }
-      ],
       "emoji": "",
+      "density": 2,
+      "accessory": "none",
+      "greeting": "",
+      "phrases": [],
       "force": false
     },
     {
@@ -48,11 +40,11 @@
       "start": "01-21",
       "end": "02-28",
       "effect": "snow",
-      "accessory": "none",
+      "emoji": "",
       "density": 1,
+      "accessory": "none",
       "greeting": "",
       "phrases": [],
-      "emoji": "",
       "force": false
     },
     {
@@ -62,15 +54,11 @@
       "start": "05-14",
       "end": "05-24",
       "effect": "petals",
-      "accessory": "wreath",
-      "density": 2,
-      "greeting": "Зі святом вишиванки!",
-      "phrases": [
-        {
-          "text": "Віночок — це теж аксесуар!"
-        }
-      ],
       "emoji": "",
+      "density": 2,
+      "accessory": "wreath",
+      "greeting": "Зі святом вишиванки!",
+      "phrases": [],
       "force": false
     },
     {
@@ -80,11 +68,11 @@
       "start": "03-01",
       "end": "05-31",
       "effect": "petals",
-      "accessory": "none",
+      "emoji": "",
       "density": 1,
+      "accessory": "none",
       "greeting": "",
       "phrases": [],
-      "emoji": "",
       "force": false
     },
     {
@@ -94,15 +82,11 @@
       "start": "08-20",
       "end": "08-25",
       "effect": "flag",
-      "accessory": "wreath",
-      "density": 2,
-      "greeting": "Слава Україні!",
-      "phrases": [
-        {
-          "text": "Слава Україні!"
-        }
-      ],
       "emoji": "",
+      "density": 2,
+      "accessory": "wreath",
+      "greeting": "Слава Україні!",
+      "phrases": [],
       "force": false
     },
     {
@@ -112,15 +96,11 @@
       "start": "08-28",
       "end": "09-10",
       "effect": "confetti",
-      "accessory": "grad",
-      "density": 2,
-      "greeting": "З початком навчального року!",
-      "phrases": [
-        {
-          "text": "Дзвінок для вчителя вже дзвенить!"
-        }
-      ],
       "emoji": "",
+      "density": 2,
+      "accessory": "grad",
+      "greeting": "З початком навчального року!",
+      "phrases": [],
       "force": false
     },
     {
@@ -130,15 +110,11 @@
       "start": "06-01",
       "end": "08-31",
       "effect": "summer",
-      "accessory": "sunhat",
-      "density": 1,
-      "greeting": "",
-      "phrases": [
-        {
-          "text": "Літо, а я все ще за комп’ютером!"
-        }
-      ],
       "emoji": "",
+      "density": 1,
+      "accessory": "sunhat",
+      "greeting": "",
+      "phrases": [],
       "force": false
     },
     {
@@ -148,15 +124,11 @@
       "start": "10-25",
       "end": "11-02",
       "effect": "halloween",
-      "accessory": "witch",
-      "density": 2,
-      "greeting": "",
-      "phrases": [
-        {
-          "text": "Бу! Злякав? Я ж просто піксель!"
-        }
-      ],
       "emoji": "",
+      "density": 2,
+      "accessory": "witch",
+      "greeting": "",
+      "phrases": [],
       "force": false
     },
     {
@@ -166,11 +138,11 @@
       "start": "09-11",
       "end": "11-30",
       "effect": "leaves",
-      "accessory": "none",
+      "emoji": "",
       "density": 1,
+      "accessory": "none",
       "greeting": "",
       "phrases": [],
-      "emoji": "",
       "force": false
     }
   ]
