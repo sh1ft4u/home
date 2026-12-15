@@ -89,6 +89,7 @@ collections:
           - label: Соцмережі (підписники)
             name: platforms
             widget: list
+            required: false
             summary: "{{fields.label}}: {{fields.value}}"
             fields:
               - { label: Платформа, name: id, widget: select, options: [facebook, instagram, telegram] }
