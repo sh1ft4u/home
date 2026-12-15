@@ -19,8 +19,8 @@
   "button2_label": "Не зараз",
   "button2_link": "",
   "rules": {
-    "delay": 1,
-    "frequency": "session",
+    "delay": 2,
+    "frequency": "every",
     "start": "",
     "end": ""
   }
