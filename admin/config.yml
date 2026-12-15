@@ -1,1 +1,104 @@
+backend:
+  name: github
+  repo: sh1ft4u/home
+  branch: main
+  # base_url: https://sveltia-cms-auth.XXXX.workers.dev
 
+media_folder: img
+public_folder: img
+
+collections:
+  - name: site
+    label: Сайт
+    files:
+      - name: content
+        label: Основний контент
+        file: content/site.json
+        format: json
+        fields:
+          - label: Головний екран
+            name: hero
+            widget: object
+            fields:
+              - { label: Вступний текст, name: text, widget: text }
+          - label: Досягнення
+            name: awards
+            widget: list
+            summary: "{{fields.title}}"
+            hint: "Видаліть усі пункти, щоб приховати розділ «Мої досягнення»."
+            fields:
+              - { label: Назва, name: title, widget: string, hint: "Слово між *зірочками* буде виділено кольором" }
+              - { label: Опис, name: text, widget: text }
+              - { label: Фото, name: image, widget: image, required: false }
+          - label: Вітрина проєктів
+            name: cases
+            widget: object
+            fields:
+              - label: Фото
+                name: photo
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Назва, name: title, widget: string, hint: "*зірочки* — виділення кольором" }
+                  - { label: Опис, name: text, widget: text }
+                  - { label: Зображення, name: image, widget: image, required: false }
+              - label: Відео
+                name: video
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Назва, name: title, widget: string }
+                  - { label: Опис, name: text, widget: text }
+                  - { label: Відеофайл (mp4), name: video, widget: file }
+                  - { label: Обкладинка, name: poster, widget: image, required: false }
+              - label: Вебкімнати
+                name: rooms
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { label: Назва, name: title, widget: string }
+                  - { label: Опис, name: text, widget: text }
+                  - { label: Зображення, name: image, widget: image, required: false }
+                  - { label: Посилання, name: link, widget: string, required: false }
+                  - { label: Текст кнопки, name: button, widget: string, default: "Демо кімнати →" }
+          - label: Часті запитання
+            name: faq
+            widget: list
+            summary: "{{fields.q}}"
+            fields:
+              - { label: Запитання, name: q, widget: string }
+              - { label: Відповідь, name: a, widget: text, hint: "Порожній рядок = новий абзац" }
+          - label: Кнопки контактів
+            name: links
+            widget: list
+            summary: "{{fields.label}}"
+            fields:
+              - { label: Назва кнопки, name: label, widget: string }
+              - { label: Посилання, name: url, widget: string }
+              - { label: Головна (кольорова) кнопка, name: primary, widget: boolean, default: false }
+
+      - name: stats
+        label: Цифри та соцмережі
+        file: stats.json
+        format: json
+        fields:
+          - { label: Дата оновлення (залиште як є, якщо не знаєте), name: updatedAt, widget: string, required: false }
+          - label: Соцмережі (підписники)
+            name: platforms
+            widget: list
+            summary: "{{fields.label}}: {{fields.value}}"
+            fields:
+              - { label: Платформа, name: id, widget: select, options: [facebook, instagram, telegram] }
+              - { label: Підпис, name: label, widget: string }
+              - { label: Кількість підписників, name: value, widget: number, value_type: int, min: 0 }
+              - { label: Посилання, name: url, widget: string, required: false }
+          - label: Додаткові цифри
+            name: extra
+            widget: list
+            required: false
+            summary: "{{fields.label}}"
+            fields:
+              - { label: Число, name: value, widget: number, value_type: int, min: 0 }
+              - { label: Підпис, name: label, widget: string }
+              - { label: Перед числом (напр. «>»), name: prefix, widget: string, required: false }
+              - { label: Після числа (напр. «+»), name: suffix, widget: string, required: false }
