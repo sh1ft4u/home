@@ -1,0 +1,5 @@
+{ "enabled": true, "need": 3,
+  "goals": [ {"type":"faq","count":3}, {"type":"works","count":3}, {"type":"sections","count":5}, {"type":"time","count":60}, {"type":"scroll","count":1} ],
+  "reward": { "tint": "ocean", "badge": "Подарунок", "title": "Промокод *розблоковано*!", "code": "SHIFT20", "code_label": "Ваш промокод",
+    "text": "Дякую, що роздивилися сайт! Назвіть цей код, коли напишете мені, і я врахую знижку 20% на перший проєкт.",
+    "button_label": "Написати мені", "button_link": "#contacts", "button2_label": "Закрити" } }
