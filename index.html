@@ -359,6 +359,7 @@ nav>.btn:hover{translate:none;box-shadow:0 6px 16px #7C3AED33}
 .anim-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--v);background:#fff;font-size:19px;line-height:1;box-shadow:0 8px 20px #6D28D933}
 .anim-btn[aria-pressed=false]{border-color:#A8A2C0;filter:grayscale(1);opacity:.75;background:linear-gradient(135deg,#fff 46%,#8C86A3 46% 54%,#fff 54%)}
 .snow-btn:disabled{opacity:.45;pointer-events:none}
+.snow-btn[hidden]{display:none}
 @media(max-width:700px){.anim-btn{width:36px;height:36px;font-size:16px}}
 
 /* ===== Режим без анімацій ===== */
@@ -520,24 +521,24 @@ nav.open+.rbar{opacity:0}
 
 <!-- Новий напрям: скопіюйте блок <article> і змініть картинку, тексти та посилання -->
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic"><img src="img/freelance.jpg" alt="" onerror="this.remove()"></span><h3>01. ШІFT.<em>Фриланс</em></h3><span class="plus" aria-hidden="true">+</span></button>
-<div class="body"><div><div class="inner"><div class="fl-grid"><div class="fl-main"><p><strong>Цифрові та креативні рішення для вашого бізнесу чи проєкту</strong></p><p>Допомагаю підприємцям, експертам та брендам закривати завдання швидко й технологічно. Працюю офіційно (ФОП), дотримуюсь дедлайнів та занурююсь у суть задачі.</p><div class="fl-stats" id="fl-stats" hidden></div>
+<button class="head" aria-expanded="false"><span class="pic"><img data-eco="image" src="img/freelance.jpg" alt="" onerror="this.remove()"></span><h3 data-eco="title">01. ШІFT.<em>Фриланс</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><div class="fl-grid"><div class="fl-main"><p data-eco="lead"><strong>Цифрові та креативні рішення для вашого бізнесу чи проєкту</strong></p><p data-eco="text">Допомагаю підприємцям, експертам та брендам закривати завдання швидко й технологічно. Працюю офіційно (ФОП), дотримуюсь дедлайнів та занурююсь у суть задачі.</p><div class="fl-stats" id="fl-stats" hidden></div>
 <div class="fl-chips" id="fl-chips" hidden></div>
-<ul><li>Сучасні лендінги</li><li>Візуальне оформлення</li><li>Робота зі штучним інтелектом</li><li>Автоматизація контенту</li><li>Нестандартні веб-інтерактиви</li></ul><p><strong>Результат:</strong> ваше завдання вирішене швидко й технологічно.</p><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Переглянути портфоліо та замовити →</a></div><aside class="fl-side"><div class="fl-card" id="fl-person" hidden></div></aside></div><p class="fl-updated" id="fl-updated" hidden></p></div></div></div>
+<ul data-eco="list"><li>Сучасні лендінги</li><li>Візуальне оформлення</li><li>Робота зі штучним інтелектом</li><li>Автоматизація контенту</li><li>Нестандартні веб-інтерактиви</li></ul><p data-eco="result"><strong>Результат:</strong> ваше завдання вирішене швидко й технологічно.</p><a data-eco="cta" class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Переглянути портфоліо та замовити →</a></div><aside class="fl-side"><div class="fl-card" id="fl-person" hidden></div></aside></div><p class="fl-updated" id="fl-updated" hidden></p></div></div></div>
 </article>
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic"><img src="img/osvita.jpg" alt="" onerror="this.remove()"></span><h3>02. ШІFT.<em>Освіта</em></h3><span class="plus" aria-hidden="true">+</span></button>
-<div class="body"><div><div class="inner"><p><strong>Інтерактивні 3D-вебкімнати та методичні комплекти для сучасних вчителів</strong></p><p>Авторська освітня платформа з готовими розробками для 5–11 класів: інформатика, виховні години, безпека, медіаграмотність, профорієнтація. Кожна розробка — повноцінна веблабораторія за програмою НУШ.</p><ul><li>3D-моделі</li><li>Таймери</li><li>Фліп-картки</li><li>Розширений конспект</li></ul><p><strong>Результат:</strong> звичайний урок стає захопливою грою.</p>
-<p class="os-label">Де знайти ШІFT.Освіту</p>
-<div class="os-links">
+<button class="head" aria-expanded="false"><span class="pic"><img data-eco="image" src="img/osvita.jpg" alt="" onerror="this.remove()"></span><h3 data-eco="title">02. ШІFT.<em>Освіта</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p data-eco="lead"><strong>Інтерактивні 3D-вебкімнати та методичні комплекти для сучасних вчителів</strong></p><p data-eco="text">Авторська освітня платформа з готовими розробками для 5–11 класів: інформатика, виховні години, безпека, медіаграмотність, профорієнтація. Кожна розробка — повноцінна веблабораторія за програмою НУШ.</p><ul data-eco="list"><li>3D-моделі</li><li>Таймери</li><li>Фліп-картки</li><li>Розширений конспект</li></ul><p data-eco="result"><strong>Результат:</strong> звичайний урок стає захопливою грою.</p>
+<p class="os-label" data-eco="label">Де знайти ШІFT.Освіту</p>
+<div class="os-links" data-eco="links">
 <a class="os-link main-link" href="https://sh1ftedu.wayforpay.shop/" target="_blank" rel="noopener"><span class="os-tag">Головне</span><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 11H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><b>Каталог розробок</b><span class="d">Готові інтерактивні розробки для уроків 5–11 класів — обирайте та застосовуйте.</span><span class="go">Перейти до каталогу</span></a>
 <a class="os-link" href="https://www.facebook.com/groups/sh1ft.edu" target="_blank" rel="noopener"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.4 4.5 5.8"/></svg></span><b>Група у Facebook</b><span class="d">Спільнота вчителів: новинки, анонси розробок та живе спілкування.</span><span class="go">Долучитися до групи</span></a>
 <a class="os-link" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u/%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0" target="_blank" rel="noopener"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/></svg></span><b>Вчительський сайт</b><span class="d">Авторський сайт з матеріалами для уроків та практичними напрацюваннями.</span><span class="go">Відкрити сайт</span></a>
 </div></div></div></div>
 </article>
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic"><img src="img/kursy.jpg" alt="" onerror="this.remove()"></span><h3>03. ШІFT.<em>Курси</em></h3><span class="plus" aria-hidden="true">+</span></button>
-<div class="body"><div><div class="inner"><p><strong>Практичне навчання ШІ та цифровим навичкам без «води»</strong></p><p>Авторські воркшопи, інтенсиви та гайди для педагогів, фрилансерів і всіх, хто хоче опанувати нейромережі для роботи.</p><ul><li>Створення власних інтерактивних ігор</li><li>Генерація навчального візуалу</li><li>Написання точних промптів</li><li>Делегування рутини ШІ</li></ul><p><strong>Результат:</strong> ви застосовуєте нейромережі у власній роботі.</p><button type="button" class="btn main is-soon" disabled>Скоро буде...</button></div></div></div>
+<button class="head" aria-expanded="false"><span class="pic"><img data-eco="image" src="img/kursy.jpg" alt="" onerror="this.remove()"></span><h3 data-eco="title">03. ШІFT.<em>Курси</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p data-eco="lead"><strong>Практичне навчання ШІ та цифровим навичкам без «води»</strong></p><p data-eco="text">Авторські воркшопи, інтенсиви та гайди для педагогів, фрилансерів і всіх, хто хоче опанувати нейромережі для роботи.</p><ul data-eco="list"><li>Створення власних інтерактивних ігор</li><li>Генерація навчального візуалу</li><li>Написання точних промптів</li><li>Делегування рутини ШІ</li></ul><p data-eco="result"><strong>Результат:</strong> ви застосовуєте нейромережі у власній роботі.</p><button data-eco="cta" type="button" class="btn main is-soon" disabled>Скоро буде...</button></div></div></div>
 </article>
 </section>
 
@@ -759,6 +760,45 @@ try{history.pushState(null,'',id?'#'+id:location.pathname+location.search)}catch
 run('tween')});
 })();
 </script>
+<script>
+/* ===== Сезонний календар (налаштовується в адмінці: content/seasons.json) =====
+   Якщо файл недоступний — працюють типові періоди нижче.
+   Перегляд без публікації: додайте до адреси ?season=id (id періоду) або ?season=off */
+(()=>{
+const DEF={effects:true,accessories:true,periods:[
+{id:'winter',label:'Зима і Новий рік',enabled:true,start:'12-01',end:'01-20',effect:'snow',accessory:'santa',density:2,greeting:'Зі святами!',phrases:['З прийдешніми святами!','Шапка гріє навіть пікселі!']},
+{id:'valentine',label:'День закоханих',enabled:true,start:'02-10',end:'02-15',effect:'hearts',accessory:'none',density:2,greeting:'',phrases:['Сьогодні я закоханий у чистий код!']},
+{id:'late-winter',label:'Пізня зима',enabled:true,start:'01-21',end:'02-28',effect:'snow',accessory:'none',density:1,greeting:'',phrases:[]},
+{id:'vyshyvanka',label:'День вишиванки',enabled:true,start:'05-14',end:'05-24',effect:'petals',accessory:'wreath',density:2,greeting:'Зі святом вишиванки!',phrases:['Віночок — це теж аксесуар!']},
+{id:'spring',label:'Весна',enabled:true,start:'03-01',end:'05-31',effect:'petals',accessory:'none',density:1,greeting:'',phrases:[]},
+{id:'independence',label:'День Незалежності',enabled:true,start:'08-20',end:'08-25',effect:'flag',accessory:'wreath',density:2,greeting:'Слава Україні!',phrases:['Слава Україні!']},
+{id:'school',label:'Початок навчального року',enabled:true,start:'08-28',end:'09-10',effect:'confetti',accessory:'grad',density:2,greeting:'З початком навчального року!',phrases:['Дзвінок для вчителя вже дзвенить!']},
+{id:'summer',label:'Літо',enabled:true,start:'06-01',end:'08-31',effect:'summer',accessory:'sunhat',density:1,greeting:'',phrases:['Літо, а я все ще за комп’ютером!']},
+{id:'halloween',label:'Гелловін',enabled:true,start:'10-25',end:'11-02',effect:'halloween',accessory:'witch',density:2,greeting:'',phrases:['Бу! Злякав? Я ж просто піксель!']},
+{id:'autumn',label:'Осінь',enabled:true,start:'09-11',end:'11-30',effect:'leaves',accessory:'none',density:1,greeting:'',phrases:[]}
+]};
+const pad=n=>('0'+n).slice(-2),md=d=>pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const inRange=(p,now)=>{const a=String(p.start||'').trim(),b=String(p.end||'').trim();if(!a||!b)return false;
+ const fa=a.length>5,fb=b.length>5;
+ if(fa||fb){const y=(fa?a:b).slice(0,4),A=fa?a:y+'-'+a,B=fb?b:y+'-'+b,t=now.getFullYear()+'-'+md(now);return t>=A&&t<=B}
+ const m=md(now);return a<=b?(m>=a&&m<=b):(m>=a||m<=b)};
+const S=window.Seasons={cfg:DEF,current:{effect:'none',accessory:'none',phrases:[]},subs:[],
+ on(f){this.subs.push(f);try{f(this.current)}catch(e){console.warn('[seasons]',e)}},
+ resolve(){const c=this.cfg,all=Array.isArray(c.periods)?c.periods.filter(Boolean):[];
+  let q=null;try{q=new URLSearchParams(location.search).get('season')}catch(e){}
+  let p=null;
+  if(q==='off')p=null;else if(q)p=all.find(x=>x.id===q)||null;
+  else{const on=all.filter(x=>x.enabled!==false);p=on.find(x=>x.force)||on.find(x=>inRange(x,new Date()))||null}
+  const fx=c.effects!==false&&p,ac=c.accessories!==false&&p;
+  const ph=p&&Array.isArray(p.phrases)?p.phrases.map(x=>typeof x==='string'?x:x&&x.text).filter(Boolean):[];
+  return{id:p?p.id:'',effect:fx&&p.effect||'none',emoji:p&&p.emoji||'',density:p&&p.density||2,accessory:ac&&p.accessory||'none',greeting:p&&p.greeting||'',phrases:ph}},
+ apply(){this.current=this.resolve();document.documentElement.dataset.season=this.current.id||'';this.subs.forEach(f=>{try{f(this.current)}catch(e){console.warn('[seasons]',e)}})}};
+S.current=S.resolve();
+fetch('content/seasons.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
+ if(c&&typeof c==='object'){S.cfg={effects:c.effects!==false,accessories:c.accessories!==false,periods:Array.isArray(c.periods)?c.periods:DEF.periods};S.apply()}
+}).catch(e=>console.warn('[seasons.json] не завантажено, діють типові періоди',e&&e.message||e));
+})();
+</script>
 <div class="runner" aria-hidden="true"><div class="say"></div><div class="man"></div></div>
 <script>
 (()=>{
@@ -774,16 +814,27 @@ run:[...body,'....pppppppp','...pp....pp','..pp......pp','..ee......eee'],
 jump:[...up,'...pppppppppp','..eepp....ppee','..ee........ee']};
 const box=(a,c)=>a.map(([x,y,w,h,f])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f||c}"/>`).join('');
 const robot=box([[7.8,13.3,.4,.8],[7.6,13,.8,.5,'#EF4444'],[6.5,14,3,2.1],[6.1,14.6,.4,.9],[9.5,14.6,.4,.9],[6.9,14.5,.8,.7,'#22D3EE'],[8.3,14.5,.8,.7,'#22D3EE'],[7.1,15.5,1.8,.25,'#334155'],[6.9,16.4,2.2,1.5],[7.6,16.8,.8,.7,'#FACC15']],'#E2E8F0');
-const hat=box([[3,-.4,10,1.1],[4,-1.4,9,1.05],[5,-2.4,8,1.05],[8,-3.4,5,1.05]],'#DC2626')+box([[2,.6,12,1.5],[12.4,-3,2.2,2.2]],'#fff')+box([[2,1.7,12,.4]],'#CBD5E1');
+const ACC={
+santa:box([[3,-.4,10,1.1],[4,-1.4,9,1.05],[5,-2.4,8,1.05],[8,-3.4,5,1.05]],'#DC2626')+box([[2,.6,12,1.5],[12.4,-3,2.2,2.2]],'#fff')+box([[2,1.7,12,.4]],'#CBD5E1'),
+witch:box([[1,1,14,1.2],[4,-.2,8,1.3],[5.5,-1.4,5,1.3],[7,-2.6,3,1.3],[8.2,-3.6,2,1.1]],'#1F1B2E')+box([[4,.2,8,.8,'#F97316'],[7.3,.2,1.4,.8,'#FACC15']]),
+wreath:box([[2,1.1,12,.7,'#22C55E'],[2.5,.4,1.6,1.6,'#F472B6'],[5,.1,1.6,1.6,'#FDE047'],[7.4,-.1,1.6,1.6,'#fff'],[9.8,.1,1.6,1.6,'#F472B6'],[12.2,.4,1.6,1.6,'#FDE047'],[13.2,1.8,.9,3.4,'#38BDF8'],[14.1,1.8,.9,3.1,'#FACC15']]),
+sunhat:box([[.5,1,15,1,'#FBBF24'],[3.5,-1.4,9,2.6,'#FDE68A'],[3.5,-1.4,9,.5,'#FCD34D'],[3.5,.1,9,.8,'#DB2777']]),
+party:box([[5,.4,6,1.1,'#DB2777'],[6,-.7,4,1.1,'#DB2777'],[7,-1.8,2,1.1,'#DB2777'],[7.5,-2.9,1,1.1,'#DB2777'],[5,.8,6,.4,'#FACC15'],[6,-.3,4,.4,'#FACC15'],[7.2,-3.9,1.6,1.3,'#FACC15']]),
+grad:box([[1.5,-.9,13,1.1,'#111827'],[4,-1.8,8,.9,'#111827'],[4,.2,8,1.6,'#1F2937'],[13,.2,.9,3.4,'#FACC15'],[12.6,-.9,1.7,1.3,'#FACC15']]),
+bunny:box([[3.6,-3.6,2,4.4,'#fff'],[9.6,-3.6,2,4.4,'#fff'],[4.1,-2.9,1,3.2,'#F9A8D4'],[10.1,-2.9,1,3.2,'#F9A8D4'],[3,.7,10,.6,'#F472B6']])
+};
+const hat='<g class="acc">'+(ACC[Seasons.current.accessory]||'')+'</g>';
 const hand=`<g class="hi">${box([[11,13,2,2],[12,12,2,2],[13,11,2,2],[14,10,2,2],[15,9,2,2]],'#2B2F3A')}${box([[15,6.6,3,2.5],[15,5.7,.7,1],[16.1,5.4,.7,1.3],[17.2,5.7,.7,1],[14.3,7.6,.8,.9]],'#FFC9A0')}</g>`;
 man.innerHTML=Object.entries(poses).map(([n,legs])=>`<svg class="${n}" viewBox="0 0 16 23" shape-rendering="crispEdges">${[...head,...legs].map((row,y)=>[...row].map((c,x)=>C[c]?`<rect x="${x}" y="${y}" width="1.03" height="1.03" fill="${C[c]}"/>`:'').join('')).join('')}${robot}${hat}${n==='greet'?hand:''}</svg>`).join('');
 man.insertAdjacentHTML('beforeend','<svg class="gear chute" viewBox="0 0 24 18" shape-rendering="crispEdges"><rect x="8" y="0" width="8" height="2" fill="#DB2777"/><rect x="4" y="2" width="16" height="2" fill="#DB2777"/><rect x="2" y="4" width="20" height="2" fill="#7C3AED"/><rect x="0" y="6" width="24" height="3" fill="#7C3AED"/><rect x="8" y="2" width="8" height="7" fill="#F9A8D4"/><rect x="2" y="9" width="1" height="3" fill="#24164A"/><rect x="4" y="12" width="1" height="3" fill="#24164A"/><rect x="6" y="15" width="1" height="3" fill="#24164A"/><rect x="21" y="9" width="1" height="3" fill="#24164A"/><rect x="19" y="12" width="1" height="3" fill="#24164A"/><rect x="17" y="15" width="1" height="3" fill="#24164A"/></svg><svg class="gear jet" viewBox="0 0 24 20" shape-rendering="crispEdges"><rect x="1" y="0" width="5" height="12" fill="#94A3B8"/><rect x="18" y="0" width="5" height="12" fill="#94A3B8"/><rect x="2" y="2" width="3" height="2" fill="#EF4444"/><rect x="19" y="2" width="3" height="2" fill="#EF4444"/><rect x="2" y="12" width="3" height="2" fill="#334155"/><rect x="19" y="12" width="3" height="2" fill="#334155"/><g class="fire"><rect x="1" y="14" width="5" height="3" fill="#F97316"/><rect x="2" y="17" width="3" height="3" fill="#FACC15"/></g><g class="fire"><rect x="18" y="14" width="5" height="3" fill="#F97316"/><rect x="19" y="17" width="3" height="3" fill="#FACC15"/></g></svg>');
 window.guySprite=man.querySelector('.stand').innerHTML;
+/* аксесуар персонажа за календарем: оновлює всі копії спрайта на сторінці */
+Seasons.on(s=>{const a=ACC[s.accessory]||'';document.querySelectorAll('g.acc').forEach(g=>g.innerHTML=a);window.guySprite=man.querySelector('.stand').innerHTML});
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){r.remove();return}
-const words=['Йо! Ледве за тобою встигаю!','Урок без крейди, зате з 3D!','Ctrl+S — моя суперсила!','Є ідея? Пиши в Telegram!','404: нудьгу не знайдено','Нейромережа каже, що я красунчик','Ей, не лоскочи пікселі!','Дзвінок для вчителя!','Ще один скрол — і я без ніг!','+100 XP за цікавість!','З прийдешніми святами!','Шапка гріє навіть пікселі!'];
+const words=['Йо! Ледве за тобою встигаю!','Урок без крейди, зате з 3D!','Ctrl+S — моя суперсила!','Є ідея? Пиши в Telegram!','404: нудьгу не знайдено','Нейромережа каже, що я красунчик','Ей, не лоскочи пікселі!','Дзвінок для вчителя!','Ще один скрол — і я без ніг!','+100 XP за цікавість!'];
 let el=null,at=.8,from={x:innerWidth,y:0},now={...from},t0=0,checked=0,next=0,hover=false,last=-1,timer,idle=performance.now(),close=false,done=false,z=1;
 const D=1100;
-const talk=()=>{let i;do i=Math.random()*words.length|0;while(i===last);last=i;say.textContent=words[i];
+const talk=()=>{const P=words.concat(Seasons.current.phrases||[]);let i;do i=Math.random()*P.length|0;while(i===last&&P.length>1);last=i;say.textContent=P[i];
 say.classList.toggle('left',now.x>innerWidth/2);r.classList.add('talk');clearTimeout(timer)};
 const hush=()=>{hover=false;timer=setTimeout(()=>r.classList.remove('talk'),900)};
 man.onpointerenter=e=>{if(!close&&e.pointerType==='mouse'){hover=true;talk()}};
@@ -987,31 +1038,48 @@ mail.innerHTML=`<svg viewBox="0 0 160 62" shape-rendering="crispEdges" role="img
 <script>
 (()=>{
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* --- сніг --- */
+/* --- сезонні ефекти (календар: content/seasons.json) --- */
 const cv=document.querySelector('.snow'),g=cv.getContext('2d'),btn=document.querySelector('.snow-btn');
-let W,H,flakes=[],raf=0,prev=0;
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
-const n=Math.min(90,Math.round(W/15));
-flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,p:Math.random()*6.3}))};
-const fall=t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;g.clearRect(0,0,W,H);
-g.fillStyle='#fff';g.strokeStyle='#7DB7E8';g.lineWidth=.9;
-for(const f of flakes){f.y+=(14+f.r*11)*dt;f.x+=Math.sin(t/1400+f.p)*12*dt;
-if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
-g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();g.stroke()}
-raf=requestAnimationFrame(fall)};
-const snow=on=>{cancelAnimationFrame(raf);g.clearRect(0,0,W,H);btn.setAttribute('aria-pressed',on);btn.title=on?'Вимкнути сніг':'Увімкнути сніг';
-if(on){prev=performance.now();raf=requestAnimationFrame(fall)}};
+const ICON={snow:'❄',rain:'🌧',confetti:'🎉',flag:'🇺🇦',petals:'🌸',leaves:'🍂',hearts:'💗',summer:'🦋',halloween:'🎃'};
+const EMO={petals:['🌸','🌸','💮','🌺'],leaves:['🍁','🍂','🍃','🍁'],hearts:['💗','💖','💕','❤️'],summer:['🦋','🌼','🌻','🐝'],halloween:['🎃','🦇','👻','🕸️']};
+const MODE={hearts:'rise',summer:'drift'};
+const CONF=['#F472B6','#38BDF8','#FACC15','#4ADE80','#A78BFA'],FLAG=['#2563EB','#FACC15'];
+let W,H,parts=[],raf=0,prev=0,fx={effect:'none'};
+const hasFx=()=>!!fx.effect&&fx.effect!=='none';
+const glyphs=s=>{s=String(s||'');const a=window.Intl&&Intl.Segmenter?[...new Intl.Segmenter().segment(s)].map(x=>x.segment):Array.from(s);return a.filter(x=>x.trim())};
+const emojis=()=>fx.effect==='custom'?(glyphs(fx.emoji).length?glyphs(fx.emoji):['✨']):(EMO[fx.effect]||[]);
+const build=()=>{if(!W)return;const k=[.5,1,1.6][(+fx.density||2)-1]||1,n=Math.min(160,Math.round(Math.min(90,W/15)*k*(fx.effect==='rain'?1.4:1))),em=emojis();
+parts=Array.from({length:n},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,p:Math.random()*6.3,a:Math.random()*6.3,e:em.length?em[Math.random()*em.length|0]:'',c:i}))};
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);build()};
+const tick=t=>{const dt=Math.min((t-prev)/1000,.05);prev=t;g.clearRect(0,0,W,H);const ef=fx.effect,mode=MODE[ef]||'fall';
+g.textAlign='center';g.textBaseline='middle';
+for(const f of parts){
+if(ef==='snow'){f.y+=(14+f.r*11)*dt;f.x+=Math.sin(t/1400+f.p)*12*dt;if(f.y>H+5){f.y=-5;f.x=Math.random()*W}
+g.fillStyle='#fff';g.strokeStyle='#7DB7E8';g.lineWidth=.9;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();g.stroke()}
+else if(ef==='rain'){f.y+=(380+f.r*90)*dt;f.x-=60*dt;if(f.y>H+20||f.x<-20){f.y=-20;f.x=Math.random()*(W+120)}
+g.strokeStyle='#7DB7E8aa';g.lineWidth=1;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(f.x+4,f.y-14);g.stroke()}
+else if(ef==='confetti'||ef==='flag'){f.y+=(40+f.r*18)*dt;f.x+=Math.sin(t/900+f.p)*22*dt;f.a+=dt*(1+f.r);if(f.y>H+10){f.y=-10;f.x=Math.random()*W}
+g.save();g.translate(f.x,f.y);g.rotate(f.a);g.fillStyle=ef==='flag'?FLAG[f.c%2]:CONF[f.c%5];g.fillRect(-3.5,-2.2,7,4.4);g.restore()}
+else{const s=12+f.r*5;
+if(mode==='rise'){f.y-=(20+f.r*10)*dt;f.x+=Math.sin(t/1300+f.p)*16*dt;if(f.y<-20){f.y=H+20;f.x=Math.random()*W}}
+else if(mode==='drift'){f.x+=(14+f.r*6)*dt;f.y+=Math.sin(t/1200+f.p)*16*dt;if(f.x>W+20){f.x=-20;f.y=Math.random()*H}}
+else{f.y+=(18+f.r*9)*dt;f.x+=Math.sin(t/1500+f.p)*20*dt;if(f.y>H+20){f.y=-20;f.x=Math.random()*W}}
+g.save();g.translate(f.x,f.y);g.rotate(Math.sin(t/1100+f.a)*.6);g.font=s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillText(f.e,0,0);g.restore()}}};
+const loop=t=>{tick(t);raf=requestAnimationFrame(loop)};
+const run=on=>{cancelAnimationFrame(raf);g.clearRect(0,0,W,H);btn.setAttribute('aria-pressed',on);btn.title=on?'Вимкнути ефект':'Увімкнути ефект';
+if(on&&hasFx()){prev=performance.now();raf=requestAnimationFrame(loop)}};
 let saved=null;try{saved=localStorage.getItem('shift-snow')}catch(e){}
 size();addEventListener('resize',size);
 const root=document.documentElement,ab=document.querySelector('.anim-btn');
 const animOff=()=>root.classList.contains('no-anim');
-const wantSnow=()=>saved?saved==='1':!reduced;
+const wantFx=()=>saved?saved==='1':!reduced;
 const applyAnim=off=>{root.classList.toggle('no-anim',off);ab.setAttribute('aria-pressed',!off);ab.title=off?'Увімкнути анімації':'Відключити анімації';
 btn.disabled=off;
-if(off){snow(false);document.querySelectorAll('[data-p]').forEach(e=>e.style.translate='')}else snow(wantSnow())};
+if(off){run(false);document.querySelectorAll('[data-p]').forEach(e=>e.style.translate='')}else run(wantFx())};
 ab.onclick=()=>{const off=!animOff();applyAnim(off);try{localStorage.setItem('shift-anim',off?'0':'1')}catch(e){}};
+btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';run(on);saved=on?'1':'0';try{localStorage.setItem('shift-snow',saved)}catch(e){}};
+Seasons.on(s=>{fx=s;btn.hidden=!hasFx();btn.textContent=ICON[s.effect]||glyphs(s.emoji)[0]||'✨';btn.setAttribute('aria-label','Сезонний ефект');build();if(animOff())run(false);else run(wantFx())});
 applyAnim(animOff());
-btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';snow(on);saved=on?'1':'0';try{localStorage.setItem('shift-snow',saved)}catch(e){}};
 
 /* --- XP за скрол та ачівка --- */
 const hud=document.querySelector('.hud'),ava=hud.querySelector('.ava'),label=ava.querySelector('b'),ach=hud.querySelector('.ach');
@@ -1019,7 +1087,7 @@ ava.querySelector('span').innerHTML=`<svg viewBox="0 -4 16 17" shape-rendering="
 const blocks=[...document.querySelectorAll('header.hero,section')],step=100/blocks.length;
 let xp=0,won=false,timer;
 const message=(html,ms)=>{ach.innerHTML=html;ach.hidden=false;clearTimeout(timer);timer=setTimeout(()=>ach.hidden=true,ms)};
-const prize=()=>message('<strong>🏆 Ачівка отримана!</strong>«Дослідник ШІFT»: 100 XP. Ви пройшли всю сторінку. Зі святами!',7000);
+const prize=()=>message('<strong>🏆 Ачівка отримана!</strong>«Дослідник ШІFT»: 100 XP. Ви пройшли всю сторінку.'+((Seasons.current.greeting)?' '+String(Seasons.current.greeting).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])):''),7000);
 const check=()=>{
 const end=scrollY+innerHeight>=document.documentElement.scrollHeight-40;
 const reached=end?blocks.length:blocks.filter(b=>b.getBoundingClientRect().top<innerHeight*.6).length;
@@ -1054,6 +1122,7 @@ const live = document.getElementById('rv-live');
 const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const https = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '');
+const local = u => (typeof u === 'string' && /^(?![a-z][a-z0-9+.-]*:|\/\/)[^\s"'<>]+$/i.test(u) ? u : '');
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const fmtDate = d => { const t = new Date(d); return isNaN(t.getTime()) ? '' : t.toLocaleDateString('uk-UA', {day: 'numeric', month: 'long', year: 'numeric'}); };
 const asRate = r => { const n = Number(r); return Number.isFinite(n) && n > 0 ? Math.min(5, n) : null; };
@@ -1077,7 +1146,7 @@ function slide(v, i, total){
 
   const head = el('div', 'rv-author');
   const initial = el('span', 'rv-ava', (name[0] || 'З').toUpperCase());
-  const avaUrl = https(au.avatar);
+  const avaUrl = https(au.avatar) || local(au.avatar);
 
   if (avaUrl){
     const img = el('img', 'rv-ava');
@@ -1233,7 +1302,7 @@ function paint(silent){
 
 /* ---------------- запуск ---------------- */
 function init(list){
-  const items = list.filter(v => v && typeof v === 'object').slice(0, 12);
+  const items = list.filter(v => v && typeof v === 'object').slice(0, 24);
   n = items.length;
   if (!n) return fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
 
@@ -1357,13 +1426,32 @@ function init(list){
   schedule();
 }
 
-fetch('reviews.json', {cache: 'no-cache'})
-  .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-  .then(json => {
-    // файл може бути масивом (поточний формат) або об'єктом {reviews:[...]}
-    const list = Array.isArray(json) ? json
-      : (json && Array.isArray(json.reviews) ? json.reviews : null);
-    if (list && list.length) init(list);
+/* ручні відгуки з адмінки (content/reviews-manual.json) додаються до відгуків Freelancehunt */
+const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
+  .then(r => (r.ok ? r.json() : null)).catch(() => null)
+  .then(j => (j && Array.isArray(j.items) ? j.items : [])
+    .filter(x => x && x.visible !== false && String(x.text || '').trim())
+    .map(x => ({
+      author: {name: x.name, avatar: x.avatar, url: x.url},
+      title: x.project, text: x.text, rating: x.rating, date: x.date,
+      category: x.category, source: x.source, manual: true
+    })));
+const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
+
+Promise.all([
+  fetch('reviews.json', {cache: 'no-cache'})
+    .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+    .then(json => Array.isArray(json) ? json : (json && Array.isArray(json.reviews) ? json.reviews : []))
+    .catch(err => { console.warn('[reviews]', err && err.message); return null; }),
+  manual()
+]).then(([base, extra]) => {
+    if (base === null && !extra.length){
+      return fallback('Не вдалося завантажити відгуки на цій сторінці. Усі відгуки є у профілі на Freelancehunt.');
+    }
+    // стабільне сортування: новіші зверху; без дати — в кінці
+    const list = (base || []).concat(extra)
+      .map((v, i) => [v, i]).sort((a, b) => (stamp(b[0]) - stamp(a[0])) || (a[1] - b[1])).map(p => p[0]);
+    if (list.length) init(list);
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
   .catch(err => {
@@ -1784,6 +1872,31 @@ function faq(f){const s=$('#faq');if(!s)return;f=list(f);if(!f.length){s.hidden=
 function links(l){const r=$('#contacts .row');l=list(l).filter(x=>x&&url(x.url));if(!r||!l.length)return;
  r.replaceChildren(...l.map(x=>btn(x.url,x.label||x.url,x.primary)))}
 
+function eco(d){d=d||{};const arts=[...document.querySelectorAll('#eco>article.dir')];
+ [d.freelance,d.education,d.courses].forEach((x,i)=>{const a=arts[i];if(!a||!x)return;
+  const q=k=>a.querySelector('[data-eco="'+k+'"]');
+  const title=q('title');if(title&&x.title){title.replaceChildren();em(title,x.title)}
+  const pic=a.querySelector('.head .pic');
+  if(pic&&url(x.image)){let im=pic.querySelector('img');if(!im){im=el('img');im.alt='';im.onerror=()=>im.remove();pic.append(im)}im.src=url(x.image)}
+  const lead=q('lead');if(lead){lead.hidden=!x.lead;if(x.lead){const s=el('strong');s.textContent=x.lead;lead.replaceChildren(s)}}
+  const tx=q('text');if(tx){const ps=String(x.text||'').split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);tx.hidden=!ps.length;
+   if(ps.length){tx.textContent=ps[0];let prev=tx;ps.slice(1).forEach(t=>{const p=el('p');p.textContent=t;prev.after(p);prev=p})}}
+  const ul=q('list');if(ul){const b=list(x.bullets).map(v=>typeof v==='string'?v:v&&(v.text||v.value)).filter(Boolean);ul.hidden=!b.length;ul.replaceChildren(...b.map(t=>{const li=el('li');li.textContent=t;return li}))}
+  const rs=q('result');if(rs){rs.hidden=!x.result;if(x.result){const s=el('strong');s.textContent='Результат:';rs.replaceChildren(s,' '+x.result)}}
+  const c=q('cta');if(c){if(x.button_label)c.textContent=x.button_label;
+   if(url(x.button_url)){if(c.tagName==='BUTTON'){const l=el('a','btn main');l.href=url(x.button_url);l.target='_blank';l.rel='noopener';l.textContent=c.textContent;l.dataset.eco='cta';c.replaceWith(l)}else c.href=url(x.button_url)}}
+  const lb=q('label');if(lb&&x.resources_label)lb.textContent=x.resources_label;
+  const box=q('links'),rr=list(x.resources).filter(r=>r&&(r.title||r.url));
+  if(box&&rr.length){const old=[...box.children];const tpl=(old.find(n=>!n.classList.contains('main-link'))||old[old.length-1]);
+   const nodes=rr.map((r,j)=>{const n=old[j]||tpl.cloneNode(true);
+    const b=n.querySelector('b'),d2=n.querySelector('.d'),go=n.querySelector('.go');
+    if(b)b.textContent=r.title||'';if(d2)d2.textContent=r.text||'';if(go&&r.go)go.textContent=r.go;
+    if(url(r.url))n.href=url(r.url);
+    n.classList.toggle('main-link',!!r.main);let tag=n.querySelector('.os-tag');
+    if(r.main&&!tag){tag=el('span','os-tag');tag.textContent='Головне';n.prepend(tag)}else if(!r.main&&tag)tag.remove();
+    return n});box.replaceChildren(...nodes)}})}
+
+fetch('content/eco.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(eco).catch(e=>console.warn('[eco.json] лишається статичний вміст',e));
 fetch('content/site.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
  [[hero,c.hero],[awards,c.awards],[cases,c.cases],[faq,c.faq],[links,c.links]].forEach(([f,d])=>{
   if(d===undefined)return;try{f(d)}catch(e){console.warn('[site.json]',f.name,e)}})
