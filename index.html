@@ -359,6 +359,47 @@ nav>.btn:hover{translate:none;box-shadow:0 6px 16px #7C3AED33}
 .snow-btn[hidden]{display:none}
 /* ===== Керування з адмінки: розділи, оголошення, меню ===== */
 .sec-off{display:none!important}
+/* ===== Попап на весь екран (керується з адмінки: content/popup.json) ===== */
+html.pp-open{overflow:hidden}
+.pp{--a:#7C3AED;--b:#DB2777;--c:#38BDF8;position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(36,22,74,.42);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);opacity:0;transition:opacity .35s;font-family:Inter,sans-serif;color:#fff}
+.pp[hidden]{display:none}
+.pp.on{opacity:1}
+.pp::before,.pp::after{content:"";position:fixed;width:min(60vw,520px);aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.75;pointer-events:none}
+.pp::before{left:-8vw;top:-10vh;background:var(--b)}
+.pp::after{right:-8vw;bottom:-12vh;background:var(--c)}
+.pp[data-tint=rose]{--a:#BE185D;--b:#F472B6;--c:#FB923C}
+.pp[data-tint=ocean]{--a:#0369A1;--b:#38BDF8;--c:#10B981}
+.pp[data-tint=dark]{--a:#111827;--b:#6D28D9;--c:#DB2777;background:rgba(8,6,20,.6)}
+.pp-card{position:relative;z-index:1;display:grid;grid-template-columns:1fr;width:min(100%,940px);max-height:calc(100vh - 40px);overflow:auto;border-radius:30px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);box-shadow:0 30px 80px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.6);transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.2,.3,1);outline:0}
+.pp.on .pp-card{transform:none}
+.pp-card.side{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.pp-img{position:relative;min-height:220px;background:rgba(255,255,255,.1)}
+.pp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pp-card:not(.side) .pp-img{aspect-ratio:16/7;min-height:0}
+.pp-body{display:grid;gap:16px;align-content:center;justify-items:start;padding:clamp(22px,4vw,44px)}
+.pp-card.center .pp-body{justify-items:center;text-align:center}
+.pp-badge{padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);font:600 11px/1.3 Unbounded,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pp-title{margin:0;font:800 clamp(28px,5.2vw,52px)/1.05 Unbounded,sans-serif;text-wrap:balance;text-shadow:0 2px 20px rgba(36,22,74,.35)}
+.pp-title em{font-style:normal;background:linear-gradient(90deg,#FBCFE8,#C4B5FD,#BAE6FD);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pp-timer{display:grid;gap:8px}
+.pp-tl{margin:0;font:500 12px/1.3 Unbounded,sans-serif;opacity:.9}
+.pp-t{display:flex;flex-wrap:wrap;gap:10px}
+.pp-u{display:grid;justify-items:center;min-width:72px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.pp-u b{font:800 clamp(24px,4.4vw,38px)/1.1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.pp-u small{font:500 10px/1.4 Unbounded,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.85}
+.pp-over{padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);font:600 14px/1.4 Unbounded,sans-serif}
+.pp-text{display:grid;gap:10px;max-width:34em;font-size:clamp(15px,1.7vw,18px);line-height:1.6;text-shadow:0 1px 12px rgba(36,22,74,.3)}
+.pp-text p{margin:0}
+.pp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 28px;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;font:600 13px/1 Unbounded,sans-serif;color:#fff;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.14);transition:transform .2s,box-shadow .2s}
+.pp-btn.main{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;box-shadow:0 12px 30px rgba(36,22,74,.4)}
+.pp-btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(36,22,74,.35)}
+.pp-x{position:absolute;right:14px;top:14px;z-index:2;width:40px;height:40px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(36,22,74,.35);color:#fff;font-size:22px;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pp-btn:focus-visible,.pp-x:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){.pp-card.side{grid-template-columns:1fr}.pp-card.side .pp-img{aspect-ratio:16/8;min-height:0}.pp-btn{flex:1 1 100%}.pp-u{min-width:64px}}
+@media(prefers-reduced-motion:reduce){.pp,.pp-card{transition:none}}
+@media print{.pp{display:none}}
+
 #menu a[hidden]{display:none!important}
 .site-banner{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;position:relative;z-index:3;margin-top:var(--nh,52px);padding:10px 48px 10px 16px;color:#fff;background:linear-gradient(90deg,#7C3AED,#DB2777);font:500 13px/1.45 Inter,sans-serif;text-align:center}
 .site-banner[hidden]{display:none}
@@ -2005,8 +2046,74 @@ function seo(d){d=d||{};if(d.title)document.title=d.title;
  if(/^G-[A-Z0-9]{4,}$/.test(id)&&!window.gtag){const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(sc);
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',id)}}
 
+/* ===== Попап (content/popup.json). Перегляд без публікації: ?popup=1 ===== */
+const kyivTs=s=>{s=String(s||'');if(s.length>16&&/(Z|[+-]\d{2}:?\d{2})$/.test(s))return new Date(s).getTime();
+ const m=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(s);if(!m)return NaN;
+ const n=[m[1],m[2],m[3],m[4]||0,m[5]||0].map(Number);
+ const off=ts=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Kyiv',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-ts};
+ const g=Date.UTC(n[0],n[1]-1,n[2],n[3],n[4]);let t=g-off(g);t=g-off(t);return t};
+window.__kyivTs=kyivTs;
+
+function popup(d){d=d||{};
+ const preview=new URLSearchParams(location.search).get('popup')==='1';
+ if(!preview&&d.enabled!==true)return;
+ const T=d.timer||{},R=d.rules||{},S=v=>String(v||'').trim();
+ const title=S(d.title),text=S(d.text),badge=S(d.badge),img=url(d.image),bl=S(d.button_label),b2=S(d.button2_label);
+ const wantTimer=T.enabled===true&&(T.mode==='visit'?Number(T.minutes)>0:!!S(T.end));
+ if(!title&&!text&&!img&&!wantTimer&&!bl)return;
+ const t0=new Date(),p2=n=>('0'+n).slice(-2),today=t0.getFullYear()+'-'+p2(t0.getMonth()+1)+'-'+p2(t0.getDate());
+ if(!preview&&((S(R.start)&&today<S(R.start).slice(0,10))||(S(R.end)&&today>S(R.end).slice(0,10))))return;
+ const key='shift-pp-'+[...[title,text,badge,img,bl,T.mode,T.end,T.minutes].join('|')].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+ const fr=R.frequency||'session';
+ if(!preview)try{
+  if(fr==='session'&&sessionStorage.getItem(key))return;
+  if(fr==='once'&&localStorage.getItem(key))return;
+  if(fr==='day'&&Date.now()-Number(localStorage.getItem(key)||0)<864e5)return}catch(_){}
+ let end=NaN;
+ if(wantTimer){if(T.mode==='visit'){try{const k=key+'-t';let s=Number(localStorage.getItem(k));if(!s){s=Date.now();localStorage.setItem(k,s)}end=s+Number(T.minutes)*6e4}catch(_){end=Date.now()+Number(T.minutes)*6e4}}else end=kyivTs(T.end)}
+ const hasTimer=wantTimer&&Number.isFinite(end),overText=S(T.over_text);
+ if(hasTimer&&end<=Date.now()&&!preview&&!overText)return;
+ setTimeout(()=>{
+  if(document.getElementById('pp'))return;
+  const root=el('div','pp');root.id='pp';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
+  if(['rose','ocean','dark'].includes(d.tint))root.dataset.tint=d.tint;
+  const card=el('div','pp-card'+(img&&d.image_layout!=='top'?' side':'')+(img&&d.image_layout!=='top'?'':' center'));card.tabIndex=-1;
+  const x=el('button','pp-x');x.type='button';x.setAttribute('aria-label','Закрити');x.textContent='×';card.append(x);
+  if(img){const w=el('div','pp-img'),im=el('img');im.alt='';im.src=img;im.onerror=()=>{w.remove();card.classList.remove('side');card.classList.add('center')};w.append(im);card.append(w)}
+  else card.classList.add('center');
+  const body=el('div','pp-body');
+  if(badge){const b=el('span','pp-badge');b.textContent=badge;body.append(b)}
+  if(title){const h2=em(el('h2','pp-title'),title);h2.id='pp-title';root.setAttribute('aria-labelledby','pp-title');body.append(h2)}
+  let tick=null;
+  if(hasTimer){const box=el('div','pp-timer');if(S(T.label)){const l=el('p','pp-tl');l.textContent=T.label;box.append(l)}
+   const row=el('div','pp-t'),U={};[['d','дн'],['h','год'],['m','хв'],['s','сек']].forEach(([k,n])=>{const u=el('div','pp-u'),b=el('b'),s=el('small');b.textContent='00';s.textContent=n;u.append(b,s);U[k]=[u,b];row.append(u)});
+   box.append(row);body.append(box);
+   const upd=()=>{const left=Math.max(0,end-Date.now()),v={d:Math.floor(left/864e5),h:Math.floor(left/36e5)%24,m:Math.floor(left/6e4)%60,s:Math.floor(left/1e3)%60};
+    for(const k in U){U[k][1].textContent=p2(v[k]);if(k==='d')U[k][0].hidden=v.d===0}
+    if(left<=0){clearInterval(tick);if(overText){const o=el('div','pp-over');o.textContent=overText;row.replaceWith(o)}}};
+   upd();tick=setInterval(upd,1000)}
+  if(text){const tx=el('div','pp-text');text.split(/\n\s*\n/).forEach(t=>t.trim()&&tx.append(txt(t.trim())));body.append(tx)}
+  const act=el('div','pp-actions');
+  const close=()=>{clearInterval(tick);root.classList.remove('on');document.removeEventListener('keydown',key2);
+   setTimeout(()=>{root.remove();document.documentElement.classList.remove('pp-open');if(prev&&prev.focus)try{prev.focus()}catch(_){}},300)};
+  if(bl){const a=el('a','pp-btn main');a.textContent=bl;if(url(d.button_link)){a.href=url(d.button_link);if(/^https?:/i.test(a.href)&&a.origin!==location.origin){a.target='_blank';a.rel='noopener'}}else a.href='#';
+   a.addEventListener('click',e=>{if(a.getAttribute('href')==='#')e.preventDefault();close()});act.append(a)}
+  if(b2){const a=el('a','pp-btn');a.textContent=b2;if(url(d.button2_link)){a.href=url(d.button2_link);if(/^https?:/i.test(a.href)&&a.origin!==location.origin){a.target='_blank';a.rel='noopener'}}else a.href='#';
+   a.addEventListener('click',e=>{if(a.getAttribute('href')==='#')e.preventDefault();close()});act.append(a)}
+  if(act.children.length)body.append(act);
+  card.append(body);root.append(card);document.body.append(root);
+  const prev=document.activeElement;
+  const key2=e=>{if(e.key==='Escape'){close();return}
+   if(e.key==='Tab'){const f=[...card.querySelectorAll('a[href],button')].filter(n=>!n.hidden&&n.offsetParent!==null);if(!f.length)return;
+    const i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
+  x.onclick=close;root.addEventListener('click',e=>{if(e.target===root)close()});document.addEventListener('keydown',key2);
+  root.hidden=false;document.documentElement.classList.add('pp-open');
+  try{if(fr==='session')sessionStorage.setItem(key,'1');else if(fr==='once')localStorage.setItem(key,'1');else if(fr==='day')localStorage.setItem(key,String(Date.now()))}catch(_){}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{root.classList.add('on');card.focus({preventScroll:true})}))
+ },Math.max(0,Number(R.delay)||0)*1000)}
+
 const loadJSON=(f,fn)=>fetch('content/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{try{fn(d)}catch(e){console.warn('['+f+']',e)}}).catch(e=>console.warn('['+f+'] не завантажено, лишається статичний вміст',e));
-[['home.json',home],['about.json',about],['why.json',why],['layout.json',layout],['banner.json',banner],['seo.json',seo]].forEach(([f,fn])=>loadJSON(f,fn));
+[['home.json',home],['about.json',about],['why.json',why],['layout.json',layout],['banner.json',banner],['seo.json',seo],['popup.json',popup]].forEach(([f,fn])=>loadJSON(f,fn));
 
 fetch('content/eco.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{eco(d);ecoExtra(d)}).catch(e=>console.warn('[eco.json] лишається статичний вміст',e));
 fetch('content/site.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
