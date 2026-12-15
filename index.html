@@ -1434,7 +1434,8 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
     .map(x => ({
       author: {name: x.name, avatar: x.avatar, url: x.url},
       title: x.project, text: x.text, rating: x.rating, date: x.date,
-      category: x.category, source: x.source, manual: true
+      category: x.category, source: x.source, manual: true,
+      budget: Number(x.budget) > 0 ? {amount: Number(x.budget), currency: x.currency || 'UAH'} : undefined
     })));
 const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
 
@@ -1896,7 +1897,30 @@ function eco(d){d=d||{};const arts=[...document.querySelectorAll('#eco>article.d
     if(r.main&&!tag){tag=el('span','os-tag');tag.textContent='Головне';n.prepend(tag)}else if(!r.main&&tag)tag.remove();
     return n});box.replaceChildren(...nodes)}})}
 
-fetch('content/eco.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(eco).catch(e=>console.warn('[eco.json] лишається статичний вміст',e));
+/* нові напрями з адмінки (eco.json → extra): додаються після трьох основних */
+function ecoExtra(d){const ex=list(d&&d.extra).filter(x=>x&&(x.title||x.text));if(!ex.length)return;
+ const sec=$('#eco'),all=()=>[...sec.querySelectorAll('article.dir')];
+ const shut=o=>{o.classList.remove('open');const hd=o.querySelector('.head');hd&&hd.setAttribute('aria-expanded','false')};
+ let last=all().pop();
+ ex.forEach(x=>{const a=el('article','card dir rv in');a.dataset.extra='1';
+  const b=el('button','head');b.type='button';b.setAttribute('aria-expanded','false');
+  const pic=el('span','pic');if(url(x.image)){const im=el('img');im.alt='';im.src=url(x.image);im.onerror=()=>im.remove();pic.append(im)}
+  const pl=el('span','plus');pl.setAttribute('aria-hidden','true');pl.textContent='+';
+  b.append(pic,em(el('h3'),x.title||''),pl);
+  const body=el('div','body'),w=el('div'),inner=el('div','inner');
+  if(x.lead){const p=el('p'),s=el('strong');s.textContent=x.lead;p.append(s);inner.append(p)}
+  String(x.text||'').split(/\n\s*\n/).forEach(t=>t.trim()&&inner.append(txt(t.trim())));
+  const bl=list(x.bullets).map(v=>typeof v==='string'?v:v&&(v.text||v.value)).filter(Boolean);
+  if(bl.length){const ul=el('ul');bl.forEach(t=>{const li=el('li');li.textContent=t;ul.append(li)});inner.append(ul)}
+  if(x.result){const p=el('p'),s=el('strong');s.textContent='Результат:';p.append(s,' '+x.result);inner.append(p)}
+  if(url(x.button_url)&&x.button_label)inner.append(btn(x.button_url,x.button_label,true));
+  w.append(inner);body.append(w);a.append(b,body);
+  b.addEventListener('click',()=>{const open=!a.classList.contains('open');all().forEach(shut);if(open){a.classList.add('open');b.setAttribute('aria-expanded','true')}});
+  last.after(a);last=a});
+ sec.addEventListener('click',e=>{const hd=e.target.closest&&e.target.closest('.head');if(!hd)return;const c=hd.parentNode;
+  if(c.classList.contains('open'))sec.querySelectorAll('article.dir[data-extra]').forEach(o=>{if(o!==c)shut(o)})})}
+
+fetch('content/eco.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{eco(d);ecoExtra(d)}).catch(e=>console.warn('[eco.json] лишається статичний вміст',e));
 fetch('content/site.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
  [[hero,c.hero],[awards,c.awards],[cases,c.cases],[faq,c.faq],[links,c.links]].forEach(([f,d])=>{
   if(d===undefined)return;try{f(d)}catch(e){console.warn('[site.json]',f.name,e)}})
