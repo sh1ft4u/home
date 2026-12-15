@@ -4,6 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ШІFT — Олег Чингаєв</title>
+<meta name="description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
+<meta name="author" content="Олег Чингаєв">
+<meta name="theme-color" content="#7C3AED">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="ШІFT">
+<meta property="og:title" content="ШІFT — Олег Чингаєв: цифрові рішення, освіта та ШІ">
+<meta property="og:description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ШІFT — Олег Чингаєв">
+<meta name="twitter:description" content="Олег Чингаєв — розробник інтерактивних освітніх платформ, вчитель-практик і digital-фахівець. 3D-вебкімнати для уроків НУШ, сайти, дизайн і ШІ-автоматизація.">
+<!-- TODO: коли буде адреса сайту, додайте тут (повні https-посилання):
+<link rel="canonical" href="https://ВАШ-САЙТ/">
+<meta property="og:url" content="https://ВАШ-САЙТ/">
+<meta property="og:image" content="https://ВАШ-САЙТ/img/og.jpg">   (картинка 1200×630)
+<meta name="twitter:image" content="https://ВАШ-САЙТ/img/og.jpg"> -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Олег Чингаєв","jobTitle":"Розробник освітніх платформ, вчитель, digital-фахівець","description":"Інтерактивні 3D-вебкімнати для НУШ, сайти, дизайн та ШІ-автоматизація.","sameAs":["https://freelancehunt.com/freelancer/oleg_chingaev.html","https://t.me/sh1ft4u","https://www.facebook.com/groups/sh1ft.edu","https://www.instagram.com/sh1ft4u","https://www.tiktok.com/@sh1ft.4u"]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--v:#7C3AED;--d:#6D28D9;--ink:#24164A}
@@ -71,7 +93,19 @@ nav div{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;max-width:100%}
 .inner{padding:22px 14px 14px}.inner p{margin-bottom:18px;max-width:46em}
 .cta{text-align:center;background:linear-gradient(130deg,#EDE9FE,#DDD6FE,#FCE7F3);padding:56px 22px}.cta .row{justify-content:center}
 footer{text-align:center;padding:30px 20px;font-size:11px}
-.js .rv{opacity:0;transform:perspective(900px) rotateX(10deg) translateY(50px);transition:.8s}.js .rv.in{opacity:1;transform:none}
+/* Поява блоків: анімація з «backwards»-заливкою, після завершення елемент повертається до звичайних стилів (hover, нахил карток працюють як раніше) */
+.js .rv{--rv-from:perspective(900px) translateY(64px) rotateX(8deg) scale(.96)}
+.js .rv[data-rv=left]{--rv-from:translateX(-90px) scale(.97)}
+.js .rv[data-rv=right]{--rv-from:translateX(90px) scale(.97)}
+.js .rv[data-rv=zoom]{--rv-from:scale(.88)}
+.js .rv:not(.in){opacity:0}
+.js .rv.in{animation:rvIn 1.15s cubic-bezier(.16,1,.3,1) var(--rvd,0s) backwards}
+@keyframes rvIn{from{opacity:0;transform:var(--rv-from)}}
+h2::after{transform-origin:0 50%}
+.js h2.rv.in::after{animation:slide 3s linear infinite alternate,rvLine 1s .3s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes rvLine{from{transform:scaleX(0)}}
+nav{animation:navIn .9s .1s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes navIn{from{translate:0 -100%;opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 body{background:radial-gradient(circle at 8% 25%,#C4B5FD80,#0000 32%),radial-gradient(circle at 92% 50%,#F9A8D466,#0000 34%),radial-gradient(circle at 20% 85%,#7DD3FC66,#0000 34%),#FAFAFF fixed}
 .card,.badge,nav,.hero .btn:not(.main),.tags span{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
@@ -311,14 +345,121 @@ a.fl-name:hover{color:var(--v)}
 .rv-dot::after{content:"";position:absolute;inset:-11px;border-radius:99px}
 .rv-track:focus-visible,.rv-arrow:focus-visible,.rv-dot:focus-visible,.rv-orig:focus-visible,.rv-act .btn:focus-visible{outline:2px solid var(--v);outline-offset:3px;border-radius:10px}
 @media(max-width:640px){.fl-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fl-stat{padding:12px 13px}.fl-stat b{font-size:20px}.rv-fallback{align-items:stretch}}
+
+/* ===== Легка шапка ===== */
+nav{padding-top:8px;padding-bottom:8px;gap:4px 24px}
+nav b{font-size:19px;font-weight:700;letter-spacing:.01em}
+nav div{gap:26px}
+nav div a{font:500 13px/1 Inter,sans-serif;color:#4B3F78;padding:8px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+nav div a:hover{color:var(--d);border-color:#7C3AED66}
+nav>.btn{padding:8px 18px;font-size:11px;font-weight:500;border-width:1.5px}
+nav>.btn:hover{translate:none;box-shadow:0 6px 16px #7C3AED33}
+
+/* ===== Кнопка «Відключити анімації» ===== */
+.anim-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--v);background:#fff;font-size:19px;line-height:1;box-shadow:0 8px 20px #6D28D933}
+.anim-btn[aria-pressed=false]{border-color:#A8A2C0;filter:grayscale(1);opacity:.75;background:linear-gradient(135deg,#fff 46%,#8C86A3 46% 54%,#fff 54%)}
+.snow-btn:disabled{opacity:.45;pointer-events:none}
+@media(max-width:700px){.anim-btn{width:36px;height:36px;font-size:16px}}
+
+/* ===== Режим без анімацій ===== */
+html.no-anim *,html.no-anim *::before,html.no-anim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.no-anim.js .rv{opacity:1;transform:none}
+html.no-anim .card,html.no-anim .badge,html.no-anim nav,html.no-anim .tags span,html.no-anim .hero .btn:not(.main){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.no-anim .card,html.no-anim .badge,html.no-anim .tags span{background-color:#ffffffe6}
+html.no-anim nav{background:#faf8ffee}
+html.no-anim .snow{display:none}
+
+.btn.is-soon{font-family:Unbounded,sans-serif;cursor:not-allowed;background:#E6E2F2;border-color:#CFC9E3;color:#8C86A3;box-shadow:none}
+.btn.is-soon:hover{translate:none;box-shadow:none}
+/* ===== Блок «ШІFT.Освіта»: ресурси ===== */
+.os-intro{display:grid;gap:4px}
+.os-label{font:500 11px/1 Unbounded,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8C86A3;margin:8px 0 14px!important}
+.os-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:4px}
+.os-link{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 20px 18px;border-radius:20px;background:linear-gradient(165deg,#fff,#fbf7ff);border:1px solid #7C3AED26;box-shadow:0 10px 26px #6D28D91a;color:var(--ink);transition:translate .25s,box-shadow .25s,border-color .25s}
+.os-link:hover{translate:0 -4px;border-color:#7C3AED66;box-shadow:0 18px 36px #7C3AED33}
+.os-link:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.os-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#EDE9FE,#FCE7F3);color:var(--d)}
+.os-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.os-link b{font:500 14px/1.3 Unbounded,sans-serif}
+.os-link span.d{font-size:14px;line-height:1.55;color:#4B3F78;flex:1}
+.os-link .go{font:500 11px Unbounded,sans-serif;color:var(--d);display:flex;align-items:center;gap:6px}
+.os-link .go::after{content:"→";transition:translate .25s}
+.os-link:hover .go::after{translate:5px 0}
+.os-link.main-link{background:linear-gradient(135deg,var(--v),var(--d) 60%,#A21CAF);border-color:transparent;color:#fff;box-shadow:0 16px 34px #7C3AED55}
+.os-link.main-link .os-ico{background:#ffffff2e;color:#fff}
+.os-link.main-link span.d,.os-link.main-link .go{color:#fff}
+.os-tag{position:absolute;top:16px;right:16px;padding:4px 10px;border-radius:99px;background:#ffffff33;font:500 9px/1 Unbounded,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+html.no-anim .os-link{transition:none}
+
+/* ===== Шапка ховається при скролі вниз + смужка прогресу ===== */
+nav{transition:translate .3s}
+html.nav-off nav{translate:0 -115%}
+.rbar{position:fixed;left:0;right:0;top:var(--nh,52px);height:3px;z-index:21;pointer-events:none;background:#7C3AED14;transition:top .3s}
+.rbar i{display:block;height:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#7C3AED,#DB2777,#38BDF8)}
+html.nav-off .rbar{top:0}
+@media print{nav,.rbar,.up{display:none}}
+
+/* ===== Блок «Інформація про мене в цифрах» ===== */
+.st-total{padding:30px;display:grid;gap:10px}
+.st-cap{font:500 11px/1 Unbounded,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8C86A3;margin:0}
+.st-num{display:block;font:800 clamp(44px,9vw,92px)/1.05 Unbounded,sans-serif;background:linear-gradient(100deg,var(--v),#DB2777 60%,#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.st-sub{margin:0;color:#4B3F78}
+.st-bar{display:flex;gap:3px;height:12px;border-radius:99px;overflow:hidden;background:#EDE9FE;margin:12px 0 4px}
+.st-bar i{display:block;height:100%;min-width:6px}
+.st-plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:8px}
+.st-plat{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #7C3AED22;color:var(--ink);transition:translate .25s,box-shadow .25s}
+a.st-plat:hover{translate:0 -3px;box-shadow:0 12px 26px #7C3AED2e}
+.st-plat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.st-plat .ic svg{width:22px;height:22px}
+.st-plat b{display:block;font:600 19px/1.15 Unbounded,sans-serif}
+.st-plat small{display:block;font-size:12px;color:#6B6585}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
+.st-card{padding:22px 20px;transition:transform .2s,box-shadow .2s}
+.st-n{display:block;font:800 clamp(26px,4vw,36px)/1.1 Unbounded,sans-serif;color:var(--d)}
+.st-l{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:#4B3F78}
+#stats .fl-updated{margin-top:16px;text-align:center}
+@media(max-width:640px){.st-total{padding:22px 18px}}
+.os-link{transition:translate .25s,box-shadow .25s,border-color .25s,transform .2s}
+
+/* ===== Кнопка «Нагору»: персонаж сідає й летить ===== */
+.up{overflow:visible}
+.up-guy{position:absolute;left:50%;bottom:calc(100% - 15px);width:46px;height:78px;margin-left:-23px;opacity:0;pointer-events:none}
+.up-guy svg{display:block;width:100%;height:100%}
+.up-fire{position:absolute;left:50%;top:calc(100% - 4px);width:18px;height:30px;margin-left:-9px;opacity:0;pointer-events:none;background:linear-gradient(#FACC15,#F97316 60%,#DB277700);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0}
+.up.sit .up-guy{animation:up-hop .55s cubic-bezier(.3,.8,.4,1) forwards}
+@keyframes up-hop{from{opacity:0;transform:translate(-100px,-110px) rotate(-25deg)}55%{opacity:1;transform:translate(0,-28px)}80%{transform:translate(0,3px)}to{opacity:1;transform:none}}
+.up.fly{transform:translateY(calc(-100vh - 140px));transition:transform 1.3s cubic-bezier(.5,0,.9,.35),opacity .3s,visibility .3s}
+.up.fly .up-fire{opacity:1;animation:up-fire .12s steps(2) infinite alternate}
+@keyframes up-fire{to{transform:scaleY(.65)}}
+.up.snap{transition:none!important}
+
+/* ===== Мобільне меню: лого + бургер ===== */
+.burger,.menu-cta{display:none}
+@media(max-width:900px){
+nav{flex-wrap:nowrap;gap:12px}
+nav>.btn{display:none}
+.burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;margin:-4px -6px -4px 0;padding:0 11px;border:0;border-radius:12px;background:transparent}
+.burger i{display:block;height:2px;border-radius:2px;background:var(--d);transition:transform .25s,opacity .2s}
+nav.open .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+nav.open .burger i:nth-child(2){opacity:0}
+nav.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+nav .menu{position:absolute;left:0;right:0;top:100%;order:0;width:auto;max-width:none;flex-direction:column;gap:2px;overflow:visible;padding:8px max(16px,calc(50% - 580px)) 16px;background:#fff;border-bottom:1px solid #7C3AED26;box-shadow:0 18px 30px #6D28D922;opacity:0;visibility:hidden;translate:0 -8px;transition:opacity .25s,translate .25s,visibility .25s}
+nav.open .menu{opacity:1;visibility:visible;translate:0 0}
+nav .menu a{font-size:16px;padding:14px 4px;border-bottom:1px solid #7C3AED14}
+nav .menu a.menu-cta{display:block;margin-top:12px;padding:14px;border:0;border-radius:99px;text-align:center;font:500 13px/1 Unbounded,sans-serif;color:#fff;background:linear-gradient(135deg,var(--v),var(--d))}
+nav.open+.rbar{opacity:0}
+}
 </style>
+<script>try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
 </head>
 <body>
 <nav>
 <a href="#top"><b>ШІFT</b></a>
-<div><a href="#about">Про мене</a><a href="#eco">Напрями екосистеми</a><a href="#awards">Досягнення та досвід</a><a href="#cases">Кейси</a><a href="#reviews">Відгуки</a><a href="#faq">Питання</a><a href="#contacts">Контакти</a></div>
+<div class="menu" id="menu"><a href="#about">Про мене</a><a href="#eco">Напрями</a><a href="#cases">Кейси</a><a href="#reviews">Відгуки</a><a class="menu-cta" href="#contacts">Зв’язатися</a></div>
 <a class="btn main" href="#contacts">Зв’язатися</a>
+<button class="burger" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
 </nav>
+<div class="rbar" aria-hidden="true"><i></i></div>
 
 <header class="hero" id="top">
 <div class="txt">
@@ -332,7 +473,7 @@ a.fl-name:hover{color:var(--v)}
 <i class="bot-antenna"></i><i class="bot-neck" style="--z:-26px"></i><i class="bot-neck" style="--z:-23px"></i><i class="bot-neck" style="--z:-20px"></i><i class="bot-neck" style="--z:-17px"></i><i class="bot-neck" style="--z:-14px"></i><i class="bot-neck" style="--z:-11px"></i><i class="bot-neck" style="--z:-8px"></i><i class="bot-neck" style="--z:-5px"></i><i class="bot-neck" style="--z:-2px"></i><i class="bot-neck" style="--z:1px"></i><i class="bot-neck" style="--z:4px"></i><i class="bot-neck" style="--z:7px"></i><i class="bot-ear l" style="--z:-28px"></i><i class="bot-ear l" style="--z:-25px"></i><i class="bot-ear l" style="--z:-22px"></i><i class="bot-ear l" style="--z:-19px"></i><i class="bot-ear l" style="--z:-16px"></i><i class="bot-ear l" style="--z:-13px"></i><i class="bot-ear l" style="--z:-10px"></i><i class="bot-ear l" style="--z:-7px"></i><i class="bot-ear l" style="--z:-4px"></i><i class="bot-ear l" style="--z:-1px"></i><i class="bot-ear l" style="--z:2px"></i><i class="bot-ear l" style="--z:5px"></i><i class="bot-ear l" style="--z:8px"></i><i class="bot-ear r" style="--z:-28px"></i><i class="bot-ear r" style="--z:-25px"></i><i class="bot-ear r" style="--z:-22px"></i><i class="bot-ear r" style="--z:-19px"></i><i class="bot-ear r" style="--z:-16px"></i><i class="bot-ear r" style="--z:-13px"></i><i class="bot-ear r" style="--z:-10px"></i><i class="bot-ear r" style="--z:-7px"></i><i class="bot-ear r" style="--z:-4px"></i><i class="bot-ear r" style="--z:-1px"></i><i class="bot-ear r" style="--z:2px"></i><i class="bot-ear r" style="--z:5px"></i><i class="bot-ear r" style="--z:8px"></i>
 <i class="bot-layer" style="--z:-48px"></i><i class="bot-layer" style="--z:-46px"></i><i class="bot-layer" style="--z:-44px"></i><i class="bot-layer" style="--z:-42px"></i><i class="bot-layer" style="--z:-40px"></i><i class="bot-layer" style="--z:-38px"></i><i class="bot-layer" style="--z:-36px"></i><i class="bot-layer" style="--z:-34px"></i><i class="bot-layer" style="--z:-32px"></i><i class="bot-layer" style="--z:-30px"></i><i class="bot-layer" style="--z:-28px"></i><i class="bot-layer" style="--z:-26px"></i><i class="bot-layer" style="--z:-24px"></i><i class="bot-layer" style="--z:-22px"></i><i class="bot-layer" style="--z:-20px"></i><i class="bot-layer" style="--z:-18px"></i><i class="bot-layer" style="--z:-16px"></i><i class="bot-layer" style="--z:-14px"></i><i class="bot-layer" style="--z:-12px"></i><i class="bot-layer" style="--z:-10px"></i><i class="bot-layer" style="--z:-8px"></i><i class="bot-layer" style="--z:-6px"></i><i class="bot-layer" style="--z:-4px"></i><i class="bot-layer" style="--z:-2px"></i><i class="bot-layer" style="--z:0px"></i><i class="bot-layer" style="--z:2px"></i><i class="bot-layer" style="--z:4px"></i><i class="bot-layer" style="--z:6px"></i><i class="bot-layer" style="--z:8px"></i><i class="bot-layer" style="--z:10px"></i><i class="bot-layer" style="--z:12px"></i><i class="bot-layer" style="--z:14px"></i><i class="bot-layer" style="--z:16px"></i><i class="bot-layer" style="--z:18px"></i><i class="bot-layer" style="--z:20px"></i><i class="bot-layer" style="--z:22px"></i><i class="bot-layer" style="--z:24px"></i>
 <svg class="bot-face" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="24,0 76,0 71,9 29,9" fill="#F5F3FF"/><polygon points="76,0 100,17 89,22 71,9" fill="#C4B5FD"/><polygon points="100,17 100,70 89,67 89,22" fill="#8B5CF6"/><polygon points="100,70 80,92 73,83 89,67" fill="#6D28D9"/><polygon points="80,92 66,100 62,89 73,83" fill="#5B21B6"/><polygon points="66,100 34,100 38,89 62,89" fill="#4C1D95"/><polygon points="34,100 20,92 27,83 38,89" fill="#6D28D9"/><polygon points="20,92 0,70 11,67 27,83" fill="#A78BFA"/><polygon points="0,70 0,17 11,22 11,67" fill="#C4B5FD"/><polygon points="0,17 24,0 29,9 11,22" fill="#EDE9FE"/></svg>
-<div class="bot-screen">img/oleh.jpg<img src="img/oleh.jpg" alt="Олег Чингаєв" onerror="this.remove()"></div>
+<div class="bot-screen"><img src="img/oleh.jpg" alt="Олег Чингаєв" onerror="this.remove()"></div>
 <i class="bot-mouth"></i>
 </div>
 <div data-p="30" style="left:0;top:40px"><span class="badge fl">EdTech</span></div>
@@ -358,35 +499,43 @@ a.fl-name:hover{color:var(--v)}
 <div class="ab-art ab-bag" id="ab-skills"></div>
 </section>
 
-<section id="awards">
-<h2 class="rv">Мої <em>досягнення</em></h2>
-<div class="ab-art ab-stage" id="ab-award"></div>
-<div class="gal">
-<!-- Нове досягнення: скопіюйте блок <article> і додайте фото img/award-4.jpg -->
-<article class="card case rv"><div class="pic">img/award-1.jpg<img src="img/award-1.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 1</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
-<article class="card case rv"><div class="pic">img/award-2.jpg<img src="img/award-2.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 2</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
-<article class="card case rv"><div class="pic">img/award-3.jpg<img src="img/award-3.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 3</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
-</div>
-</section>
 
+<section id="stats" hidden>
+<h2 class="rv">Інформація про мене <em>в цифрах</em></h2>
+<div class="card st-total">
+<p class="st-cap">Моя аудиторія у соцмережах</p>
+<b class="st-num" id="st-total">0</b>
+<p class="st-sub">підписників сумарно: Facebook, Instagram, Telegram</p>
+<div class="st-bar" id="st-bar" aria-hidden="true"></div>
+<div class="st-plats" id="st-plats"></div>
+</div>
+<div class="st-grid" id="st-grid"></div>
+<p class="fl-updated" id="st-updated" hidden></p>
+</section>
 <section id="eco">
 <div data-p="70" style="right:3%;top:40px;perspective:600px"><div class="cube"><i>01</i><i style="--y:90deg">02</i><i style="--y:180deg">03</i><i style="--y:-90deg">ШІ</i><i style="--x:90deg">FT</i><i style="--x:-90deg">+</i></div></div>
 <h2 class="rv">Екосистема <em>напрямів ШІFT</em></h2>
 
 <!-- Новий напрям: скопіюйте блок <article> і змініть картинку, тексти та посилання -->
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic">img/freelance.jpg<img src="img/freelance.jpg" alt="" onerror="this.remove()"></span><h3>01. ШІFT.<em>Фриланс</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<button class="head" aria-expanded="false"><span class="pic"><img src="img/freelance.jpg" alt="" onerror="this.remove()"></span><h3>01. ШІFT.<em>Фриланс</em></h3><span class="plus" aria-hidden="true">+</span></button>
 <div class="body"><div><div class="inner"><div class="fl-grid"><div class="fl-main"><p><strong>Цифрові та креативні рішення для вашого бізнесу чи проєкту</strong></p><p>Допомагаю підприємцям, експертам та брендам закривати завдання швидко й технологічно. Працюю офіційно (ФОП), дотримуюсь дедлайнів та занурююсь у суть задачі.</p><div class="fl-stats" id="fl-stats" hidden></div>
 <div class="fl-chips" id="fl-chips" hidden></div>
 <ul><li>Сучасні лендінги</li><li>Візуальне оформлення</li><li>Робота зі штучним інтелектом</li><li>Автоматизація контенту</li><li>Нестандартні веб-інтерактиви</li></ul><p><strong>Результат:</strong> ваше завдання вирішене швидко й технологічно.</p><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Переглянути портфоліо та замовити →</a></div><aside class="fl-side"><div class="fl-card" id="fl-person" hidden></div></aside></div><p class="fl-updated" id="fl-updated" hidden></p></div></div></div>
 </article>
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic">img/osvita.jpg<img src="img/osvita.jpg" alt="" onerror="this.remove()"></span><h3>02. ШІFT.<em>Освіта</em></h3><span class="plus" aria-hidden="true">+</span></button>
-<div class="body"><div><div class="inner"><p><strong>Інтерактивні 3D-вебкімнати та методичні комплекти для сучасних вчителів</strong></p><p>Авторська освітня платформа з готовими розробками для 5–11 класів: інформатика, виховні години, безпека, медіаграмотність, профорієнтація. Кожна розробка — повноцінна веблабораторія за програмою НУШ.</p><ul><li>3D-моделі</li><li>Таймери</li><li>Фліп-картки</li><li>Розширений конспект</li></ul><p><strong>Результат:</strong> звичайний урок стає захопливою грою.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Відкрити каталог розробок →</a></div></div></div>
+<button class="head" aria-expanded="false"><span class="pic"><img src="img/osvita.jpg" alt="" onerror="this.remove()"></span><h3>02. ШІFT.<em>Освіта</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p><strong>Інтерактивні 3D-вебкімнати та методичні комплекти для сучасних вчителів</strong></p><p>Авторська освітня платформа з готовими розробками для 5–11 класів: інформатика, виховні години, безпека, медіаграмотність, профорієнтація. Кожна розробка — повноцінна веблабораторія за програмою НУШ.</p><ul><li>3D-моделі</li><li>Таймери</li><li>Фліп-картки</li><li>Розширений конспект</li></ul><p><strong>Результат:</strong> звичайний урок стає захопливою грою.</p>
+<p class="os-label">Де знайти ШІFT.Освіту</p>
+<div class="os-links">
+<a class="os-link main-link" href="https://sh1ftedu.wayforpay.shop/" target="_blank" rel="noopener"><span class="os-tag">Головне</span><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 11H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><b>Каталог розробок</b><span class="d">Готові інтерактивні розробки для уроків 5–11 класів — обирайте та застосовуйте.</span><span class="go">Перейти до каталогу</span></a>
+<a class="os-link" href="https://www.facebook.com/groups/sh1ft.edu" target="_blank" rel="noopener"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.4 4.5 5.8"/></svg></span><b>Група у Facebook</b><span class="d">Спільнота вчителів: новинки, анонси розробок та живе спілкування.</span><span class="go">Долучитися до групи</span></a>
+<a class="os-link" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u/%D0%B3%D0%BE%D0%BB%D0%BE%D0%B2%D0%BD%D0%B0" target="_blank" rel="noopener"><span class="os-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/></svg></span><b>Вчительський сайт</b><span class="d">Авторський сайт з матеріалами для уроків та практичними напрацюваннями.</span><span class="go">Відкрити сайт</span></a>
+</div></div></div></div>
 </article>
 <article class="card dir rv">
-<button class="head" aria-expanded="false"><span class="pic">img/kursy.jpg<img src="img/kursy.jpg" alt="" onerror="this.remove()"></span><h3>03. ШІFT.<em>Курси</em></h3><span class="plus" aria-hidden="true">+</span></button>
-<div class="body"><div><div class="inner"><p><strong>Практичне навчання ШІ та цифровим навичкам без «води»</strong></p><p>Авторські воркшопи, інтенсиви та гайди для педагогів, фрилансерів і всіх, хто хоче опанувати нейромережі для роботи.</p><ul><li>Створення власних інтерактивних ігор</li><li>Генерація навчального візуалу</li><li>Написання точних промптів</li><li>Делегування рутини ШІ</li></ul><p><strong>Результат:</strong> ви застосовуєте нейромережі у власній роботі.</p><a class="btn main" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Дізнатися про найближчі потоки →</a></div></div></div>
+<button class="head" aria-expanded="false"><span class="pic"><img src="img/kursy.jpg" alt="" onerror="this.remove()"></span><h3>03. ШІFT.<em>Курси</em></h3><span class="plus" aria-hidden="true">+</span></button>
+<div class="body"><div><div class="inner"><p><strong>Практичне навчання ШІ та цифровим навичкам без «води»</strong></p><p>Авторські воркшопи, інтенсиви та гайди для педагогів, фрилансерів і всіх, хто хоче опанувати нейромережі для роботи.</p><ul><li>Створення власних інтерактивних ігор</li><li>Генерація навчального візуалу</li><li>Написання точних промптів</li><li>Делегування рутини ШІ</li></ul><p><strong>Результат:</strong> ви застосовуєте нейромережі у власній роботі.</p><button type="button" class="btn main is-soon" disabled>Скоро буде...</button></div></div></div>
 </article>
 </section>
 
@@ -407,19 +556,29 @@ a.fl-name:hover{color:var(--v)}
 <section id="cases"><h2 class="rv">Вітрина <em>проєктів</em></h2>
 <div class="tabs"><button class="btn main" data-tab="photo" aria-pressed="true">Фото</button><button class="btn" data-tab="video" aria-pressed="false">Відео</button><button class="btn" data-tab="rooms" aria-pressed="false">Вебкімнати</button></div>
 <div class="gal" id="tab-photo">
-<div class="card case"><div class="pic">img/photo-1.jpg<img src="img/photo-1.jpg" alt="" onerror="this.remove()"></div><h3>Дизайн та <em>афіші</em></h3><p>Візуальне оформлення для проєктів і подій.</p></div>
-<div class="card case"><div class="pic">img/photo-2.jpg<img src="img/photo-2.jpg" alt="" onerror="this.remove()"></div><h3><em>ШІ</em>-візуалізації</h3><p>Зображення та персонажі, створені за допомогою нейромереж.</p></div>
-<div class="card case"><div class="pic">img/case-freelance.jpg<img src="img/case-freelance.jpg" alt="" onerror="this.remove()"></div><h3>Комерційний <em>кейс</em></h3><p>Дизайн, лендінг або ШІ-візуалізація для клієнта.</p></div>
+<div class="card case"><div class="pic"><img src="img/photo-1.jpg" alt="" onerror="this.remove()"></div><h3>Дизайн та <em>афіші</em></h3><p>Візуальне оформлення для проєктів і подій.</p></div>
+<div class="card case"><div class="pic"><img src="img/photo-2.jpg" alt="" onerror="this.remove()"></div><h3><em>ШІ</em>-візуалізації</h3><p>Зображення та персонажі, створені за допомогою нейромереж.</p></div>
+<div class="card case"><div class="pic"><img src="img/case-freelance.jpg" alt="" onerror="this.remove()"></div><h3>Комерційний <em>кейс</em></h3><p>Дизайн, лендінг або ШІ-візуалізація для клієнта.</p></div>
 </div>
 <div class="gal" id="tab-video" hidden>
 <div class="card case"><video controls playsinline preload="none" poster="img/video-1.jpg" src="video/video-1.mp4"></video><h3>Промо<em>ролик</em></h3><p>Відео для проєкту або бренду.</p></div>
 <div class="card case"><video controls playsinline preload="none" poster="img/video-2.jpg" src="video/video-2.mp4"></video><h3>Навчальне <em>відео</em></h3><p>Матеріал для уроку чи курсу.</p></div>
 </div>
 <div class="gal" id="tab-rooms" hidden>
-<div class="card case"><div class="pic">img/case-neurolab.jpg<img src="img/case-neurolab.jpg" alt="" onerror="this.remove()"></div><h3>НейроЛабораторія вибору: <em>Точка неповернення</em></h3><p>Інтерактивна 3D-вебкімната для 8–11 класів з 3D-рентгеном організму та симулятором вибору.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
-<div class="card case"><div class="pic">img/case-chaes.jpg<img src="img/case-chaes.jpg" alt="" onerror="this.remove()"></div><h3>14 грудня — <em>День вшанування</em> ліквідаторів ЧАЕС</h3><p>Мультимедійний освітній веб-квест «під ключ».</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
+<div class="card case"><div class="pic"><img src="img/case-neurolab.jpg" alt="" onerror="this.remove()"></div><h3>НейроЛабораторія вибору: <em>Точка неповернення</em></h3><p>Інтерактивна 3D-вебкімната для 8–11 класів з 3D-рентгеном організму та симулятором вибору.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
+<div class="card case"><div class="pic"><img src="img/case-chaes.jpg" alt="" onerror="this.remove()"></div><h3>14 грудня — <em>День вшанування</em> ліквідаторів ЧАЕС</h3><p>Мультимедійний освітній веб-квест «під ключ».</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
 </div>
 <div class="row" style="justify-content:center"><a class="btn main" href="https://freelancehunt.com/freelancer/oleg_chingaev.html" target="_blank" rel="noopener">Портфоліо →</a></div>
+</section>
+<section id="awards">
+<h2 class="rv">Мої <em>досягнення</em></h2>
+<div class="ab-art ab-stage" id="ab-award"></div>
+<div class="gal">
+<!-- Нове досягнення: скопіюйте блок <article> і додайте фото img/award-4.jpg -->
+<article class="card case rv"><div class="pic"><img src="img/award-1.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 1</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+<article class="card case rv"><div class="pic"><img src="img/award-2.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 2</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+<article class="card case rv"><div class="pic"><img src="img/award-3.jpg" alt="" onerror="this.remove()"></div><h3>Назва <em>досягнення</em> 3</h3><p>Короткий опис: що це за відзнака, коли та за що її отримано.</p></article>
+</div>
 </section>
 <section id="reviews">
 <h2 class="rv">Відгуки <em>замовників</em></h2>
@@ -463,7 +622,7 @@ a.fl-name:hover{color:var(--v)}
 <footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="420" spreadMethod="reflect"><stop stop-color="#F5B8DC"/><stop offset=".45" stop-color="#D65CF6"/><stop offset=".75" stop-color="#A855F7"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient></svg>
-<button class="up" aria-label="Вгору"><span>↑</span></button>
+<button class="up" aria-label="Нагору"><span>↑</span><em class="up-guy" aria-hidden="true"></em><i class="up-fire" aria-hidden="true"></i></button>
 <script>
 const tubes=[
 ['M-60 120C90 30 170 110 230 220S340 420 470 330','M470 330C580 250 520 140 440 170S380 320 520 330S640 200 660 40'],
@@ -473,8 +632,9 @@ const tubes=[
 ['M660 160C600 40 450 40 450 150S590 230 520 130','M520 130C450 40 330 80 360 180S330 330 250 290S240 170 140 190S30 300 -30 250']];
 let tubeNo=0;
 const layer=(d,w,c,o,x)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" transform="translate(${-x} ${-x*1.3})" style="filter:blur(${x*.8}px)"/>`;
-document.querySelectorAll('section h2').forEach((h,i)=>{
-if(i%2&&i!==7&&i!==9)return;
+const heads=document.querySelectorAll('section h2');
+heads.forEach((h,i)=>{
+if(i%2&&i!==heads.length-2)return;
 const left=i%4===2;
 h.closest('section').insertAdjacentHTML('afterbegin',`<svg class="tube" style="${left?'left:0;transform:scaleX(-1)':'right:0'}" viewBox="0 0 600 420" aria-hidden="true">${tubes[tubeNo++%5].map(d=>layer(d,50,'url(#lg)',1,0)+layer(d,32,'#fff',.14,4)+layer(d,16,'#fff',.22,8)).join('')}</svg>`);
 });
@@ -511,18 +671,41 @@ document.querySelectorAll('video').forEach(v=>v.pause())});
 const up=document.querySelector('.up');
 const prog=()=>{const max=document.documentElement.scrollHeight-innerHeight;up.style.setProperty('--sp',(max?scrollY/max*100:0)+'%');up.classList.toggle('on',scrollY>400)};
 addEventListener('scroll',prog,{passive:true});prog();
-up.onclick=()=>scrollTo({top:0,behavior:still?'auto':'smooth'});
+const upGuy=up.querySelector('.up-guy');let upBusy=false;
+up.onclick=()=>{if(upBusy)return;
+if(still||document.documentElement.classList.contains('no-anim')||!window.guySprite){scrollTo({top:0,behavior:'auto'});return}
+upBusy=true;up.disabled=true;
+upGuy.innerHTML=`<svg viewBox="0 -4 16 27" shape-rendering="crispEdges" aria-hidden="true">${window.guySprite}</svg>`;
+up.classList.add('sit');
+setTimeout(()=>{up.classList.add('fly');scrollTo({top:0,behavior:'smooth'})},650);
+setTimeout(()=>{up.classList.add('snap');up.classList.remove('sit','fly');up.getBoundingClientRect();up.classList.remove('snap');up.disabled=false;upBusy=false},2100)};
 </script>
 
 <script>
 document.documentElement.classList.add('js');
 document.querySelectorAll('.head').forEach(b=>b.onclick=()=>b.setAttribute('aria-expanded',b.parentNode.classList.toggle('open')));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+/* Екосистема та FAQ: відкрита лише одна категорія; якщо її не видно 15 с — закривається */
+['#eco .dir','#faq .dir'].forEach(sel=>{const cards=[...document.querySelectorAll(sel)],timers=new Map();
+const shut=c=>{clearTimeout(timers.get(c));timers.delete(c);c.classList.remove('open');c.querySelector('.head').setAttribute('aria-expanded','false')};
+const io2=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;clearTimeout(timers.get(c));timers.delete(c);
+if(!e.isIntersecting&&c.classList.contains('open'))timers.set(c,setTimeout(()=>{if(c.classList.contains('open'))shut(c)},15000))}));
+cards.forEach(c=>{io2.observe(c);const h=c.querySelector('.head');
+h.addEventListener('click',()=>{if(c.classList.contains('open'))cards.forEach(o=>{if(o!==c&&o.classList.contains('open'))shut(o)});
+else{clearTimeout(timers.get(c));timers.delete(c)}})})});
+/* Які ще блоки з'являються плавно (крім тих, що вже мають .rv) */
+document.querySelectorAll('.hero .txt>*,.ab-art,.ticker,.tabs,.gal>.card,.os-link,section>.row').forEach(el=>el.classList.add('rv'));
+document.querySelectorAll('.ab-row:not(.ab-work)').forEach(r=>{const k=[...r.children];if(k[0])k[0].dataset.rv='left';if(k[1])k[1].dataset.rv='right'});
+const stg=document.querySelector('.hero .stage');if(stg){stg.classList.add('rv');stg.dataset.rv='zoom'}
+/* Блоки, що з'являються одночасно, виходять по черзі (каскад) */
+const io=new IntersectionObserver(es=>{
+const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>{const A=a.boundingClientRect,B=b.boundingClientRect;return Math.abs(A.top-B.top)>24?A.top-B.top:A.left-B.left});
+vis.forEach((e,i)=>{e.target.style.setProperty('--rvd',Math.min(i,5)*.12+'s');e.target.classList.add('in');io.unobserve(e.target)})
+},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
 let mx=0,my=0,wait=false;
 const items=document.querySelectorAll('[data-p]');
-const move=()=>{wait=false;items.forEach(el=>{
+const move=()=>{wait=false;if(document.documentElement.classList.contains('no-anim'))return;items.forEach(el=>{
 const r=el.parentElement.getBoundingClientRect(),k=el.dataset.p/100;
 const s=(r.top+Math.min(r.height,400)/2-innerHeight/2)*k*.3;
 el.style.translate=`${mx*k*50}px ${s+my*k*50}px`;});};
@@ -536,6 +719,43 @@ c.onpointerleave=()=>c.style.transform='';
 });
 move();
 }
+</script>
+<script>
+/* Плавний інерційний скрол: колесо миші/тачпад + якорні посилання. На touch-екранах лишається рідний скрол. */
+(()=>{
+const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
+const off=()=>reduced||root.classList.contains('no-anim');
+const maxY=()=>Math.max(0,root.scrollHeight-innerHeight),clamp=v=>Math.min(maxY(),Math.max(0,v));
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+let cur=0,target=0,mode=null,raf=0,last=0,t0=0,from=0,to=0,dur=1;
+const jump=y=>scrollTo({top:y,left:0,behavior:'instant'});
+const stop=()=>{mode=null;cancelAnimationFrame(raf);raf=0};
+const loop=t=>{const dt=Math.min((t-last)/1000,.05);last=t;
+if(mode==='wheel'){cur+=(target-cur)*(1-Math.exp(-dt*8));if(Math.abs(target-cur)<.4){cur=target;jump(cur);stop();return}}
+else if(mode==='tween'){const k=Math.min((t-t0)/dur,1);cur=from+(to-from)*ease(k);if(k>=1){jump(to);cur=target=to;stop();return}}
+jump(cur);raf=requestAnimationFrame(loop)};
+const run=m=>{mode=m;last=performance.now();if(!raf)raf=requestAnimationFrame(loop)};
+/* якщо скрол зрушили не ми (смуга прокрутки, кнопка «Нагору») — віддаємо керування */
+addEventListener('scroll',()=>{if(mode&&Math.abs(scrollY-cur)>3)stop()},{passive:true});
+const inner=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1)return true}return false};
+addEventListener('wheel',e=>{
+if(!fine||off()||e.defaultPrevented||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||inner(e.target))return;
+e.preventDefault();
+if(mode!=='wheel'){if(!mode)cur=scrollY;target=cur}
+target=clamp(target+e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1));
+run('wheel')},{passive:false});
+/* якорні посилання: м'яка їзда з розгоном і гальмуванням */
+document.addEventListener('click',e=>{
+const a=e.target.closest&&e.target.closest('a[href^="#"]');
+if(!a||off()||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey)return;
+const id=decodeURIComponent(a.getAttribute('href').slice(1)),el=id?document.getElementById(id):null;
+if(!el&&id)return;
+e.preventDefault();
+from=mode==='tween'||mode==='wheel'?cur:scrollY;to=clamp(el?el.getBoundingClientRect().top+scrollY:0);
+dur=Math.min(1700,Math.max(750,Math.abs(to-from)*.4));t0=performance.now();target=to;
+try{history.pushState(null,'',id?'#'+id:location.pathname+location.search)}catch(_){}
+run('tween')});
+})();
 </script>
 <div class="runner" aria-hidden="true"><div class="say"></div><div class="man"></div></div>
 <script>
@@ -575,6 +795,7 @@ const near=()=>Math.min(innerHeight*.95/r.offsetHeight,innerWidth*.85/r.offsetWi
 const spot=()=>{const w=r.offsetWidth,h=r.offsetHeight;if(close)return{x:(innerWidth-w)/2,y:scrollY+innerHeight*.2+near()*h-h};if(!el)return{x:innerWidth-w-12,y:scrollY+innerHeight-h-90};
 const q=el.getBoundingClientRect();return{x:q.left+(q.width-w)*at,y:q.top+scrollY-h+5}};
 const frame=t=>{
+if(document.documentElement.classList.contains('no-anim')){setTimeout(()=>requestAnimationFrame(frame),300);return}
 if(!close&&!done&&t-idle>12000&&![...document.querySelectorAll('video')].some(v=>!v.paused)){close=done=true;hover=false;clearTimeout(timer);from={...now};t0=t;
 say.textContent='Як справи?)';say.classList.remove('left');r.classList.add('talk','close')}
 else if(close&&t-t0>6000){back(t);done=true}
@@ -681,7 +902,7 @@ let line=slots.map(client),said='';
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const move=(g,x,ms)=>{g.classList.add('ab-go');g.getBoundingClientRect();g.style.transition=`transform ${ms}ms linear`;g.style.transform=`translate(${x}px,0)`;setTimeout(()=>g.classList.remove('ab-go'),ms)};
 (async()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-for(;;){await wait(500);if(!off.classList.contains('ab-play'))continue;
+for(;;){await wait(500);if(!off.classList.contains('ab-play')||document.documentElement.classList.contains('no-anim'))continue;
 const c=line.shift(),next=client(125);line.push(next);
 c.parentNode.appendChild(c);move(c,deal,1100);line.forEach((g,i)=>move(g,slots[i],1300));
 await wait(1200);c.classList.add('ab-turn');
@@ -725,7 +946,7 @@ if(done){rect(20,104,200,52,'#24164A');rect(23,107,194,46,'#fff');label('КІН�
 for(let i=0;i<40;i++)rect((i*53)%240,((t-fin)*90+i*37)%280,4,6,sky[i%5])}
 tiles.forEach((c,i)=>c.classList.toggle('ab-on',!done&&Math.abs(t-(2+i*2.2)+.5)<1.1))};
 let time=0,last=0;
-const tick=now=>{const dt=Math.min((now-last)/1000,.05);last=now;
+const tick=now=>{if(document.documentElement.classList.contains('no-anim')){last=now;setTimeout(()=>requestAnimationFrame(tick),300);return}const dt=Math.min((now-last)/1000,.05);last=now;
 if(run3d.classList.contains('ab-play')){time=(time+dt)%13.8;frame(time,now/1000)}requestAnimationFrame(tick)};
 frame(1.2,0);
 new ResizeObserver(()=>{const w=run3d.clientWidth,h=run3d.clientHeight;if(!w||!h)return;cv.height=Math.round(240*h/w);lift=cv.height-280;g.imageSmoothingEnabled=false;frame(...shown)}).observe(run3d);
@@ -756,6 +977,7 @@ mail.innerHTML=`<svg viewBox="0 0 160 62" shape-rendering="crispEdges" role="img
 </script>
 <canvas class="snow" aria-hidden="true"></canvas>
 <div class="hud">
+<button type="button" class="anim-btn" aria-pressed="true" aria-label="Анімації" title="Відключити анімації">✨</button>
 <button type="button" class="snow-btn" aria-pressed="true" aria-label="Сніг">❄</button>
 <button type="button" class="ava" aria-label="Мій прогрес XP"><span></span><b>0 XP</b></button>
 <div class="ach" role="status" hidden></div>
@@ -779,8 +1001,15 @@ const snow=on=>{cancelAnimationFrame(raf);g.clearRect(0,0,W,H);btn.setAttribute(
 if(on){prev=performance.now();raf=requestAnimationFrame(fall)}};
 let saved=null;try{saved=localStorage.getItem('shift-snow')}catch(e){}
 size();addEventListener('resize',size);
-snow(saved?saved==='1':!reduced);
-btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';snow(on);try{localStorage.setItem('shift-snow',on?'1':'0')}catch(e){}};
+const root=document.documentElement,ab=document.querySelector('.anim-btn');
+const animOff=()=>root.classList.contains('no-anim');
+const wantSnow=()=>saved?saved==='1':!reduced;
+const applyAnim=off=>{root.classList.toggle('no-anim',off);ab.setAttribute('aria-pressed',!off);ab.title=off?'Увімкнути анімації':'Відключити анімації';
+btn.disabled=off;
+if(off){snow(false);document.querySelectorAll('[data-p]').forEach(e=>e.style.translate='')}else snow(wantSnow())};
+ab.onclick=()=>{const off=!animOff();applyAnim(off);try{localStorage.setItem('shift-anim',off?'0':'1')}catch(e){}};
+applyAnim(animOff());
+btn.onclick=()=>{const on=btn.getAttribute('aria-pressed')!=='true';snow(on);saved=on?'1':'0';try{localStorage.setItem('shift-snow',saved)}catch(e){}};
 
 /* --- XP за скрол та ачівка --- */
 const hud=document.querySelector('.hud'),ava=hud.querySelector('.ava'),label=ava.querySelector('b'),ach=hud.querySelector('.ach');
@@ -1418,6 +1647,138 @@ load().then(p => {
     upd.hidden = false;
   }
 });
+})();
+</script>
+<script>
+/* Шапка ховається/з'являється, смужка прогресу, нахил карточок, блок «в цифрах» */
+(()=>{
+const root=document.documentElement,nav=document.querySelector('nav'),bar=document.querySelector('.rbar');
+const animOff=()=>root.classList.contains('no-anim');
+/* --- шапка + смужка --- */
+const setNH=()=>root.style.setProperty('--nh',nav.offsetHeight+'px');
+setNH();if('ResizeObserver'in window)new ResizeObserver(setNH).observe(nav);
+let lastY=scrollY,queued=false;
+const onScroll=()=>{queued=false;const y=scrollY,d=y-lastY,max=root.scrollHeight-innerHeight;
+bar.style.setProperty('--p',max>0?Math.min(1,Math.max(0,y/max)):0);
+if(y<80||nav.matches(':focus-within')||nav.classList.contains('open')){root.classList.remove('nav-off');lastY=y;return}
+if(Math.abs(d)<8)return;
+root.classList.toggle('nav-off',d>0);lastY=y};
+addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(onScroll)}},{passive:true});
+nav.addEventListener('focusin',()=>root.classList.remove('nav-off'));
+/* --- мобільне меню (бургер) --- */
+const burger=nav.querySelector('.burger');
+const setMenu=o=>{nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Закрити меню':'Відкрити меню');if(o)root.classList.remove('nav-off')};
+burger.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('.menu a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);burger.focus()}});
+addEventListener('click',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target))setMenu(false)});
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
+onScroll();
+
+/* --- легкий 3D-нахил карточок --- */
+const tilt=c=>{c.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||animOff())return;const r=c.getBoundingClientRect();
+c.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg)`});
+c.addEventListener('pointerleave',()=>c.style.transform='')};
+document.querySelectorAll('.os-link').forEach(tilt);
+
+/* --- блок «Інформація про мене в цифрах» --- */
+const sec=document.getElementById('stats');if(!sec)return;
+const nf=n=>Number(n).toLocaleString('uk-UA');
+const load=f=>fetch(f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const https=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
+const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:null};
+/* лічильник з плавним набором; count() і seen() — з основного скрипта сторінки */
+const run=(node,end,fmt)=>{const done=()=>{node.textContent=fmt(end)};
+if(typeof count!=='function'||typeof seen!=='function'){done();return}
+node.textContent=fmt(0);seen(node,()=>animOff()?done():count(end,n=>node.textContent=fmt(n)))};
+const ICON={
+facebook:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 8h2V5h-2.5C11 5 10 6.6 10 8.5V10H8v3h2v6h3v-6h2.2l.4-3H13V8.7c0-.5.2-.7 1-.7Z"/></svg>',
+instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.8" cy="7.2" r=".9" fill="#fff" stroke="none"/></svg>',
+telegram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l5 2 2 6 3-4 5 4 3-15Z"/></svg>'};
+const COLOR={facebook:'#1877F2',instagram:'linear-gradient(135deg,#F59E0B,#DB2777,#7C3AED)',telegram:'#229ED9'};
+Promise.all([load('stats.json'),load('profile.json')]).then(([st,pr])=>{
+const plats=(st&&Array.isArray(st.platforms)?st.platforms:[]).map(p=>({...p,value:num(p.value)})).filter(p=>p.value&&ICON[p.id]);
+const total=plats.reduce((a,p)=>a+p.value,0);
+let shown=false;
+if(total){shown=true;
+run(document.getElementById('st-total'),total,nf);
+const bar=document.getElementById('st-bar'),box=document.getElementById('st-plats');
+plats.forEach(p=>{const seg=el('i');seg.style.flex=p.value+' 1 0';seg.style.background=COLOR[p.id];seg.title=(p.label||p.id)+': '+nf(p.value);bar.append(seg);
+const url=https(p.url),card=el(url?'a':'div','st-plat');if(url){card.href=url;card.target='_blank';card.rel='noopener'}
+const ic=el('span','ic');ic.style.background=COLOR[p.id];ic.innerHTML=ICON[p.id];
+const t=el('span');const b=el('b');t.append(b,el('small',null,p.label||p.id));card.append(ic,t);box.append(card);run(b,p.value,nf)})}
+else{sec.querySelector('.st-total').hidden=true}
+/* інші цифри: профіль Freelancehunt + ручні з stats.json */
+const items=[];
+if(pr){const projects=num(pr.projects),reviews=num(pr.reviewsTotal),rating=num(pr.rating);
+if(projects)items.push({end:projects,fmt:nf,label:'виконаних проєктів на Freelancehunt'});
+if(reviews)items.push({end:reviews,fmt:nf,label:'відгуків від замовників'});
+if(rating)items.push({end:Math.round(rating*10),fmt:n=>(n/10).toFixed(1).replace('.',',')+' / 5',label:'середня оцінка профілю'});
+const since=pr.memberSince&&new Date(pr.memberSince).getTime();
+if(since){const y=Math.floor((Date.now()-since)/31557600000);if(y>=1)items.push({end:y,fmt:nf,label:'років на Freelancehunt'})}}
+if(st&&Array.isArray(st.extra))st.extra.forEach(x=>{const v=num(x&&x.value);if(v&&x.label)items.push({end:v,fmt:n=>(x.prefix||'')+nf(n)+(x.suffix||''),label:String(x.label)})});
+const grid=document.getElementById('st-grid');
+items.forEach(it=>{const c=el('div','card st-card'),n=el('span','st-n'),l=el('span','st-l',it.label);c.append(n,l);grid.append(c);tilt(c);run(n,it.end,it.fmt)});
+if(items.length)shown=true;
+const upd=document.getElementById('st-updated'),d=st&&st.updatedAt&&new Date(st.updatedAt);
+if(shown&&d&&!isNaN(d)){upd.textContent='Дані соцмереж оновлено '+d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});upd.hidden=false}
+sec.hidden=!shown});
+})();
+</script>
+<script>
+/* Контент, який редагується через CMS (admin/): content/site.json.
+   Якщо файл недоступний — лишається статичний HTML вище. *слово* у назвах = виділення кольором. */
+(()=>{
+const $=s=>document.querySelector(s);
+const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+const em=(n,s)=>{String(s||'').split('*').forEach((p,i)=>{if(!p)return;if(i%2){const m=el('em');m.textContent=p;n.append(m)}else n.append(p)});return n};
+const url=u=>{u=String(u||'').trim();return /^(https?:|mailto:|tel:)/i.test(u)||!/^[a-z][a-z0-9+.-]*:/i.test(u)?u:''};
+const h3=t=>em(el('h3'),t);
+const txt=(t,tag='p')=>{const e=el(tag);e.textContent=t||'';return e};
+const pic=s=>{const d=el('div','pic');if(url(s)){const i=el('img');i.src=url(s);i.alt='';i.onerror=()=>i.remove();d.append(i)}return d};
+const btn=(u,t,main)=>{const a=el('a','btn'+(main?' main':''));a.href=url(u);a.target='_blank';a.rel='noopener';a.textContent=t;return a};
+const list=v=>Array.isArray(v)?v:[];
+const card=(tag='div')=>el(tag,'card case rv in');
+
+function hero(c){const p=$('.hero .txt>p');if(p&&c&&c.text)p.textContent=c.text}
+
+function awards(a){const s=$('#awards'),g=s&&s.querySelector('.gal');if(!g)return;
+ a=list(a);if(!a.length){s.hidden=true;return}
+ g.replaceChildren(...a.map(x=>{const c=card('article');c.append(pic(x.image),h3(x.title),txt(x.text));return c}));}
+
+function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;
+ const sets={
+  photo:list(c.photo).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));return d}),
+  video:list(c.video).map(x=>{const d=card(),v=el('video');v.controls=true;v.playsInline=true;v.preload='none';
+   if(url(x.poster))v.poster=url(x.poster);if(url(x.video))v.src=url(x.video);d.append(v,h3(x.title),txt(x.text));return d}),
+  rooms:list(c.rooms).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));
+   if(url(x.link))d.append(btn(x.link,x.button||'Детальніше →',true));return d})};
+ let first=null;
+ for(const k in sets){const g=$('#tab-'+k),b=$('[data-tab="'+k+'"]');if(!g||!b)continue;
+  g.replaceChildren(...sets[k]);b.hidden=!sets[k].length;if(sets[k].length&&!first)first=b}
+ if(!first){sec.hidden=true;return}
+ const cur=$('[data-tab][aria-pressed="true"]');if(!cur||cur.hidden)first.click()}
+
+function faq(f){const s=$('#faq');if(!s)return;f=list(f);if(!f.length){s.hidden=true;return}
+ s.querySelectorAll('article').forEach(a=>a.remove());
+ const items=f.map(x=>{const a=el('article','card dir q rv in'),b=el('button','head');b.type='button';b.setAttribute('aria-expanded','false');
+  const pl=el('span','plus');pl.setAttribute('aria-hidden','true');pl.textContent='+';b.append(txt(x.q,'h3'),pl);
+  const inner=el('div','inner');String(x.a||'').split(/\n\s*\n/).forEach(t=>t.trim()&&inner.append(txt(t.trim())));
+  const body=el('div','body'),w=el('div');w.append(inner);body.append(w);a.append(b,body);
+  b.addEventListener('click',()=>{const open=!a.classList.contains('open');
+   items.forEach(o=>{o.classList.remove('open');o.querySelector('.head').setAttribute('aria-expanded','false')});
+   if(open){a.classList.add('open');b.setAttribute('aria-expanded','true')}});
+  return a});
+ s.append(...items)}
+
+function links(l){const r=$('#contacts .row');l=list(l).filter(x=>x&&url(x.url));if(!r||!l.length)return;
+ r.replaceChildren(...l.map(x=>btn(x.url,x.label||x.url,x.primary)))}
+
+fetch('content/site.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(c=>{
+ [[hero,c.hero],[awards,c.awards],[cases,c.cases],[faq,c.faq],[links,c.links]].forEach(([f,d])=>{
+  if(d===undefined)return;try{f(d)}catch(e){console.warn('[site.json]',f.name,e)}})
+}).catch(e=>console.warn('[site.json] не завантажено, лишається статичний вміст',e));
 })();
 </script>
 </body>
