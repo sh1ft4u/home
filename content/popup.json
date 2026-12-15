@@ -1,27 +1,24 @@
 {
   "enabled": true,
-  "tint": "rose",
+  "tint": "violet",
   "badge": "Акція",
   "title": "Знижка *20%* на перший проєкт",
   "timer": {
     "enabled": true,
     "mode": "visit",
-    "end": "",
     "minutes": 60,
     "label": "До кінця пропозиції залишилось",
     "over_text": "Пропозиція завершилась"
   },
   "text": "Напишіть мені сьогодні — обговоримо задачу й зафіксуємо знижку.\n\nМісць на цей місяць небагато.",
-  "image": "/img/osvita.jpg",
+  "image": "img/popup-offer.svg",
   "image_layout": "side",
   "button_label": "Отримати знижку",
   "button_link": "#contacts",
   "button2_label": "Не зараз",
   "button2_link": "",
   "rules": {
-    "delay": 3,
-    "frequency": "every",
-    "start": "",
-    "end": ""
+    "delay": 1,
+    "frequency": "session"
   }
 }
