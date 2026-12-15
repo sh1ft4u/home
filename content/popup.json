@@ -6,12 +6,13 @@
   "timer": {
     "enabled": true,
     "mode": "visit",
+    "end": "",
     "minutes": 60,
     "label": "До кінця пропозиції залишилось",
     "over_text": "Пропозиція завершилась"
   },
   "text": "Напишіть мені сьогодні — обговоримо задачу й зафіксуємо знижку.\n\nМісць на цей місяць небагато.",
-  "image": "img/popup-offer.svg",
+  "image": "/img/osvita.jpg",
   "image_layout": "side",
   "button_label": "Отримати знижку",
   "button_link": "#contacts",
@@ -19,6 +20,8 @@
   "button2_link": "",
   "rules": {
     "delay": 1,
-    "frequency": "session"
+    "frequency": "session",
+    "start": "",
+    "end": ""
   }
 }
