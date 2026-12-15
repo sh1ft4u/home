@@ -1,0 +1,177 @@
+{
+  "effects": true,
+  "accessories": true,
+  "periods": [
+    {
+      "id": "winter",
+      "label": "Зима і Новий рік",
+      "enabled": true,
+      "start": "12-01",
+      "end": "01-20",
+      "effect": "snow",
+      "accessory": "santa",
+      "density": 2,
+      "greeting": "Зі святами!",
+      "phrases": [
+        {
+          "text": "З прийдешніми святами!"
+        },
+        {
+          "text": "Шапка гріє навіть пікселі!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "valentine",
+      "label": "День закоханих",
+      "enabled": true,
+      "start": "02-10",
+      "end": "02-15",
+      "effect": "hearts",
+      "accessory": "none",
+      "density": 2,
+      "greeting": "",
+      "phrases": [
+        {
+          "text": "Сьогодні я закоханий у чистий код!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "late-winter",
+      "label": "Пізня зима",
+      "enabled": true,
+      "start": "01-21",
+      "end": "02-28",
+      "effect": "snow",
+      "accessory": "none",
+      "density": 1,
+      "greeting": "",
+      "phrases": [],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "vyshyvanka",
+      "label": "День вишиванки",
+      "enabled": true,
+      "start": "05-14",
+      "end": "05-24",
+      "effect": "petals",
+      "accessory": "wreath",
+      "density": 2,
+      "greeting": "Зі святом вишиванки!",
+      "phrases": [
+        {
+          "text": "Віночок — це теж аксесуар!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "spring",
+      "label": "Весна",
+      "enabled": true,
+      "start": "03-01",
+      "end": "05-31",
+      "effect": "petals",
+      "accessory": "none",
+      "density": 1,
+      "greeting": "",
+      "phrases": [],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "independence",
+      "label": "День Незалежності",
+      "enabled": true,
+      "start": "08-20",
+      "end": "08-25",
+      "effect": "flag",
+      "accessory": "wreath",
+      "density": 2,
+      "greeting": "Слава Україні!",
+      "phrases": [
+        {
+          "text": "Слава Україні!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "school",
+      "label": "Початок навчального року",
+      "enabled": true,
+      "start": "08-28",
+      "end": "09-10",
+      "effect": "confetti",
+      "accessory": "grad",
+      "density": 2,
+      "greeting": "З початком навчального року!",
+      "phrases": [
+        {
+          "text": "Дзвінок для вчителя вже дзвенить!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "summer",
+      "label": "Літо",
+      "enabled": true,
+      "start": "06-01",
+      "end": "08-31",
+      "effect": "summer",
+      "accessory": "sunhat",
+      "density": 1,
+      "greeting": "",
+      "phrases": [
+        {
+          "text": "Літо, а я все ще за комп’ютером!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "halloween",
+      "label": "Гелловін",
+      "enabled": true,
+      "start": "10-25",
+      "end": "11-02",
+      "effect": "halloween",
+      "accessory": "witch",
+      "density": 2,
+      "greeting": "",
+      "phrases": [
+        {
+          "text": "Бу! Злякав? Я ж просто піксель!"
+        }
+      ],
+      "emoji": "",
+      "force": false
+    },
+    {
+      "id": "autumn",
+      "label": "Осінь",
+      "enabled": true,
+      "start": "09-11",
+      "end": "11-30",
+      "effect": "leaves",
+      "accessory": "none",
+      "density": 1,
+      "greeting": "",
+      "phrases": [],
+      "emoji": "",
+      "force": false
+    }
+  ]
+}
