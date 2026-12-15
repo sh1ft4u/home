@@ -12,7 +12,7 @@
     "over_text": "Пропозиція завершилась"
   },
   "text": "Напишіть мені сьогодні — обговоримо задачу й зафіксуємо знижку.\n\nМісць на цей місяць небагато.",
-  "image": "/img/oleh.jpg",
+  "image": "/img/popup-offer.svg",
   "image_layout": "side",
   "button_label": "Отримати знижку",
   "button_link": "#contacts",
