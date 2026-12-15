@@ -8,15 +8,12 @@
       "enabled": true,
       "start": "12-01",
       "end": "01-20",
-      "effect": "flag",
+      "effect": "snow",
       "emoji": "",
       "density": 2,
-      "accessory": "bunny",
+      "accessory": "santa",
       "greeting": "Зі святами!",
-      "phrases": [
-        "Круто!",
-        "Клас!"
-      ],
+      "phrases": [],
       "force": false
     },
     {
