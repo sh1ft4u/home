@@ -470,3 +470,106 @@ collections:
                   - { label: "Лише один раз для кожного відвідувача", value: once }
               - { label: "Показувати з (дата)", name: start, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
               - { label: "Показувати до (дата, включно)", name: end, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
+
+      - name: privacy
+        label: Cookie і політика конфіденційності
+        file: content/privacy.json
+        format: json
+        fields:
+          - { label: "Показувати банер згоди на cookie", name: cookie_banner, widget: boolean, default: true, hint: "Банер з’являється, лише якщо в «SEO і соцмережі» вказано ID Google Analytics. Аналітика вмикається тільки після натискання «Прийняти». Перегляд банера: додайте до адреси ?cookie=1" }
+          - { label: "Текст банера", name: cookie_text, widget: text, required: false, hint: "Порожньо = стандартний текст" }
+          - { label: "Кнопка «Прийняти»", name: cookie_accept, widget: string, required: false, default: "Прийняти" }
+          - { label: "Кнопка «Відхилити»", name: cookie_reject, widget: string, required: false, default: "Лише необхідні" }
+          - { label: "Текст посилання на політику", name: cookie_more, widget: string, required: false, default: "Докладніше" }
+          - { label: "Заголовок політики", name: policy_title, widget: string, required: false, default: "Політика конфіденційності" }
+          - { label: "Дата оновлення політики", name: policy_updated, widget: string, required: false, hint: "Напр. 15.12.2026" }
+          - { label: "Власник сайту", name: owner, widget: string, required: false, hint: "Порожньо = ФОП Чингаєв Олег Вікторович" }
+          - { label: "E-mail для питань щодо даних", name: email, widget: string, required: false }
+          - label: "Свої розділи політики"
+            name: sections
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            hint: "Порожньо = стандартний текст політики. Якщо додати розділи, показуватимуться лише вони. Політика відкривається за посиланням у підвалі та за адресою сайту з #privacy. Стандартний текст — шаблон: перегляньте його й адаптуйте під свою діяльність."
+            fields:
+              - { label: Заголовок розділу, name: title, widget: string }
+              - { label: Текст, name: text, widget: text, hint: "Порожній рядок = новий абзац" }
+
+      - name: contact
+        label: Візитка (vCard і QR-код)
+        file: content/contact.json
+        format: json
+        fields:
+          - { label: "Показувати кнопки «Зберегти контакт» і QR", name: enabled, widget: boolean, default: true, hint: "Кнопки з’являються в блоці контактів. Перегляд без вмикання: ?contact=1" }
+          - { label: Ім’я, name: first_name, widget: string }
+          - { label: Прізвище, name: last_name, widget: string }
+          - { label: Посада, name: title, widget: string, required: false }
+          - { label: Організація / бренд, name: org, widget: string, required: false }
+          - { label: Телефон, name: phone, widget: string, required: false, hint: "У міжнародному форматі: +380…" }
+          - { label: E-mail, name: email, widget: string, required: false }
+          - { label: "Адреса сайту", name: site, widget: string, required: false, hint: "Порожньо = адреса поточної сторінки" }
+          - { label: "Telegram", name: telegram, widget: string, required: false, hint: "Нік (sh1ft4u) або повне посилання" }
+          - { label: Нотатка, name: note, widget: text, required: false }
+          - { label: "Текст кнопки збереження", name: button_label, widget: string, required: false, default: "Зберегти контакт" }
+          - { label: "Показувати кнопку QR-коду", name: show_qr, widget: boolean, default: true }
+          - { label: "Текст кнопки QR", name: qr_label, widget: string, required: false, default: "QR-код" }
+          - label: "Що кодується в QR"
+            name: qr_target
+            widget: select
+            default: vcard
+            options:
+              - { label: "Контакт (додається в записну книжку)", value: vcard }
+              - { label: "Адреса сайту", value: site }
+          - { label: "Заголовок вікна з QR", name: qr_title, widget: string, required: false }
+          - { label: "Підказка під QR", name: qr_hint, widget: string, required: false }
+
+      - name: promo
+        label: Промокод за цілі (ачівки)
+        file: content/promo.json
+        format: json
+        fields:
+          - { label: "Увімкнути систему цілей і промокод", name: enabled, widget: boolean, default: false, hint: "Справа внизу з’являється кнопка 🎁 з прогресом. Перегляд вікна промокоду без вмикання: ?promo=1. Скинути власний прогрес: ?promo=reset" }
+          - { label: "Скільки цілей треба виконати", name: need, widget: number, value_type: int, min: 1, required: false, hint: "Порожньо = усі цілі зі списку. Напр. 3 з 5." }
+          - { label: "Підказка при першому візиті", name: hint, widget: string, required: false }
+          - label: Цілі
+            name: goals
+            widget: list
+            summary: "{{fields.type}} × {{fields.count}}"
+            hint: "Додавайте, прибирайте й міняйте місцями. Зміна цілей чи промокоду обнуляє прогрес відвідувачів."
+            fields:
+              - label: Тип цілі
+                name: type
+                widget: select
+                default: faq
+                options:
+                  - { label: "Відкрити N різних пунктів списків (питання, напрями)", value: faq }
+                  - { label: "Переглянути N робіт у вітрині проєктів", value: works }
+                  - { label: "Відвідати N різних розділів сторінки", value: sections }
+                  - { label: "Побути на сайті N секунд", value: time }
+                  - { label: "Прогорнути сторінку до кінця", value: scroll }
+              - { label: "Скільки (N)", name: count, widget: number, value_type: int, min: 1, default: 3, hint: "Для часу — секунди. Для «до кінця» не потрібно." }
+              - { label: "Свій текст цілі", name: title, widget: string, required: false, hint: "Порожньо = стандартний" }
+          - label: "Вікно з промокодом"
+            name: reward
+            widget: object
+            fields:
+              - label: Колір скла
+                name: tint
+                widget: select
+                default: ocean
+                options:
+                  - { label: "Блакитно-зелений", value: ocean }
+                  - { label: "Фіолетово-рожевий", value: violet }
+                  - { label: "Рожево-помаранчевий", value: rose }
+                  - { label: "Темний", value: dark }
+              - { label: Мітка, name: badge, widget: string, required: false, default: "Подарунок" }
+              - { label: Заголовок, name: title, widget: string, required: false, default: "Промокод *розблоковано*!", hint: "*слово* — виділення кольором" }
+              - { label: "Промокод", name: code, widget: string }
+              - { label: "Підпис над промокодом", name: code_label, widget: string, required: false, default: "Ваш промокод" }
+              - { label: Текст, name: text, widget: text, required: false }
+              - { label: Картинка, name: image, widget: image, required: false }
+              - { label: Розташування картинки, name: image_layout, widget: select, default: top, options: [{ label: "Зверху", value: top }, { label: "Збоку", value: side }] }
+              - { label: Кнопка — текст, name: button_label, widget: string, required: false }
+              - { label: Кнопка — посилання, name: button_link, widget: string, required: false, hint: "#contacts або https://… Порожньо = закриває вікно" }
+              - { label: Друга кнопка — текст, name: button2_label, widget: string, required: false }
+              - { label: Друга кнопка — посилання, name: button2_link, widget: string, required: false }
