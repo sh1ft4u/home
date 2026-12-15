@@ -360,8 +360,8 @@ nav>.btn:hover{translate:none;box-shadow:0 6px 16px #7C3AED33}
 /* ===== Керування з адмінки: розділи, оголошення, меню ===== */
 .sec-off{display:none!important}
 /* ===== Попап на весь екран (керується з адмінки: content/popup.json) ===== */
-html.pp-open{overflow:hidden}
-.pp{--a:#7C3AED;--b:#DB2777;--c:#38BDF8;position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:hidden;overscroll-behavior:contain;background:rgba(36,22,74,.42);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);opacity:0;transition:opacity .35s;font-family:Inter,sans-serif;color:#fff}
+html.pp-open{overflow:hidden;scrollbar-gutter:stable}
+.pp{--a:#7C3AED;--b:#DB2777;--c:#38BDF8;position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;overflow:hidden;overscroll-behavior:contain;touch-action:none;background:rgba(36,22,74,.42);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);opacity:0;transition:opacity .35s;font-family:Inter,sans-serif;color:#fff}
 .pp[hidden]{display:none}
 .pp.on{opacity:1}
 .pp::before,.pp::after{content:"";position:absolute;width:min(60vw,520px);aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.75;pointer-events:none}
@@ -370,7 +370,7 @@ html.pp-open{overflow:hidden}
 .pp[data-tint=rose]{--a:#BE185D;--b:#F472B6;--c:#FB923C}
 .pp[data-tint=ocean]{--a:#0369A1;--b:#38BDF8;--c:#10B981}
 .pp[data-tint=dark]{--a:#111827;--b:#6D28D9;--c:#DB2777;background:rgba(8,6,20,.6)}
-.pp-card{position:relative;z-index:1;display:grid;grid-template-columns:1fr;width:min(100%,940px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;border-radius:30px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);box-shadow:0 30px 80px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.6);transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.2,.3,1);outline:0}
+.pp-card{position:relative;z-index:1;display:grid;grid-template-columns:1fr;width:min(100%,940px);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:30px;border:1px solid rgba(255,255,255,.5);background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);box-shadow:0 30px 80px rgba(20,8,60,.45),inset 0 1px 0 rgba(255,255,255,.6);transform:translateY(24px) scale(.96);transition:transform .5s cubic-bezier(.2,1.2,.3,1);outline:0}
 .pp.on .pp-card{transform:none}
 .pp-card.side{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 .pp-img{position:relative;min-height:220px;background:rgba(255,255,255,.1)}
@@ -796,7 +796,9 @@ const run=m=>{mode=m;last=performance.now();if(!raf)raf=requestAnimationFrame(lo
 /* якщо скрол зрушили не ми (смуга прокрутки, кнопка «Нагору») — віддаємо керування */
 addEventListener('scroll',()=>{if(mode&&Math.abs(scrollY-cur)>3)stop()},{passive:true});
 const inner=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1)return true}return false};
+addEventListener('pp-open',stop);
 addEventListener('wheel',e=>{
+if(document.documentElement.classList.contains('pp-open')){stop();return}
 if(!fine||off()||e.defaultPrevented||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||inner(e.target))return;
 e.preventDefault();
 if(mode!=='wheel'){if(!mode)cur=scrollY;target=cur}
@@ -2108,7 +2110,7 @@ function popup(d){d=d||{};
    if(e.key==='Tab'){const f=[...card.querySelectorAll('a[href],button')].filter(n=>!n.hidden&&n.offsetParent!==null);if(!f.length)return;
     const i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
   x.onclick=close;root.addEventListener('click',e=>{if(e.target===root)close()});document.addEventListener('keydown',key2);
-  root.hidden=false;document.documentElement.classList.add('pp-open');
+  root.hidden=false;document.documentElement.classList.add('pp-open');dispatchEvent(new Event('pp-open'));
   try{if(fr==='session')sessionStorage.setItem(key,'1');else if(fr==='once')localStorage.setItem(key,'1');else if(fr==='day')localStorage.setItem(key,String(Date.now()))}catch(_){}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{root.classList.add('on');card.focus({preventScroll:true})}))
  },Math.max(0,Number(R.delay)||0)*1000)}
