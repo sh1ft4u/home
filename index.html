@@ -1561,7 +1561,7 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
       budget: Number(x.budget) > 0 ? {amount: Number(x.budget), currency: x.currency || 'UAH'} : undefined
     })));
 /* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
-window.REVIEWS_API = '';
+window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
 const auto = () => !window.REVIEWS_API ? Promise.resolve([]) :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
