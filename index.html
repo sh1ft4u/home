@@ -570,7 +570,13 @@ a.st-card .st-l{padding-right:44px}
 .rv-text{min-height:5.25em;overflow-wrap:anywhere}
 .rv-more{align-self:flex-start;margin-top:-10px;padding:0;border:0;background:none;color:#6D28D9;font:600 13px/1.4 inherit;font-family:inherit;cursor:pointer;text-decoration:underline}
 .rv-slide .rv-foot{margin-top:auto}
-.rv-sum{text-align:center;font:600 18px Unbounded,sans-serif;margin:0 0 12px}
+.rv-sum{display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100% - 24px);margin:0 auto 18px;padding:14px 26px;border:1px solid #fff;border-radius:22px;background:#ffffffb3;box-shadow:0 10px 28px #6D28D926}
+.rv-sum[hidden]{display:none}
+.rv-sum b{font:800 42px/1 Unbounded,sans-serif;background:linear-gradient(135deg,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rv-sum-info{display:grid;gap:4px;font-size:13px;color:#24164A}
+.rv-sum .rv-stars{font-size:20px;justify-self:start}
+.rv-track .rv-slide.rv-empty{margin:0 auto;text-align:center;align-items:center}
+.rv-track:has(.rv-empty){justify-content:center}
 .rv-filter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
 .rv-chip{padding:8px 16px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#24164A;font:inherit;font-size:13px;cursor:pointer}
 .rv-chip[aria-pressed=true]{background:#7C3AED;color:#fff}
@@ -1593,7 +1599,7 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
       budget: Number(x.budget) > 0 ? {amount: Number(x.budget), currency: x.currency || 'UAH'} : undefined
     })));
 /* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
-window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
+window.REVIEWS_API = '';
 window.REVIEW_CFG = fetch('content/review-form.json', {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}))
   .then(d => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return d; });
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
@@ -1605,22 +1611,33 @@ function filters(list, cfg){
   const slider = document.querySelector('#reviews .rv-slider');
   const pristine = slider.cloneNode(true);
   const names = a => (a || []).map(v => String(v.name || v).trim()).filter(Boolean);
-  const sum = el('p', 'rv-sum'), bar = el('div', 'rv-filter');
+  const sum = el('div', 'rv-sum'), bar = el('div', 'rv-filter');
   const pick = {category: '', title: ''};
   const show = () => {
     const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || '').trim() === pick[k]));
     const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
-    const k = found.length % 10, h = found.length % 100;
-    const word = k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків';
-    sum.textContent = (rates.length ? '★ ' + (rates.reduce((a, b) => a + b, 0) / rates.length).toFixed(1) + ' · ' : '') + found.length + ' ' + word;
+    const plural = x => { const k = x % 10, h = x % 100; return k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків'; };
+    sum.hidden = !found.length;
+    const info = el('div', 'rv-sum-info');
+    const total = el('span', '', found.length > 5 ? '5 найсвіжіших із ' + found.length : found.length + ' ' + plural(found.length));
+    if (rates.length){
+      const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+      const stars = el('span', 'rv-stars', '★★★★★');
+      stars.style.setProperty('--p', (avg / 5 * 100).toFixed(0) + '%');
+      info.append(stars, total);
+      sum.replaceChildren(el('b', '', avg.toFixed(1)), info);
+    } else {
+      info.append(total);
+      sum.replaceChildren(info);
+    }
     if (ctl) ctl.kill();
     ctl = null; dots = null; slides = []; cur = 0;
     const fresh = pristine.cloneNode(true);
     document.querySelector('#reviews .rv-slider').replaceWith(fresh);
     const q = sel => fresh.querySelector(sel);
     track = q('#rv-track'); view = q('#rv-view'); nav = q('#rv-nav'); dotsBox = q('#rv-dots'); live = q('#rv-live');
-    if (found.length) init(found);
-    else { track.replaceChildren(el('article', 'card rv-slide', 'За цим фільтром відгуків ще немає.')); }
+    if (found.length) init(found.slice(0, 5));
+    else { const empty = el('article', 'card rv-slide rv-empty', 'За цим фільтром відгуків ще немає.'); track.replaceChildren(empty); track.style.transform = 'none'; }
   };
   const platforms = names(cfg.platforms), products = names(cfg.products);
   if (platforms.length){
