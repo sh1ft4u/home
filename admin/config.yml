@@ -579,6 +579,7 @@ collections:
         file: content/review-form.json
         format: json
         fields:
+          - { label: "Адреса Google-скрипта (…/exec)", name: api, widget: string, required: false }
           - { label: Картинка зліва, name: image, widget: image, required: false }
           - { label: Колір скла, name: tint, widget: select, default: violet, options: [{ label: "Фіолетово-рожевий", value: violet }, { label: "Рожево-помаранчевий", value: rose }, { label: "Блакитно-зелений", value: ocean }, { label: "Темний", value: dark }] }
           - { label: Мітка над заголовком, name: badge, widget: string, required: false }
@@ -589,5 +590,10 @@ collections:
             widget: list
             required: false
             field: { label: Назва товару, name: name, widget: string }
+          - label: "Платформи співпраці"
+            name: platforms
+            widget: list
+            required: false
+            field: { label: Назва платформи, name: name, widget: string }
           - { label: Текст кнопки, name: button, widget: string, required: false }
           - { label: Подяка після відправлення, name: thanks, widget: string, required: false }
