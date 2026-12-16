@@ -266,6 +266,7 @@ collections:
               - { label: Посилання на автора, name: url, widget: string, required: false, hint: "Лише https://…" }
               - { label: Текст відгуку, name: text, widget: text }
               - { label: Проєкт / підпис під іменем, name: project, widget: string, required: false }
+              - { label: "Категорія (як у списку «Форма відгуку → Категорії»)", name: group, widget: string, required: false }
               - { label: Оцінка (1–5), name: rating, widget: number, value_type: float, min: 1, max: 5, step: 0.5, default: 5, required: false }
               - { label: Дата, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", default: "{{now}}", required: false }
               - { label: "Джерело (Facebook, Telegram, лист…)", name: category, widget: string, required: false }
@@ -591,6 +592,11 @@ collections:
             widget: list
             required: false
             field: { label: Назва товару, name: name, widget: string }
+          - label: "Категорії (для фільтра відгуків)"
+            name: categories
+            widget: list
+            required: false
+            field: { label: Назва категорії, name: name, widget: string }
           - label: "Платформи співпраці"
             name: platforms
             widget: list
