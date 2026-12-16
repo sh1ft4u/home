@@ -573,3 +573,21 @@ collections:
               - { label: Кнопка — посилання, name: button_link, widget: string, required: false, hint: "#contacts або https://… Порожньо = закриває вікно" }
               - { label: Друга кнопка — текст, name: button2_label, widget: string, required: false }
               - { label: Друга кнопка — посилання, name: button2_link, widget: string, required: false }
+
+      - name: reviewform
+        label: Форма відгуку (попап)
+        file: content/review-form.json
+        format: json
+        fields:
+          - { label: Картинка зліва, name: image, widget: image, required: false }
+          - { label: Колір скла, name: tint, widget: select, default: violet, options: [{ label: "Фіолетово-рожевий", value: violet }, { label: "Рожево-помаранчевий", value: rose }, { label: "Блакитно-зелений", value: ocean }, { label: "Темний", value: dark }] }
+          - { label: Мітка над заголовком, name: badge, widget: string, required: false }
+          - { label: Заголовок, name: title, widget: string, required: false }
+          - { label: Текст, name: text, widget: text, required: false }
+          - label: "Варіанти «Що ви придбали»"
+            name: products
+            widget: list
+            required: false
+            field: { label: Назва товару, name: name, widget: string }
+          - { label: Текст кнопки, name: button, widget: string, required: false }
+          - { label: Подяка після відправлення, name: thanks, widget: string, required: false }
