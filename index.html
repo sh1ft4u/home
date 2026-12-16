@@ -565,6 +565,23 @@ a.st-card .st-l{padding-right:44px}
 @media print{.wordmark{display:none}}
 </style>
 <script>try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
+<style>
+.rv-text.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rv-text{min-height:5.25em;overflow-wrap:anywhere}
+.rv-more{align-self:flex-start;margin-top:-10px;padding:0;border:0;background:none;color:#6D28D9;font:600 13px/1.4 inherit;font-family:inherit;cursor:pointer;text-decoration:underline}
+.rv-slide .rv-foot{margin-top:auto}
+.rv-sum{text-align:center;font:600 18px Unbounded,sans-serif;margin:0 0 12px}
+.rv-filter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+.rv-chip{padding:8px 16px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#24164A;font:inherit;font-size:13px;cursor:pointer}
+.rv-chip[aria-pressed=true]{background:#7C3AED;color:#fff}
+.rvf .stars{display:flex;flex-direction:row-reverse;justify-content:flex-end}
+.rvf .stars input{position:absolute;opacity:0;width:1px!important;height:1px!important;padding:0!important;pointer-events:none}
+.rvf .stars label{display:block;font-size:30px;line-height:36px;padding:0 2px;cursor:pointer;color:#ffffff66}
+.rvf .stars input:checked~label,.rvf .stars label:hover,.rvf .stars label:hover~label{color:#FBBF24}
+.rvf .stars input:focus-visible+label{outline:2px solid #fff}
+.rvf .prev{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.rvf .prev[hidden]{display:none}
+</style>
 </head>
 <body>
 <nav>
@@ -1234,14 +1251,14 @@ const AUTOPLAY_MS = 7000;
 const SWIPE_MIN = 40;
 const GAP_FALLBACK = 20;
 
-const track = document.getElementById('rv-track');
+let track = document.getElementById('rv-track');
 if (!track) return;
 
 // Вікно, яке обрізає й маскує, але САМЕ НЕ РУХАЄТЬСЯ.
-const view = document.getElementById('rv-view') || track.parentElement || track;
-const nav = document.getElementById('rv-nav');
-const dotsBox = document.getElementById('rv-dots');
-const live = document.getElementById('rv-live');
+let view = document.getElementById('rv-view') || track.parentElement || track;
+let nav = document.getElementById('rv-nav');
+let dotsBox = document.getElementById('rv-dots');
+let live = document.getElementById('rv-live');
 const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 const https = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '');
@@ -1294,8 +1311,20 @@ function slide(v, i, total){
   s.append(head);
 
   const body = String(v.text ?? '').trim() || '—';
-  const p = el('p', 'rv-text', body);
+  const p = el('p', 'rv-text clamp', body);
   s.append(p);
+  const more = el('button', 'rv-more', 'Читати повністю');
+  more.type = 'button';
+  more.hidden = true;
+  more.addEventListener('click', () => {
+    const open = !p.classList.toggle('clamp');
+    more.textContent = open ? 'Згорнути' : 'Читати повністю';
+    if (ctl) open ? ctl.hold('read') : ctl.release('read');
+  });
+  s.append(more);
+  if (window.ResizeObserver) new ResizeObserver(() => {
+    if (p.classList.contains('clamp')) more.hidden = p.scrollHeight <= p.clientHeight + 1;
+  }).observe(p);
 
   const original = String(v.original ?? '').trim();
   if (v.translated && original && original !== body){
@@ -1330,6 +1359,8 @@ function slide(v, i, total){
   // джерело відгуку: «Фриланс», «Фейсбук» тощо — береться з даних, не з розмітки
   const category = String(v.category ?? '').trim();
   if (category) meta.append(el('span', 'rv-tag', category));
+
+  if (v.verified) meta.append(el('span', 'rv-tag rv-ok', '✓ Перевірений покупець'));
 
   const b = v.budget;
   if (b && Number(b.amount) > 0){
@@ -1467,12 +1498,13 @@ function init(list){
   const paused = new Set();
   let timer = null;
 
-  const allowed = () => !mqReduce.matches && !document.hidden && paused.size === 0;
+  let dead = false;
+  const allowed = () => !dead && !mqReduce.matches && !document.hidden && paused.size === 0;
   const stop = () => { if (timer){ clearTimeout(timer); timer = null; } };
   const schedule = () => { stop(); if (allowed()) timer = setTimeout(() => move(1), AUTOPLAY_MS); };
   const hold = k => { paused.add(k); schedule(); };
   const release = k => { paused.delete(k); schedule(); };
-  ctl = {hold, release, stop, schedule};
+  ctl = {hold, release, stop, schedule, kill: () => { dead = true; stop(); }};
 
   function to(target){
     cur = Math.max(0, Math.min(target, slides.length - 1));
@@ -1538,7 +1570,7 @@ function init(list){
   let rt = null;
   const remeasure = () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { layout(); place(cur, false); paint(true); }, 100);
+    rt = setTimeout(() => { if (dead) return; layout(); place(cur, false); paint(true); }, 100);
   };
   addEventListener('resize', remeasure);
   if (window.ResizeObserver){
@@ -1562,11 +1594,56 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
     })));
 /* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
 window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
-const auto = () => !window.REVIEWS_API ? Promise.resolve([]) :
+window.REVIEW_CFG = fetch('content/review-form.json', {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}))
+  .then(d => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return d; });
+const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
-    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true})))
-    .catch(() => []);
+    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
+    .catch(() => []));
+function filters(list, cfg){
+  const slider = document.querySelector('#reviews .rv-slider');
+  const pristine = slider.cloneNode(true);
+  const names = a => (a || []).map(v => String(v.name || v).trim()).filter(Boolean);
+  const sum = el('p', 'rv-sum'), bar = el('div', 'rv-filter');
+  const pick = {category: '', title: ''};
+  const show = () => {
+    const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || '').trim() === pick[k]));
+    const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
+    const k = found.length % 10, h = found.length % 100;
+    const word = k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків';
+    sum.textContent = (rates.length ? '★ ' + (rates.reduce((a, b) => a + b, 0) / rates.length).toFixed(1) + ' · ' : '') + found.length + ' ' + word;
+    if (ctl) ctl.kill();
+    ctl = null; dots = null; slides = []; cur = 0;
+    const fresh = pristine.cloneNode(true);
+    document.querySelector('#reviews .rv-slider').replaceWith(fresh);
+    const q = sel => fresh.querySelector(sel);
+    track = q('#rv-track'); view = q('#rv-view'); nav = q('#rv-nav'); dotsBox = q('#rv-dots'); live = q('#rv-live');
+    if (found.length) init(found);
+    else { track.replaceChildren(el('article', 'card rv-slide', 'За цим фільтром відгуків ще немає.')); }
+  };
+  const platforms = names(cfg.platforms), products = names(cfg.products);
+  if (platforms.length){
+    const chips = ['', ...platforms].map(v => {
+      const b = el('button', 'rv-chip', v || 'Усі');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(!v));
+      b.onclick = () => { pick.category = v; chips.forEach(c => c.setAttribute('aria-pressed', String(c === b))); show(); };
+      return b;
+    });
+    bar.append(...chips);
+  }
+  if (products.length){
+    const sel = el('select', 'rv-chip');
+    sel.setAttribute('aria-label', 'Товар');
+    sel.append(new Option('Усі товари', ''), ...products.map(v => new Option(v, v)));
+    sel.onchange = () => { pick.title = sel.value; show(); };
+    bar.append(sel);
+  }
+  slider.before(sum, bar);
+  show();
+}
+
 const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
 
 Promise.all([
@@ -1582,7 +1659,7 @@ Promise.all([
     // стабільне сортування: новіші зверху; без дати — в кінці
     const list = (base || []).concat(extra)
       .map((v, i) => [v, i]).sort((a, b) => (stamp(b[0]) - stamp(a[0])) || (a[1] - b[1])).map(p => p[0]);
-    if (list.length) init(list);
+    if (list.length) window.REVIEW_CFG.then(cfg => filters(list, cfg));
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
   .catch(err => {
@@ -4694,10 +4771,12 @@ requestAnimationFrame(frame);
 /* попап відгуку: відкривається за посиланням ?review=КОД */
 (async () => {
   const code = new URLSearchParams(location.search).get('review');
+  if (!code) return;
+  const c = await window.REVIEW_CFG;
   const api = window.REVIEWS_API;
-  if (!code || !api) return;
+  if (!api) return;
   const get = u => fetch(u, {cache: 'no-cache'}).then(r => r.json()).catch(() => null);
-  const [c, check] = await Promise.all([get('content/review-form.json'), get(api + '?code=' + encodeURIComponent(code))]);
+  const check = await get(api + '?code=' + encodeURIComponent(code));
   const d = c || {};
   const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
@@ -4706,7 +4785,22 @@ requestAnimationFrame(frame);
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', 'Залишити відгук');
-  const card = make('div', 'pp-card'), body = make('div', 'pp-body'), x = make('button', 'pp-x', '×');
+  const css = make('style');
+  css.textContent = `.rvf{width:min(100%,1040px);scrollbar-width:none}.rvf::-webkit-scrollbar{display:none}
+.rvf .pp-body{gap:10px;padding:clamp(18px,2.6vw,32px);min-width:0}
+.rvf .pp-title{font-size:clamp(20px,2.4vw,30px);line-height:1.15;overflow-wrap:break-word}
+.rvf .pp-text{font-size:14px;line-height:1.45}
+.rvf form{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;width:100%;text-align:left;font-size:13px}
+.rvf label{display:grid;gap:3px;align-content:start;min-width:0}
+.rvf input:not([type=checkbox]),.rvf select,.rvf textarea{font:inherit;color:#24164A;background:#fff;width:100%;height:38px;box-sizing:border-box;padding:8px 10px;border:0;border-radius:10px}
+.rvf textarea{height:76px;resize:none}
+.rvf input[type=file]{padding:6px}
+.rvf .full{grid-column:1/-1}
+.rvf label.agree{display:flex;gap:8px;align-items:center}
+.rvf form [role=status]{margin:0}.rvf form [role=status]:empty{display:none}
+@media(max-width:600px){.rvf form{grid-template-columns:1fr}.rvf .pp-img{aspect-ratio:16/6}}`;
+  box.append(css);
+  const card = make('div', 'pp-card rvf'), body = make('div', 'pp-body'), x = make('button', 'pp-x', '×');
   x.type = 'button';
   x.setAttribute('aria-label', 'Закрити');
   const close = () => { box.remove(); document.documentElement.classList.remove('pp-open'); };
@@ -4736,24 +4830,51 @@ requestAnimationFrame(frame);
   if (d.text) body.append(make('p', 'pp-text', d.text));
 
   const f = make('form');
-  f.style.cssText = 'display:grid;gap:10px;width:100%;text-align:left';
-  const st = 'style="font:inherit;color:#24164A;background:#fff;width:100%;box-sizing:border-box;padding:10px;border:0;border-radius:12px"';
-  f.innerHTML = `<label>Ваше ім’я<input name="name" required maxlength="60" ${st}></label>
-    <label>Ваше фото (необов’язково)<input type="file" accept="image/*" ${st}></label>
+  f.innerHTML = `<label>Ваше ім’я<input name="name" required maxlength="60"></label>
+    <label>Ваше фото (необов’язково)<input type="file" accept="image/*"></label>
     <label class="prod">Що ви придбали</label>
-    <label>Оцінка<select name="rating" ${st}><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
-    <label>Відгук<textarea name="text" required maxlength="1500" rows="4" ${st}></textarea></label>
-    <label><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
-    <button class="pp-btn main" type="submit"></button>
-    <p role="status"></p>`;
+    <div>Оцінка<div class="stars"><input type="radio" name="rating" id="st5" value="5" required><label for="st5" title="5 з 5">★</label><input type="radio" name="rating" id="st4" value="4" required><label for="st4" title="4 з 5">★</label><input type="radio" name="rating" id="st3" value="3" required><label for="st3" title="3 з 5">★</label><input type="radio" name="rating" id="st2" value="2" required><label for="st2" title="2 з 5">★</label><input type="radio" name="rating" id="st1" value="1" required><label for="st1" title="1 з 5">★</label></div></div>
+    <label class="full">Відгук<textarea name="text" required maxlength="1500"></textarea><small class="count">0 / 1500</small></label>
+    <label class="full plat">Де відбулася співпраця</label>
+    <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
+    <button class="pp-btn main full" type="submit"></button>
+    <p class="full" role="status"></p>`;
   const list = (d.products || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const prod = f.querySelector('.prod');
-  prod.insertAdjacentHTML('beforeend', list.length ? `<select name="project" required ${st}></select>` : `<input name="project" required maxlength="100" ${st}>`);
+  prod.insertAdjacentHTML('beforeend', list.length ? '<select name="project" required></select>' : '<input name="project" required maxlength="100">');
   if (list.length) prod.lastChild.append(new Option('Оберіть зі списку', ''), ...list.map(v => new Option(v, v)));
+  const platforms = (d.platforms || []).map(v => String(v.name || v).trim()).filter(Boolean);
+  const plat = f.querySelector('.plat');
+  if (platforms.length) {
+    plat.insertAdjacentHTML('beforeend', '<select name="category" required></select>');
+    plat.lastChild.append(new Option('Оберіть зі списку', ''), ...platforms.map(v => new Option(v, v)));
+  } else plat.remove();
   const btn = f.querySelector('button'), msg = f.querySelector('[role=status]'), file = f.querySelector('[type=file]');
   btn.textContent = d.button || 'Опублікувати';
+  const area = f.querySelector('textarea'), count = f.querySelector('.count');
+  area.addEventListener('input', () => { count.textContent = area.value.length + ' / 1500'; });
+  const prev = make('img', 'prev');
+  prev.alt = 'Ваше фото';
+  prev.hidden = true;
+  file.after(prev);
+  file.addEventListener('change', () => {
+    URL.revokeObjectURL(prev.src);
+    prev.hidden = !file.files[0];
+    if (file.files[0]) prev.src = URL.createObjectURL(file.files[0]);
+  });
+  /* товар і платформа, задані під час створення посилання */
+  [['project', 'Ви придбали: '], ['category', 'Співпраця: ']].forEach(([key, title]) => {
+    const value = check && check[key];
+    if (!value) return;
+    const hidden = make('input');
+    hidden.type = 'hidden'; hidden.name = key; hidden.value = value;
+    const old = f.querySelector(`[name=${key}]`);
+    const note = make('div', 'full', title + value);
+    if (old) old.closest('label').replaceWith(note); else f.prepend(note);
+    f.append(hidden);
+  });
   body.append(f);
-  f.querySelector('input').focus();
+  f.querySelector('input:not([type=hidden])').focus();
 
   /* фото обрізається до квадрата 128×128 прямо в браузері */
   const shrink = async img => {
