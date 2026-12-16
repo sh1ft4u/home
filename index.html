@@ -1269,7 +1269,7 @@ function slide(v, i, total){
 
   const head = el('div', 'rv-author');
   const initial = el('span', 'rv-ava', (name[0] || 'З').toUpperCase());
-  const avaUrl = https(au.avatar) || local(au.avatar);
+  const avaUrl = /^data:image\/jpeg;base64,/.test(au.avatar || '') ? au.avatar : https(au.avatar) || local(au.avatar);
 
   if (avaUrl){
     const img = el('img', 'rv-ava');
@@ -1565,7 +1565,7 @@ window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAm
 const auto = () => !window.REVIEWS_API ? Promise.resolve([]) :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
-    .then(a => a.map(x => ({author: {name: x.name}, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true})))
+    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true})))
     .catch(() => []);
 const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
 
@@ -4429,6 +4429,7 @@ window.__kyivTs=kyivTs;
 function popup(d){d=d||{};
  const preview=new URLSearchParams(location.search).get('popup')==='1';
  if(!preview&&d.enabled!==true)return;
+ if(new URLSearchParams(location.search).has('review'))return;
  const T=d.timer||{},R=d.rules||{},S=v=>String(v||'').trim();
  const title=S(d.title),text=S(d.text),badge=S(d.badge),img=asset(d.image),bl=S(d.button_label),b2=S(d.button2_label);
  const wantTimer=T.enabled===true&&(T.mode==='visit'?Number(T.minutes)>0:!!S(T.end));
@@ -4690,42 +4691,104 @@ requestAnimationFrame(frame);
 })();
 </script>
 <script>
-/* форма відгуку: з’являється лише за посиланням ?review=КОД */
-(() => {
+/* попап відгуку: відкривається за посиланням ?review=КОД */
+(async () => {
   const code = new URLSearchParams(location.search).get('review');
-  const sec = document.getElementById('reviews');
-  if (!code || !sec || !window.REVIEWS_API) return;
-  sec.hidden = false;
-  const f = document.createElement('form');
-  f.className = 'card';
-  f.style.cssText = 'display:grid;gap:12px;max-width:560px;margin:24px auto;text-align:left';
-  const st = 'style="font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #7C3AED;border-radius:10px"';
-  f.innerHTML = `<h3>Залишити відгук</h3>
-    <label>Ваше ім’я<input name="name" required maxlength="60" ${st}></label>
-    <label>Що ви придбали<input name="project" required maxlength="100" ${st}></label>
-    <label>Оцінка<select name="rating" ${st}><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-    <label>Відгук<textarea name="text" required maxlength="1500" rows="5" ${st}></textarea></label>
-    <label><input type="checkbox" required> Погоджуюся на публікацію імені та відгуку на сайті</label>
-    <button class="btn main" type="submit">Опублікувати</button>
+  const api = window.REVIEWS_API;
+  if (!code || !api) return;
+  const get = u => fetch(u, {cache: 'no-cache'}).then(r => r.json()).catch(() => null);
+  const [c, check] = await Promise.all([get('content/review-form.json'), get(api + '?code=' + encodeURIComponent(code))]);
+  const d = c || {};
+  const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+
+  const box = make('div', 'pp on');
+  box.dataset.tint = d.tint || 'violet';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Залишити відгук');
+  const card = make('div', 'pp-card'), body = make('div', 'pp-body'), x = make('button', 'pp-x', '×');
+  x.type = 'button';
+  x.setAttribute('aria-label', 'Закрити');
+  const close = () => { box.remove(); document.documentElement.classList.remove('pp-open'); };
+  x.onclick = close;
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  if (d.image) {
+    card.classList.add('side');
+    const w = make('div', 'pp-img'), im = make('img');
+    im.alt = '';
+    im.src = String(d.image).replace(/^\//, '');
+    w.append(im);
+    card.append(w);
+  }
+  card.append(body);
+  box.append(x, card);
+  document.body.append(box);
+  document.documentElement.classList.add('pp-open');
+
+  if (check && check.valid === false) {
+    body.append(make('h2', 'pp-title', 'Посилання неактивне'), make('p', 'pp-text', 'За цим посиланням відгук уже залишено, або воно недійсне.'));
+    x.focus();
+    return;
+  }
+
+  if (d.badge) body.append(make('span', 'pp-badge', d.badge));
+  body.append(make('h2', 'pp-title', d.title || 'Залишити відгук'));
+  if (d.text) body.append(make('p', 'pp-text', d.text));
+
+  const f = make('form');
+  f.style.cssText = 'display:grid;gap:10px;width:100%;text-align:left';
+  const st = 'style="font:inherit;color:#24164A;background:#fff;width:100%;box-sizing:border-box;padding:10px;border:0;border-radius:12px"';
+  f.innerHTML = `<label>Ваше ім’я<input name="name" required maxlength="60" ${st}></label>
+    <label>Ваше фото (необов’язково)<input type="file" accept="image/*" ${st}></label>
+    <label class="prod">Що ви придбали</label>
+    <label>Оцінка<select name="rating" ${st}><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select></label>
+    <label>Відгук<textarea name="text" required maxlength="1500" rows="4" ${st}></textarea></label>
+    <label><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
+    <button class="pp-btn main" type="submit"></button>
     <p role="status"></p>`;
-  sec.appendChild(f);
-  const msg = f.querySelector('[role=status]'), btn = f.querySelector('button');
+  const list = (d.products || []).map(v => String(v.name || v).trim()).filter(Boolean);
+  const prod = f.querySelector('.prod');
+  prod.insertAdjacentHTML('beforeend', list.length ? `<select name="project" required ${st}></select>` : `<input name="project" required maxlength="100" ${st}>`);
+  if (list.length) prod.lastChild.append(new Option('Оберіть зі списку', ''), ...list.map(v => new Option(v, v)));
+  const btn = f.querySelector('button'), msg = f.querySelector('[role=status]'), file = f.querySelector('[type=file]');
+  btn.textContent = d.button || 'Опублікувати';
+  body.append(f);
+  f.querySelector('input').focus();
+
+  /* фото обрізається до квадрата 128×128 прямо в браузері */
+  const shrink = async img => {
+    const bmp = await createImageBitmap(img), side = Math.min(bmp.width, bmp.height);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 128, 128);
+    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 128, 128);
+    return cv.toDataURL('image/jpeg', .8);
+  };
+
   f.addEventListener('submit', async e => {
     e.preventDefault();
     btn.disabled = true;
     msg.textContent = 'Надсилаємо…';
     try {
-      const r = await fetch(window.REVIEWS_API, {method: 'POST', body: JSON.stringify({code, ...Object.fromEntries(new FormData(f))})});
+      let avatar = '';
+      if (file.files[0]) {
+        try { avatar = await shrink(file.files[0]); }
+        catch { throw new Error('photo'); }
+      }
+      const r = await fetch(api, {method: 'POST', body: JSON.stringify({...Object.fromEntries(new FormData(f)), code, avatar})});
       const j = await r.json();
       if (!j.ok) throw new Error(j.error);
-      msg.textContent = 'Дякуємо! Відгук опубліковано.';
-      setTimeout(() => location.replace(location.pathname + '#reviews'), 1500);
+      f.replaceWith(make('p', 'pp-text', d.thanks || 'Дякуємо! Ваш відгук опубліковано.'));
+      setTimeout(() => location.replace(location.pathname + '#reviews'), 2000);
     } catch (err) {
-      msg.textContent = err.message === 'code' ? 'Це посилання вже використане або недійсне.' : 'Не вдалося надіслати. Спробуйте ще раз.';
+      msg.textContent = err.message === 'code' ? 'Це посилання вже використане або недійсне.'
+        : err.message === 'photo' ? 'Не вдалося прочитати фото. Оберіть JPG або PNG.'
+        : 'Не вдалося надіслати. Спробуйте ще раз.';
       btn.disabled = false;
     }
   });
-  setTimeout(() => f.scrollIntoView(), 600);
 })();
 </script>
 </body>
