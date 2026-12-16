@@ -3,6 +3,7 @@
 <title>ШІFT — тексти та посилання</title>
 <style>
 body{margin:0;padding:20px;font:15px/1.5 system-ui,sans-serif;color:#24164A;background:#F5F3FF}
+#app{display:grid;gap:14px}[hidden]{display:none!important}
 main{max-width:640px;margin:auto;display:grid;gap:14px}
 h1{margin:0;font-size:24px;color:#6D28D9}
 section{display:grid;gap:10px;padding:18px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #6D28D91f}
@@ -13,20 +14,28 @@ button{font:600 15px system-ui,sans-serif;padding:12px;border:0;border-radius:99
 button:disabled{opacity:.6}
 </style></head><body><main>
 <h1>Тексти для покупця</h1>
+<section id="gate">
+<label>Пароль<input id="pass" type="password" autocomplete="current-password"></label>
+<button id="enter">Увійти</button>
+<p id="gmsg" role="status"></p>
+</section>
+<div id="app" hidden>
 <section>
 <label>Назва товару<input id="name" list="products" maxlength="200"></label><datalist id="products"></datalist>
 <label>Посилання на архів<input id="archive" type="url"></label>
 <label>Ціна<input id="price" placeholder="100 грн"></label>
+<label>Категорія<select id="group"><option value="">Оберіть зі списку</option></select></label>
 <label>Платформа<select id="platform"><option value="">Оберіть зі списку</option></select></label>
 </section>
 <section><label>1. Пропозиція та оплата<textarea id="t1"></textarea></label><button data-copy="t1">Копіювати</button></section>
 <section>
-<label>Пароль<input id="pass" type="password" autocomplete="current-password"></label>
 <label>Посилання на відгук діє, днів<input id="days" type="number" min="1" value="7"></label>
 <button id="make">Створити посилання на відгук і текст 2</button>
 <p id="msg" role="status"></p>
 <label>2. Після оплати<textarea id="t2"></textarea></label><button data-copy="t2">Копіювати</button>
 </section>
+<button id="exit">Вийти</button>
+</div>
 </main>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
@@ -42,21 +51,41 @@ get('content/messages.json').then(d => { texts = d; first(); }).catch(() => { $(
 get('content/review-form.json').then(d => {
   const names = a => (a || []).map(v => v.name || v);
   names(d.products).forEach(v => $('products').append(new Option(v)));
+  names(d.categories).forEach(v => $('group').append(new Option(v, v)));
   names(d.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
+const send = data => fetch(API, {method: 'POST', body: JSON.stringify({...data, password: $('pass').value})}).then(r => r.json());
+async function login() {
+  if (!$('pass').value) return;
+  $('enter').disabled = true;
+  $('gmsg').textContent = 'Перевіряю…';
+  try {
+    const j = await send({action: 'login'});
+    if (!j.ok) throw new Error(j.error);
+    try { localStorage.setItem('linkPass', $('pass').value); } catch {}
+    $('gate').hidden = true;
+    $('app').hidden = false;
+    $('gmsg').textContent = '';
+  } catch (e) {
+    $('gmsg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
+  }
+  $('enter').disabled = false;
+}
+$('enter').onclick = login;
+$('pass').onkeydown = e => { if (e.key === 'Enter') login(); };
+$('exit').onclick = () => { try { localStorage.removeItem('linkPass'); } catch {} location.reload(); };
 try { $('pass').value = localStorage.getItem('linkPass') || ''; } catch {}
+login();
 $('make').onclick = async () => {
-  const missing = ['name', 'archive', 'price', 'platform', 'pass', 'days'].some(id => !$(id).value.trim());
+  const missing = ['name', 'archive', 'price', 'group', 'platform', 'days'].some(id => !$(id).value.trim());
   if (missing) { $('msg').textContent = 'Заповніть усі поля.'; return; }
   $('make').disabled = true;
   $('msg').textContent = 'Створюю…';
   try {
-    const r = await fetch(API, {method: 'POST', body: JSON.stringify({action: 'link', password: $('pass').value, project: $('name').value.trim(), platform: $('platform').value, days: $('days').value})});
-    const j = await r.json();
+    const j = await send({action: 'link', project: $('name').value.trim(), group: $('group').value, platform: $('platform').value, days: $('days').value});
     if (!j.ok) throw new Error(j.error);
     $('t2').value = fill(texts.delivery, {'відгук': j.url, 'днів': $('days').value});
     $('msg').textContent = 'Готово.';
-    try { localStorage.setItem('linkPass', $('pass').value); } catch {}
   } catch (e) {
     $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося створити посилання.';
   }
