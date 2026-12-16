@@ -598,3 +598,11 @@ collections:
             field: { label: Назва платформи, name: name, widget: string }
           - { label: Текст кнопки, name: button, widget: string, required: false }
           - { label: Подяка після відправлення, name: thanks, widget: string, required: false }
+
+      - name: messages
+        label: Тексти для покупців
+        file: content/messages.json
+        format: json
+        fields:
+          - { label: "1. Пропозиція та оплата", name: payment, widget: text, hint: "Підстановки: {назва}, {вартість}" }
+          - { label: "2. Після оплати", name: delivery, widget: text, hint: "Підстановки: {назва}, {вартість}, {архів}, {відгук}, {днів}" }
