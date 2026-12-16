@@ -580,6 +580,7 @@ collections:
         format: json
         fields:
           - { label: "Адреса Google-скрипта (…/exec)", name: api, widget: string, required: false }
+          - { label: "Термін дії посилання, днів (0 = безстроково)", name: days, widget: number, value_type: int, min: 0, default: 30, required: false }
           - { label: Картинка зліва, name: image, widget: image, required: false }
           - { label: Колір скла, name: tint, widget: select, default: violet, options: [{ label: "Фіолетово-рожевий", value: violet }, { label: "Рожево-помаранчевий", value: rose }, { label: "Блакитно-зелений", value: ocean }, { label: "Темний", value: dark }] }
           - { label: Мітка над заголовком, name: badge, widget: string, required: false }
