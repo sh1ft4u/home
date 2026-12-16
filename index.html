@@ -1617,7 +1617,7 @@ function filters(list, cfg){
   const sum = el('div', 'rv-sum'), bar = el('div', 'rv-filter');
   const pick = {category: '', group: ''};
   const show = () => {
-    const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || '').trim() === pick[k]));
+    const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || (k === 'group' ? v.title : '') || '').trim() === pick[k]));
     const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
     const plural = x => { const k = x % 10, h = x % 100; return k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків'; };
     sum.hidden = !found.length;
@@ -1679,7 +1679,8 @@ Promise.all([
     // стабільне сортування: новіші зверху; без дати — в кінці
     const list = (base || []).concat(extra)
       .map((v, i) => [v, i]).sort((a, b) => (stamp(b[0]) - stamp(a[0])) || (a[1] - b[1])).map(p => p[0]);
-    if (list.length) window.REVIEW_CFG.then(cfg => filters(list, cfg));
+    if (list.length) Promise.all([window.REVIEW_CFG, fetch('content/messages.json', {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}))])
+      .then(([cfg, m]) => filters(list, {...cfg, categories: [m.categories, cfg.categories, cfg.products].find(a => a && a.length)}));
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
   .catch(err => {
@@ -4852,17 +4853,12 @@ requestAnimationFrame(frame);
   const f = make('form');
   f.innerHTML = `<label>Ваше ім’я<input name="name" required maxlength="60"></label>
     <label>Ваше фото (необов’язково)<input type="file" accept="image/*"></label>
-    <label class="prod">Що ви придбали</label>
     <div>Оцінка<div class="stars"><input type="radio" name="rating" id="st5" value="5" required><label for="st5" title="5 з 5">★</label><input type="radio" name="rating" id="st4" value="4" required><label for="st4" title="4 з 5">★</label><input type="radio" name="rating" id="st3" value="3" required><label for="st3" title="3 з 5">★</label><input type="radio" name="rating" id="st2" value="2" required><label for="st2" title="2 з 5">★</label><input type="radio" name="rating" id="st1" value="1" required><label for="st1" title="1 з 5">★</label></div></div>
     <label class="full">Відгук<textarea name="text" required maxlength="1500"></textarea><small class="count">0 / 1500</small></label>
     <label class="full plat">Де відбулася співпраця</label>
     <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
     <div class="full send"><button class="pp-btn main" type="submit"></button></div>
     <p class="full" role="status"></p>`;
-  const list = (d.products || []).map(v => String(v.name || v).trim()).filter(Boolean);
-  const prod = f.querySelector('.prod');
-  prod.insertAdjacentHTML('beforeend', list.length ? '<select name="project" required></select>' : '<input name="project" required maxlength="100">');
-  if (list.length) prod.lastChild.append(new Option('Оберіть зі списку', ''), ...list.map(v => new Option(v, v)));
   const platforms = (d.platforms || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const plat = f.querySelector('.plat');
   if (platforms.length) {
