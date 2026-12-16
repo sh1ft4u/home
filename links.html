@@ -21,7 +21,7 @@ button:disabled{opacity:.6}
 </section>
 <div id="app" hidden>
 <section>
-<label>Назва товару<input id="name" list="products" maxlength="200"></label><datalist id="products"></datalist>
+<label>Назва товару<input id="name" maxlength="200"></label>
 <label>Посилання на архів<input id="archive" type="url"></label>
 <label>Ціна<input id="price" placeholder="100 грн"></label>
 <label>Категорія<select id="group"><option value="">Оберіть зі списку</option></select></label>
@@ -47,11 +47,12 @@ const fill = (t, extra) => Object.entries({'назва': $('name').value.trim(),
   .reduce((s, [k, v]) => s.split('{' + k + '}').join(v || '{' + k + '}'), t || '');
 const first = () => { $('t1').value = fill(texts.payment); };
 ['name', 'price', 'archive'].forEach(id => $(id).addEventListener('input', () => { first(); $('t2').value = ''; }));
-get('content/messages.json').then(d => { texts = d; first(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
-get('content/review-form.json').then(d => {
-  const names = a => (a || []).map(v => v.name || v);
-  names(d.products).forEach(v => $('products').append(new Option(v)));
-  names(d.categories).forEach(v => $('group').append(new Option(v, v)));
+const names = a => (a || []).map(v => v.name || v);
+const messages = get('content/messages.json');
+messages.then(d => { texts = d; first(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
+Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
+  const list = [m.categories, d.categories, d.products].find(a => a && a.length);
+  names(list).forEach(v => $('group').append(new Option(v, v)));
   names(d.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
 const send = data => fetch(API, {method: 'POST', body: JSON.stringify({...data, password: $('pass').value})}).then(r => r.json());
