@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ШІFT — тексти та посилання</title>
+<style>
+body{margin:0;padding:20px;font:15px/1.5 system-ui,sans-serif;color:#24164A;background:#F5F3FF}
+main{max-width:640px;margin:auto;display:grid;gap:14px}
+h1{margin:0;font-size:24px;color:#6D28D9}
+section{display:grid;gap:10px;padding:18px;background:#fff;border-radius:18px;box-shadow:0 8px 24px #6D28D91f}
+label{display:grid;gap:4px;font-weight:600}
+input,select,textarea{font:inherit;color:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #C4B5FD;border-radius:10px;background:#fff}
+textarea{height:300px;resize:vertical;font-weight:400}
+button{font:600 15px system-ui,sans-serif;padding:12px;border:0;border-radius:99px;background:#7C3AED;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+</style></head><body><main>
+<h1>Тексти для покупця</h1>
+<section>
+<label>Назва товару<input id="name" list="products" maxlength="200"></label><datalist id="products"></datalist>
+<label>Посилання на архів<input id="archive" type="url"></label>
+<label>Ціна<input id="price" placeholder="100 грн"></label>
+<label>Платформа<select id="platform"><option value="">Оберіть зі списку</option></select></label>
+</section>
+<section><label>1. Пропозиція та оплата<textarea id="t1"></textarea></label><button data-copy="t1">Копіювати</button></section>
+<section>
+<label>Пароль<input id="pass" type="password" autocomplete="current-password"></label>
+<label>Посилання на відгук діє, днів<input id="days" type="number" min="1" value="7"></label>
+<button id="make">Створити посилання на відгук і текст 2</button>
+<p id="msg" role="status"></p>
+<label>2. Після оплати<textarea id="t2"></textarea></label><button data-copy="t2">Копіювати</button>
+</section>
+</main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
+const $ = id => document.getElementById(id);
+const get = f => fetch(f, {cache: 'no-cache'}).then(r => r.json());
+let texts = {};
+const price = v => /^[\d\s.,]+$/.test(v) ? v + ' грн' : v;
+const fill = (t, extra) => Object.entries({'назва': $('name').value.trim(), 'вартість': price($('price').value.trim()), 'архів': $('archive').value.trim(), ...extra})
+  .reduce((s, [k, v]) => s.split('{' + k + '}').join(v || '{' + k + '}'), t || '');
+const first = () => { $('t1').value = fill(texts.payment); };
+['name', 'price', 'archive'].forEach(id => $(id).addEventListener('input', () => { first(); $('t2').value = ''; }));
+get('content/messages.json').then(d => { texts = d; first(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
+get('content/review-form.json').then(d => {
+  const names = a => (a || []).map(v => v.name || v);
+  names(d.products).forEach(v => $('products').append(new Option(v)));
+  names(d.platforms).forEach(v => $('platform').append(new Option(v, v)));
+}).catch(() => {});
+try { $('pass').value = localStorage.getItem('linkPass') || ''; } catch {}
+$('make').onclick = async () => {
+  const missing = ['name', 'archive', 'price', 'platform', 'pass', 'days'].some(id => !$(id).value.trim());
+  if (missing) { $('msg').textContent = 'Заповніть усі поля.'; return; }
+  $('make').disabled = true;
+  $('msg').textContent = 'Створюю…';
+  try {
+    const r = await fetch(API, {method: 'POST', body: JSON.stringify({action: 'link', password: $('pass').value, project: $('name').value.trim(), platform: $('platform').value, days: $('days').value})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    $('t2').value = fill(texts.delivery, {'відгук': j.url, 'днів': $('days').value});
+    $('msg').textContent = 'Готово.';
+    try { localStorage.setItem('linkPass', $('pass').value); } catch {}
+  } catch (e) {
+    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося створити посилання.';
+  }
+  $('make').disabled = false;
+};
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  const t = $(b.dataset.copy);
+  if (!t.value) return;
+  try { await navigator.clipboard.writeText(t.value); b.textContent = 'Скопійовано ✓'; }
+  catch { t.select(); b.textContent = 'Натисніть Ctrl+C'; }
+  setTimeout(() => { b.textContent = 'Копіювати'; }, 2000);
+});
+</script></body></html>
