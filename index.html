@@ -1560,6 +1560,13 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
       category: x.category, source: x.source, manual: true,
       budget: Number(x.budget) > 0 ? {amount: Number(x.budget), currency: x.currency || 'UAH'} : undefined
     })));
+/* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
+window.REVIEWS_API = '';
+const auto = () => !window.REVIEWS_API ? Promise.resolve([]) :
+  fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
+    .then(r => r.json())
+    .then(a => a.map(x => ({author: {name: x.name}, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true})))
+    .catch(() => []);
 const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
 
 Promise.all([
@@ -1567,7 +1574,7 @@ Promise.all([
     .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
     .then(json => Array.isArray(json) ? json : (json && Array.isArray(json.reviews) ? json.reviews : []))
     .catch(err => { console.warn('[reviews]', err && err.message); return null; }),
-  manual()
+  Promise.all([manual(), auto()]).then(p => p.flat())
 ]).then(([base, extra]) => {
     if (base === null && !extra.length){
       return fallback('Не вдалося завантажити відгуки на цій сторінці. Усі відгуки є у профілі на Freelancehunt.');
@@ -4680,6 +4687,45 @@ build();
 addEventListener('resize',()=>{if((box.clientWidth<600)!==narrow){still=false;build()}});
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;const r=document.querySelector('.runner');if(r)r.style.visibility=seen?'hidden':''},{threshold:.2}).observe(box);
 requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* форма відгуку: з’являється лише за посиланням ?review=КОД */
+(() => {
+  const code = new URLSearchParams(location.search).get('review');
+  const sec = document.getElementById('reviews');
+  if (!code || !sec || !window.REVIEWS_API) return;
+  sec.hidden = false;
+  const f = document.createElement('form');
+  f.className = 'card';
+  f.style.cssText = 'display:grid;gap:12px;max-width:560px;margin:24px auto;text-align:left';
+  const st = 'style="font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #7C3AED;border-radius:10px"';
+  f.innerHTML = `<h3>Залишити відгук</h3>
+    <label>Ваше ім’я<input name="name" required maxlength="60" ${st}></label>
+    <label>Що ви придбали<input name="project" required maxlength="100" ${st}></label>
+    <label>Оцінка<select name="rating" ${st}><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+    <label>Відгук<textarea name="text" required maxlength="1500" rows="5" ${st}></textarea></label>
+    <label><input type="checkbox" required> Погоджуюся на публікацію імені та відгуку на сайті</label>
+    <button class="btn main" type="submit">Опублікувати</button>
+    <p role="status"></p>`;
+  sec.appendChild(f);
+  const msg = f.querySelector('[role=status]'), btn = f.querySelector('button');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    btn.disabled = true;
+    msg.textContent = 'Надсилаємо…';
+    try {
+      const r = await fetch(window.REVIEWS_API, {method: 'POST', body: JSON.stringify({code, ...Object.fromEntries(new FormData(f))})});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      msg.textContent = 'Дякуємо! Відгук опубліковано.';
+      setTimeout(() => location.replace(location.pathname + '#reviews'), 1500);
+    } catch (err) {
+      msg.textContent = err.message === 'code' ? 'Це посилання вже використане або недійсне.' : 'Не вдалося надіслати. Спробуйте ще раз.';
+      btn.disabled = false;
+    }
+  });
+  setTimeout(() => f.scrollIntoView(), 600);
 })();
 </script>
 </body>
