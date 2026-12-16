@@ -1598,7 +1598,7 @@ const manual = () => fetch('content/reviews-manual.json', {cache: 'no-cache'})
     .map(x => ({
       author: {name: x.name, avatar: x.avatar, url: x.url},
       title: x.project, text: x.text, rating: x.rating, date: x.date,
-      category: x.category, source: x.source, manual: true,
+      category: x.category, group: x.group, source: x.source, manual: true,
       budget: Number(x.budget) > 0 ? {amount: Number(x.budget), currency: x.currency || 'UAH'} : undefined
     })));
 /* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
@@ -1608,14 +1608,14 @@ window.REVIEW_CFG = fetch('content/review-form.json', {cache: 'no-cache'}).then(
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
-    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
+    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
     .catch(() => []));
 function filters(list, cfg){
   const slider = document.querySelector('#reviews .rv-slider');
   const pristine = slider.cloneNode(true);
   const names = a => (a || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const sum = el('div', 'rv-sum'), bar = el('div', 'rv-filter');
-  const pick = {category: '', title: ''};
+  const pick = {category: '', group: ''};
   const show = () => {
     const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || '').trim() === pick[k]));
     const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
@@ -1642,7 +1642,7 @@ function filters(list, cfg){
     if (found.length) init(found.slice(0, 5));
     else { const empty = el('article', 'card rv-slide rv-empty', 'За цим фільтром відгуків ще немає.'); track.replaceChildren(empty); track.style.transform = 'none'; }
   };
-  const platforms = names(cfg.platforms), products = names(cfg.products);
+  const platforms = names(cfg.platforms), categories = names(cfg.categories);
   if (platforms.length){
     const chips = ['', ...platforms].map(v => {
       const b = el('button', 'rv-chip', v || 'Усі');
@@ -1653,11 +1653,11 @@ function filters(list, cfg){
     });
     bar.append(...chips);
   }
-  if (products.length){
+  if (categories.length){
     const sel = el('select', 'rv-chip');
-    sel.setAttribute('aria-label', 'Товар');
-    sel.append(new Option('Усі товари', ''), ...products.map(v => new Option(v, v)));
-    sel.onchange = () => { pick.title = sel.value; show(); };
+    sel.setAttribute('aria-label', 'Категорія');
+    sel.append(new Option('Усі категорії', ''), ...categories.map(v => new Option(v, v)));
+    sel.onchange = () => { pick.group = sel.value; show(); };
     bar.append(sel);
   }
   slider.before(sum, bar);
