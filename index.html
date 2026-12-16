@@ -587,6 +587,9 @@ a.st-card .st-l{padding-right:44px}
 .rvf .stars input:focus-visible+label{outline:2px solid #fff}
 .rvf .prev{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .rvf .prev[hidden]{display:none}
+.rvf .send{display:flex;align-items:center;gap:12px;min-height:46px}
+.rvf .send .pp-btn{flex:1}
+.rvf .send .prev{width:46px;height:46px;flex:none;border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -4854,7 +4857,7 @@ requestAnimationFrame(frame);
     <label class="full">Відгук<textarea name="text" required maxlength="1500"></textarea><small class="count">0 / 1500</small></label>
     <label class="full plat">Де відбулася співпраця</label>
     <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
-    <button class="pp-btn main full" type="submit"></button>
+    <div class="full send"><button class="pp-btn main" type="submit"></button></div>
     <p class="full" role="status"></p>`;
   const list = (d.products || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const prod = f.querySelector('.prod');
@@ -4873,7 +4876,7 @@ requestAnimationFrame(frame);
   const prev = make('img', 'prev');
   prev.alt = 'Ваше фото';
   prev.hidden = true;
-  file.after(prev);
+  f.querySelector('.send').append(prev);
   file.addEventListener('change', () => {
     URL.revokeObjectURL(prev.src);
     prev.hidden = !file.files[0];
