@@ -266,7 +266,7 @@ collections:
               - { label: Посилання на автора, name: url, widget: string, required: false, hint: "Лише https://…" }
               - { label: Текст відгуку, name: text, widget: text }
               - { label: Проєкт / підпис під іменем, name: project, widget: string, required: false }
-              - { label: "Категорія (як у списку «Форма відгуку → Категорії»)", name: group, widget: string, required: false }
+              - { label: "Категорія (як у списку «Тексти для покупців → Категорії»)", name: group, widget: string, required: false }
               - { label: Оцінка (1–5), name: rating, widget: number, value_type: float, min: 1, max: 5, step: 0.5, default: 5, required: false }
               - { label: Дата, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", default: "{{now}}", required: false }
               - { label: "Джерело (Facebook, Telegram, лист…)", name: category, widget: string, required: false }
@@ -587,16 +587,6 @@ collections:
           - { label: Мітка над заголовком, name: badge, widget: string, required: false }
           - { label: Заголовок, name: title, widget: string, required: false }
           - { label: Текст, name: text, widget: text, required: false }
-          - label: "Варіанти «Що ви придбали»"
-            name: products
-            widget: list
-            required: false
-            field: { label: Назва товару, name: name, widget: string }
-          - label: "Категорії (для фільтра відгуків)"
-            name: categories
-            widget: list
-            required: false
-            field: { label: Назва категорії, name: name, widget: string }
           - label: "Платформи співпраці"
             name: platforms
             widget: list
@@ -610,5 +600,10 @@ collections:
         file: content/messages.json
         format: json
         fields:
+          - label: Категорії
+            name: categories
+            widget: list
+            required: false
+            field: { label: Назва категорії, name: name, widget: string }
           - { label: "1. Пропозиція та оплата", name: payment, widget: text, hint: "Підстановки: {назва}, {вартість}" }
           - { label: "2. Після оплати", name: delivery, widget: text, hint: "Підстановки: {назва}, {вартість}, {архів}, {відгук}, {днів}" }
