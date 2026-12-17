@@ -4417,7 +4417,7 @@ function awards(a){const s=$('#awards'),g=s&&s.querySelector('.gal');if(!g)retur
   c.onclick=()=>awardPopup(x,t,b);return c}));}
 
 function awardPopup(x,title,opener){const d=el('dialog'),close=el('button'),body=el('div'),h=title.cloneNode(true);
-  d.className='aw-pop';h.id='aw-title';d.setAttribute('aria-labelledby',h.id);
+  window.track&&track('award_open');d.className='aw-pop';h.id='aw-title';d.setAttribute('aria-labelledby',h.id);
   close.type='button';close.className='aw-x';close.textContent='×';close.setAttribute('aria-label','Закрити');close.onclick=()=>d.close();
   const pics=[x.image,...list(x.gallery).map(v=>v.image||v)].map(v=>asset(v)).filter(Boolean),main=el('img');
   if(pics.length){main.className='aw-main';main.src=pics[0];main.alt='';d.append(main)}
@@ -4923,6 +4923,7 @@ requestAnimationFrame(frame);
     return;
   }
 
+  window.track && track('review_open');
   if (d.badge) body.append(make('span', 'pp-badge', d.badge));
   const h = make('h2', 'pp-title');
   let title = d.title || 'Залишити відгук';
@@ -5032,6 +5033,13 @@ requestAnimationFrame(frame);
     }
   });
 })();
+</script>
+<script>/* Анонімні лічильники для Telegram-статистики: без cookies, без збереження даних на пристрої, без персональних даних */
+(()=>{const send=name=>{const api=window.REVIEWS_API;if(!api||/^(localhost|127\.)/.test(location.hostname))return;try{fetch(api,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({action:'event',name})}).catch(()=>{})}catch(e){}};
+window.track=send;
+if(!/[?&]review=/.test(location.search))send('visit');
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
+if(/wayforpay/i.test(h))send('shop_click');else if(/^(mailto:|tel:)|t\.me|telegram|viber|wa\.me/i.test(h))send('contact_click');else if(/freelancehunt/i.test(h))send('fh_click')},true)})();
 </script>
 </body>
 </html>
