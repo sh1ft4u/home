@@ -86,7 +86,7 @@ async function loadShop() {
     const j = await send({action: 'catalog'});
     shop = j.products;
     shop.forEach(p => $('product').append(new Option(p.name, p.id)));
-    $('shop').textContent = shop.length ? '' : 'Магазин не вдалося прочитати. Введіть дані вручну.';
+    $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Відгуки → Перевірити магазин».';
   } catch { $('shop').textContent = 'Не вдалося завантажити товари. Введіть дані вручну.'; }
 }
 $('product').onchange = () => {
@@ -95,7 +95,7 @@ $('product').onchange = () => {
   $('price').value = p ? p.price : '';
   $('archive').value = p ? p.archive || '' : '';
   $('group').value = p ? p.group || '' : '';
-  $('shop').textContent = p && p.shopCategory ? 'Категорія в магазині: ' + p.shopCategory : '';
+  $('shop').textContent = '';
   $('t2').value = '';
   first();
   letter(p && p.link);
@@ -106,9 +106,9 @@ $('save').onclick = async () => {
   $('save').disabled = true;
   $('shop').textContent = 'Зберігаю…';
   try {
-    const j = await send({action: 'save', id: p.id, name: $('name').value, archive: $('archive').value, group: $('group').value});
+    const j = await send({action: 'save', id: p.id, name: $('name').value, price: $('price').value, archive: $('archive').value, group: $('group').value});
     if (!j.ok) throw new Error();
-    Object.assign(p, {archive: $('archive').value.trim(), group: $('group').value, link: j.link});
+    Object.assign(p, {name: $('name').value.trim() || p.name, price: $('price').value.trim() || p.price, archive: $('archive').value.trim(), group: $('group').value, link: j.link});
     letter(j.link);
     $('shop').textContent = 'Збережено.';
   } catch { $('shop').textContent = 'Не вдалося зберегти.'; }
