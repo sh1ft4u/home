@@ -58,7 +58,7 @@ Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch((
   const list = m.categories;
   if (d.days != null) $('days').value = d.days || 7;
   names(list).forEach(v => $('group').append(new Option(v, v)));
-  names(d.platforms).forEach(v => $('platform').append(new Option(v, v)));
+  names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
 const send = data => fetch(API, {method: 'POST', body: JSON.stringify({...data, password: $('pass').value})}).then(r => r.json());
 async function login() {
@@ -131,7 +131,7 @@ $('save').onclick = async () => {
     Object.assign(p, {name: $('name').value.trim() || p.name, price: $('price').value.trim() || p.price, archive: $('archive').value.trim(), group: $('group').value, link: j.link});
     letter(j.link);
     $('shop').textContent = 'Збережено.';
-  } catch (e) { $('shop').textContent = e.message === 'category' ? 'Такої категорії немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося зберегти.'; }
+  } catch (e) { $('shop').textContent = e.message === 'category' ? 'Категорії або платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося зберегти.'; }
   $('save').disabled = false;
 };
 $('enter').onclick = login;
@@ -150,7 +150,7 @@ $('make').onclick = async () => {
     $('t2').value = fill(texts.delivery, {'відгук': j.url, 'днів': $('days').value});
     $('msg').textContent = 'Готово.';
   } catch (e) {
-    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'category' ? 'Такої категорії немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
+    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'category' ? 'Категорії або платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
   }
   $('make').disabled = false;
 };
