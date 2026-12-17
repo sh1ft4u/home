@@ -28,7 +28,8 @@ collections:
             hint: "Видаліть усі пункти, щоб приховати розділ «Мої досягнення»."
             fields:
               - { label: Назва, name: title, widget: string, hint: "Слово між *зірочками* буде виділено кольором" }
-              - { label: Опис, name: text, widget: text }
+              - { label: Короткий опис (на картці), name: text, widget: text }
+              - { label: Детальніше (у спливному вікні), name: more, widget: text, required: false, hint: "Кожен абзац з нового рядка. Якщо порожньо, у вікні буде короткий опис" }
               - { label: Фото, name: image, widget: image, required: false }
           - label: Вітрина проєктів
             name: cases
