@@ -21,11 +21,15 @@ button:disabled{opacity:.6}
 </section>
 <div id="app" hidden>
 <section>
+<label>Товар з магазину<select id="product"><option value="">Ввести вручну</option></select></label>
+<p id="shop" role="status"></p>
 <label>Назва товару<input id="name" maxlength="200"></label>
 <label>Посилання на архів<input id="archive" type="url"></label>
 <label>Ціна<input id="price" placeholder="100 грн"></label>
 <label>Категорія<select id="group"><option value="">Оберіть зі списку</option></select></label>
 <label>Платформа<select id="platform"><option value="">Оберіть зі списку</option></select></label>
+<button id="save">Зберегти для товару й отримати посилання для листа</button>
+<label>Лист після оплати (для WayForPay)<textarea id="letter"></textarea></label><button data-copy="letter">Копіювати</button>
 </section>
 <section><label>1. Пропозиція та оплата<textarea id="t1"></textarea></label><button data-copy="t1">Копіювати</button></section>
 <section>
@@ -67,11 +71,49 @@ async function login() {
     $('gate').hidden = true;
     $('app').hidden = false;
     $('gmsg').textContent = '';
+    loadShop();
   } catch (e) {
     $('gmsg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
   }
   $('enter').disabled = false;
 }
+let shop = [];
+const current = () => shop.find(p => p.id === $('product').value);
+const letter = link => { $('letter').value = link ? `Дякую за оплату! Ви придбали: {productName}\n\nЗавантажити матеріали: ${$('archive').value.trim()}\n\nКоли спробуєте, залиште, будь ласка, відгук: ${link}` : ''; };
+async function loadShop() {
+  $('shop').textContent = 'Завантажую товари…';
+  try {
+    const j = await send({action: 'catalog'});
+    shop = j.products;
+    shop.forEach(p => $('product').append(new Option(p.name, p.id)));
+    $('shop').textContent = shop.length ? '' : 'Магазин не вдалося прочитати. Введіть дані вручну.';
+  } catch { $('shop').textContent = 'Не вдалося завантажити товари. Введіть дані вручну.'; }
+}
+$('product').onchange = () => {
+  const p = current();
+  $('name').value = p ? p.name : '';
+  $('price').value = p ? p.price : '';
+  $('archive').value = p ? p.archive || '' : '';
+  $('group').value = p ? p.group || '' : '';
+  $('shop').textContent = p && p.shopCategory ? 'Категорія в магазині: ' + p.shopCategory : '';
+  $('t2').value = '';
+  first();
+  letter(p && p.link);
+};
+$('save').onclick = async () => {
+  const p = current();
+  if (!p || !$('archive').value.trim() || !$('group').value) { $('shop').textContent = 'Оберіть товар, категорію та вставте посилання на архів.'; return; }
+  $('save').disabled = true;
+  $('shop').textContent = 'Зберігаю…';
+  try {
+    const j = await send({action: 'save', id: p.id, name: $('name').value, archive: $('archive').value, group: $('group').value});
+    if (!j.ok) throw new Error();
+    Object.assign(p, {archive: $('archive').value.trim(), group: $('group').value, link: j.link});
+    letter(j.link);
+    $('shop').textContent = 'Збережено.';
+  } catch { $('shop').textContent = 'Не вдалося зберегти.'; }
+  $('save').disabled = false;
+};
 $('enter').onclick = login;
 $('pass').onkeydown = e => { if (e.key === 'Enter') login(); };
 $('exit').onclick = () => { try { localStorage.removeItem('linkPass'); } catch {} location.reload(); };
