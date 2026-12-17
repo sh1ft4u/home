@@ -587,9 +587,13 @@ a.st-card .st-l{padding:0 36px}
 .aw-card{display:flex;flex-direction:column;cursor:pointer}
 .aw-more{align-self:flex-start;margin-top:auto;padding:9px 18px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#6D28D9;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .aw-card:hover .aw-more,.aw-more:focus-visible{background:linear-gradient(100deg,#7C3AED,#DB2777);border-color:transparent;color:#fff}
-.aw-pop{width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #fff;border-radius:28px;background:#FBFAFF;color:#24164A;overflow:auto;box-shadow:0 30px 80px #24164A66}
+.aw-pop{position:fixed;inset:0;margin:auto;height:fit-content;width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #fff;border-radius:28px;background:#FBFAFF;color:#24164A;overflow:auto;box-shadow:0 30px 80px #24164A66}
 .aw-pop[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .aw-pop::backdrop{background:#24164Ab3;backdrop-filter:blur(6px)}
+.aw-thumbs,.aw-btns{display:flex;flex-wrap:wrap;gap:10px}
+.aw-thumbs button{width:72px;height:72px;padding:0;border:2px solid transparent;border-radius:14px;overflow:hidden;background:#EDE7FF;cursor:pointer}
+.aw-thumbs button[aria-pressed=true]{border-color:#7C3AED}
+.aw-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
 .aw-pop>img{width:100%;box-sizing:border-box;padding:16px;border-radius:30px;max-height:70vh;object-fit:contain}
 .aw-body{display:grid;gap:14px;padding:clamp(22px,4vw,36px);line-height:1.65;overflow-wrap:break-word}
 .aw-body h3{margin:0;padding-right:36px;font:800 clamp(20px,3vw,28px)/1.25 Unbounded,sans-serif}
@@ -4415,9 +4419,18 @@ function awards(a){const s=$('#awards'),g=s&&s.querySelector('.gal');if(!g)retur
 function awardPopup(x,title,opener){const d=el('dialog'),close=el('button'),body=el('div'),h=title.cloneNode(true);
   d.className='aw-pop';h.id='aw-title';d.setAttribute('aria-labelledby',h.id);
   close.type='button';close.className='aw-x';close.textContent='×';close.setAttribute('aria-label','Закрити');close.onclick=()=>d.close();
-  if(asset(x.image)){const im=el('img');im.src=asset(x.image);im.alt='';im.onerror=()=>im.remove();d.append(im)}
+  const pics=[x.image,...list(x.gallery).map(v=>v.image||v)].map(v=>asset(v)).filter(Boolean),main=el('img');
+  if(pics.length){main.className='aw-main';main.src=pics[0];main.alt='';d.append(main)}
   body.className='aw-body';body.append(h);
   String(x.more||x.text||'').split(/\n+/).filter(v=>v.trim()).forEach(v=>{const q=el('p');q.textContent=v;body.append(q)});
+  if(pics.length>1){const row=el('div');row.className='aw-thumbs';
+    pics.forEach((src,i)=>{const t=el('button'),im=el('img');t.type='button';t.setAttribute('aria-label','Фото '+(i+1));t.setAttribute('aria-pressed',String(!i));im.src=src;im.alt='';
+      t.onclick=()=>{main.src=src;[...row.children].forEach(o=>o.setAttribute('aria-pressed',String(o===t)))};t.append(im);row.append(t)});
+    body.append(row)}
+  const links=list(x.buttons).filter(v=>v.label&&url(v.link));
+  if(links.length){const row=el('div');row.className='aw-btns';
+    links.forEach((v,i)=>{const a=btn(v.link,v.label,!i);if(v.link.trim().startsWith('#'))a.removeAttribute('target');a.addEventListener('click',()=>{d.close();document.documentElement.classList.remove('pp-open')});row.append(a)});
+    body.append(row)}
   d.append(body,close);
   d.onclick=e=>{if(e.target===d)d.close()};
   d.onclose=()=>{d.remove();document.documentElement.classList.remove('pp-open');opener.focus({preventScroll:true})};
