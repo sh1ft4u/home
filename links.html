@@ -127,11 +127,11 @@ $('save').onclick = async () => {
   $('shop').textContent = 'Зберігаю…';
   try {
     const j = await send({action: 'save', id: p.id, name: $('name').value, price: $('price').value, archive: $('archive').value, group: $('group').value});
-    if (!j.ok) throw new Error();
+    if (!j.ok) throw new Error(j.error);
     Object.assign(p, {name: $('name').value.trim() || p.name, price: $('price').value.trim() || p.price, archive: $('archive').value.trim(), group: $('group').value, link: j.link});
     letter(j.link);
     $('shop').textContent = 'Збережено.';
-  } catch { $('shop').textContent = 'Не вдалося зберегти.'; }
+  } catch (e) { $('shop').textContent = e.message === 'category' ? 'Такої категорії немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося зберегти.'; }
   $('save').disabled = false;
 };
 $('enter').onclick = login;
@@ -150,7 +150,7 @@ $('make').onclick = async () => {
     $('t2').value = fill(texts.delivery, {'відгук': j.url, 'днів': $('days').value});
     $('msg').textContent = 'Готово.';
   } catch (e) {
-    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося створити посилання.';
+    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'category' ? 'Такої категорії немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
   }
   $('make').disabled = false;
 };
