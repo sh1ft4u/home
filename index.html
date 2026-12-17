@@ -553,9 +553,12 @@ html.no-anim .os-link::before,html.no-anim a.st-card::before,html.no-anim a.st-p
 .st-grid .st-card:nth-child(4n+3){--g:linear-gradient(100deg,#DB2777,#F59E0B);--a:#DB2777}
 .st-grid .st-card:nth-child(4n+4){--g:linear-gradient(100deg,#10B981,#0EA5E9);--a:#10B981}
 .st-grid .st-card .st-n{font-size:clamp(46px,6.2vw,72px);font-weight:800;line-height:1;letter-spacing:-.02em;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
-.st-grid .st-card .st-n.txt{font-size:clamp(26px,3.2vw,38px);line-height:1.12;letter-spacing:-.01em}
+.st-grid .st-card{justify-content:center;align-items:center;text-align:center}
+.st-grid .st-v{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 10px}
+.st-grid .st-u{font:700 clamp(20px,2.2vw,26px)/1.2 Unbounded,sans-serif;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st-grid .st-note{padding:6px 14px;border-radius:99px;background:color-mix(in srgb,var(--a) 12%,#fff);color:#24164A;font-size:13px;font-weight:600}
 .st-grid .st-card .st-l{margin:0;font-size:14px;font-weight:600;line-height:1.4;color:#4B3F78}
-a.st-card .st-l{padding-right:44px}
+a.st-card .st-l{padding:0 36px}
 .st-grid .st-card:hover{box-shadow:0 18px 38px color-mix(in srgb,var(--a) 30%,transparent)}
 @media(max-width:640px){.st-total{padding:24px 18px}.st-grid .st-card{min-height:160px;padding:26px 20px 20px}}
 
@@ -580,6 +583,28 @@ a.st-card .st-l{padding-right:44px}
 .rv-filter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
 .rv-chip{padding:8px 16px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#24164A;font:inherit;font-size:13px;cursor:pointer}
 .rv-chip[aria-pressed=true]{background:#7C3AED;color:#fff}
+.rv-filter{position:relative;z-index:5}
+.aw-card{display:flex;flex-direction:column;cursor:pointer}
+.aw-more{align-self:flex-start;margin-top:auto;padding:9px 18px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#6D28D9;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.aw-card:hover .aw-more,.aw-more:focus-visible{background:linear-gradient(100deg,#7C3AED,#DB2777);border-color:transparent;color:#fff}
+.aw-pop{width:min(880px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #fff;border-radius:28px;background:#FBFAFF;color:#24164A;overflow:auto;box-shadow:0 30px 80px #24164A66}
+.aw-pop[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.aw-pop::backdrop{background:#24164Ab3;backdrop-filter:blur(6px)}
+.aw-pop>img{width:100%;box-sizing:border-box;padding:16px;border-radius:30px;max-height:70vh;object-fit:contain}
+.aw-body{display:grid;gap:14px;padding:clamp(22px,4vw,36px);line-height:1.65;overflow-wrap:break-word}
+.aw-body h3{margin:0;padding-right:36px;font:800 clamp(20px,3vw,28px)/1.25 Unbounded,sans-serif}
+.aw-body p{margin:0}
+.aw-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#EDE7FF;color:#24164A;font-size:22px;cursor:pointer}
+.rv-dd{position:relative}
+.rv-dd-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:210px;height:100%}
+.rv-dd-head::after{content:"";width:7px;height:7px;border:solid #7C3AED;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.rv-dd-head[aria-expanded=true]{border-color:#7C3AED;box-shadow:0 0 0 3px #7C3AED26}
+.rv-dd-head[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.rv-dd-menu{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;z-index:30;display:grid;gap:2px;width:max-content;min-width:100%;max-width:min(320px,90vw);max-height:320px;overflow:auto;padding:8px;background:#fff;border:1px solid #7C3AED33;border-radius:20px;box-shadow:0 20px 44px #6D28D940}
+.rv-dd-menu[hidden]{display:none}
+.rv-dd-opt{padding:10px 14px;border:0;border-radius:12px;background:none;color:#24164A;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.rv-dd-opt:hover,.rv-dd-opt:focus-visible{background:#F1EBFF;outline:0}
+.rv-dd-opt[aria-pressed=true]{background:linear-gradient(100deg,#7C3AED,#DB2777);color:#fff}
 .rvf .stars{display:flex;flex-direction:row-reverse;justify-content:flex-end}
 .rvf .stars input{position:absolute;opacity:0;width:1px!important;height:1px!important;padding:0!important;pointer-events:none}
 .rvf .stars label{display:block;font-size:30px;line-height:36px;padding:0 2px;cursor:pointer;color:#ffffff66}
@@ -1606,11 +1631,10 @@ function filters(list, cfg){
     const found = list.filter(v => Object.keys(pick).every(k => !pick[k] || String(v[k] || (k === 'group' ? v.title : '') || '').trim() === pick[k]));
     const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
     const plural = x => { const k = x % 10, h = x % 100; return k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків'; };
-    sum.hidden = !found.length;
     const info = el('div', 'rv-sum-info');
     const total = el('span', '', found.length > 5 ? '5 найсвіжіших із ' + found.length : found.length + ' ' + plural(found.length));
-    if (rates.length){
-      const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+    if (rates.length || !found.length){
+      const avg = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : 0;
       const stars = el('span', 'rv-stars', '★★★★★');
       stars.style.setProperty('--p', (avg / 5 * 100).toFixed(0) + '%');
       info.append(stars, total);
@@ -1640,11 +1664,37 @@ function filters(list, cfg){
     bar.append(...chips);
   }
   if (categories.length){
-    const sel = el('select', 'rv-chip');
-    sel.setAttribute('aria-label', 'Категорія');
-    sel.append(new Option('Усі категорії', ''), ...categories.map(v => new Option(v, v)));
-    sel.onchange = () => { pick.group = sel.value; show(); };
-    bar.append(sel);
+    const dd = el('div', 'rv-dd'), head = el('button', 'rv-chip rv-dd-head', 'Усі категорії'), menu = el('div', 'rv-dd-menu');
+    head.type = 'button';
+    head.setAttribute('aria-expanded', 'false');
+    menu.hidden = true;
+    const toggle = open => { menu.hidden = !open; head.setAttribute('aria-expanded', String(open)); };
+    const opts = ['', ...categories].map(v => {
+      const o = el('button', 'rv-dd-opt', v || 'Усі категорії');
+      o.type = 'button';
+      o.setAttribute('aria-pressed', String(!v));
+      o.onclick = () => {
+        pick.group = v; head.textContent = o.textContent;
+        opts.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
+        toggle(false); head.focus(); show();
+      };
+      return o;
+    });
+    menu.append(...opts);
+    head.onclick = () => toggle(menu.hidden);
+    dd.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { toggle(false); head.focus(); return; }
+      const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      toggle(true);
+      const i = opts.indexOf(document.activeElement);
+      opts[i < 0 ? 0 : (i + step + opts.length) % opts.length].focus();
+    });
+    dd.addEventListener('focusout', e => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) toggle(false); });
+    document.addEventListener('click', e => { if (!dd.contains(e.target)) toggle(false); });
+    dd.append(head, menu);
+    bar.append(dd);
   }
   slider.before(sum, bar);
   show();
@@ -2015,22 +2065,22 @@ const t=el('span');const b=el('b');t.append(b,el('small',null,p.label||p.id));ca
 else{sec.querySelector('.st-total').hidden=true}
 /* інші цифри: профіль Freelancehunt + ручні з stats.json */
 const items=[];
+const pl=(n,a,b,c)=>{const k=n%100,j=n%10;return k>10&&k<15?c:j===1?a:j>1&&j<5?b:c};
 const FH='https://freelancehunt.com/freelancer/oleg_chingaev.html';
 const projects=num(st&&st.projects)||(pr&&num(pr.projects));
-if(projects)items.push({end:projects,fmt:nf,label:'виконаних проєктів та отриманих відгуків на Freelancehunt',href:FH});
+if(projects)items.push({end:projects,fmt:nf,unit:pl(projects,'проєкт','проєкти','проєктів'),note:'і стільки ж відгуків',label:'Виконано на Freelancehunt',href:FH});
 const since=pr&&pr.memberSince&&new Date(pr.memberSince).getTime();
-if(since){const y=Math.floor((Date.now()-since)/31557600000);if(y>=1)items.push({end:y,fmt:nf,label:'років на Freelancehunt'})}
+if(since){const y=Math.floor((Date.now()-since)/31557600000);if(y>=1)items.push({end:y,fmt:nf,unit:pl(y,'рік','роки','років'),note:'з '+new Date(since).getFullYear()+' року',label:'Досвід на Freelancehunt'})}
 /* стаж: від дати початку (stats.json → teachingStart, за замовчуванням 2021-09-01), оновлюється щодня */
-const pl=(n,a,b,c)=>{const k=n%100,j=n%10;return k>10&&k<15?c:j===1?a:j>1&&j<5?b:c};
 const m=/^(\d{4})-(\d{2})-(\d{2})/.exec((st&&st.teachingStart)||'2021-09-01');
 if(m){const t=new Date();let y=t.getFullYear()-m[1],mo=t.getMonth()+1-m[2],d=t.getDate()-m[3];
 if(d<0){mo--;d+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}
 if(mo<0){y--;mo+=12}
-if(y>=0){const parts=[[y,'рік','роки','років'],[mo,'місяць','місяці','місяців'],[d,'день','дні','днів']].filter(x=>x[0]>0).map(x=>x[0]+' '+pl(x[0],x[1],x[2],x[3]));
-if(parts.length){const last=parts.pop();items.push({text:parts.length?parts.join(', ')+' та '+last:last,label:(st&&st.teachingLabel)||'Загальний стаж педагогічної діяльності'})}}}
+if(y>=0){const parts=[[y,'рік','роки','років'],[mo,'місяць','місяці','місяців'],[d,'день','дні','днів']].filter(x=>x[0]>0);
+if(parts.length){const [first,...rest]=parts;items.push({end:first[0],fmt:nf,unit:pl(first[0],first[1],first[2],first[3]),note:rest.map(x=>x[0]+' '+pl(x[0],x[1],x[2],x[3])).join(' та '),label:(st&&st.teachingLabel)||'Загальний стаж педагогічної діяльності'})}}}
 if(st&&Array.isArray(st.extra))st.extra.forEach(x=>{const v=num(x&&x.value);if(v&&x.label)items.push({end:v,fmt:n=>(x.prefix||'')+nf(n)+(x.suffix||''),label:String(x.label)})});
 const grid=document.getElementById('st-grid');
-items.forEach(it=>{const link=https(it.href),c=el(link?'a':'div','card st-card'),n=el('span',it.text?'st-n txt':'st-n'),l=el('span','st-l',it.label);if(link){c.href=link;c.target='_blank';c.rel='noopener'}c.append(n,l);grid.append(c);tilt(c);if(it.text)n.textContent=it.text;else run(n,it.end,it.fmt)});
+items.forEach(it=>{const link=https(it.href),c=el(link?'a':'div','card st-card'),v=el('span','st-v'),n=el('span','st-n'),note=el('span','st-note',it.note||'\u00a0'),l=el('span','st-l',it.label);if(link){c.href=link;c.target='_blank';c.rel='noopener'}v.append(n);if(it.unit)v.append(el('span','st-u',it.unit));if(!it.note)note.style.visibility='hidden';c.append(v,note,l);grid.append(c);tilt(c);run(n,it.end,it.fmt)});
 if(items.length)shown=true;
 const upd=document.getElementById('st-updated'),d=st&&st.updatedAt&&new Date(st.updatedAt);
 if(shown&&d&&!isNaN(d)){upd.textContent='Дані соцмереж оновлено '+d.toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});upd.hidden=false}
@@ -4358,7 +4408,20 @@ function hero(c){const p=$('.hero .txt>p');if(p&&c&&c.text)p.textContent=c.text}
 
 function awards(a){const s=$('#awards'),g=s&&s.querySelector('.gal');if(!g)return;
  a=list(a);if(!a.length){s.hidden=true;return}
- g.replaceChildren(...a.map(x=>{const c=card('article');c.append(pic(x.image),h3(x.title),txt(x.text));return c}));}
+ g.replaceChildren(...a.map(x=>{const c=card('article'),t=h3(x.title),b=el('button');
+  c.append(pic(x.image),t,txt(x.text),b);c.classList.add('aw-card');b.type='button';b.className='aw-more';b.textContent='Детальніше';b.setAttribute('aria-haspopup','dialog');
+  c.onclick=()=>awardPopup(x,t,b);return c}));}
+
+function awardPopup(x,title,opener){const d=el('dialog'),close=el('button'),body=el('div'),h=title.cloneNode(true);
+  d.className='aw-pop';h.id='aw-title';d.setAttribute('aria-labelledby',h.id);
+  close.type='button';close.className='aw-x';close.textContent='×';close.setAttribute('aria-label','Закрити');close.onclick=()=>d.close();
+  if(asset(x.image)){const im=el('img');im.src=asset(x.image);im.alt='';im.onerror=()=>im.remove();d.append(im)}
+  body.className='aw-body';body.append(h);
+  String(x.more||x.text||'').split(/\n+/).filter(v=>v.trim()).forEach(v=>{const q=el('p');q.textContent=v;body.append(q)});
+  d.append(body,close);
+  d.onclick=e=>{if(e.target===d)d.close()};
+  d.onclose=()=>{d.remove();document.documentElement.classList.remove('pp-open');opener.focus({preventScroll:true})};
+  document.body.append(d);document.documentElement.classList.add('pp-open');d.showModal()}
 
 function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;
  const sets={
