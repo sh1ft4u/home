@@ -249,32 +249,6 @@ collections:
                 field: { label: Фраза, name: text, widget: string }
               - { label: "Увімкнути просто зараз (ігнорувати дати)", name: force, widget: boolean, default: false, hint: "Для перевірки. Не забудьте вимкнути." }
 
-      - name: reviews
-        label: Відгуки (вручну)
-        file: content/reviews-manual.json
-        format: json
-        fields:
-          - label: Мої відгуки
-            name: items
-            widget: list
-            required: false
-            summary: "{{fields.name}}: {{fields.text}}"
-            hint: "Додаються до відгуків Freelancehunt на сторінці й розташовуються за датою (новіші — раніше)."
-            fields:
-              - { label: Ім’я автора, name: name, widget: string }
-              - { label: Фото автора, name: avatar, widget: image, required: false, hint: "Без фото буде кружечок з першою літерою імені" }
-              - { label: Посилання на автора, name: url, widget: string, required: false, hint: "Лише https://…" }
-              - { label: Текст відгуку, name: text, widget: text }
-              - { label: Проєкт / підпис під іменем, name: project, widget: string, required: false }
-              - { label: "Категорія (як у списку «Тексти для покупців → Категорії»)", name: group, widget: string, required: false }
-              - { label: Оцінка (1–5), name: rating, widget: number, value_type: float, min: 1, max: 5, step: 0.5, default: 5, required: false }
-              - { label: Дата, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", default: "{{now}}", required: false }
-              - { label: "Джерело (Facebook, Telegram, лист…)", name: category, widget: string, required: false }
-              - { label: Бюджет, name: budget, widget: number, value_type: int, min: 0, required: false, hint: "Необов’язково. Якщо заповнено — показується на картці відгуку" }
-              - { label: Валюта бюджету, name: currency, widget: select, default: UAH, required: false, options: [{ label: "грн (UAH)", value: UAH }, { label: USD, value: USD }, { label: EUR, value: EUR }] }
-              - { label: Посилання на першоджерело, name: source, widget: string, required: false, hint: "Лише https://… Кнопка «Першоджерело ↗» з’явиться, якщо заповнено" }
-              - { label: Показувати на сторінці, name: visible, widget: boolean, default: true }
-
       - name: home
         label: Головний екран і меню
         file: content/home.json
@@ -607,3 +581,4 @@ collections:
             field: { label: Назва категорії, name: name, widget: string }
           - { label: "1. Пропозиція та оплата", name: payment, widget: text, hint: "Підстановки: {назва}, {вартість}" }
           - { label: "2. Після оплати", name: delivery, widget: text, hint: "Підстановки: {назва}, {вартість}, {архів}, {відгук}, {днів}" }
+          - { label: "3. Лист після оплати (WayForPay)", name: letter, widget: text, required: false, hint: "Підстановки: {назва}, {вартість}, {архів}, {відгук}. {productName} підставить сам WayForPay. Порожньо = стандартний текст" }
