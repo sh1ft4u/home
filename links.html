@@ -32,7 +32,10 @@ button:disabled{opacity:.6}
 <button id="save">Зберегти для товару й отримати посилання для листа</button>
 <label>Лист після оплати (для WayForPay)<textarea id="letter"></textarea></label><button data-copy="letter">Копіювати</button>
 </section>
-<section><label>1. Пропозиція та оплата<textarea id="t1"></textarea></label><button data-copy="t1">Копіювати</button></section>
+<section>
+<label>1. Пропозиція та оплата: коротке повідомлення<textarea id="t0" style="height:130px"></textarea></label><button data-copy="t0">Копіювати</button>
+<label>1. Пропозиція та оплата: розширене повідомлення<textarea id="t1"></textarea></label><button data-copy="t1">Копіювати</button>
+</section>
 <section>
 <label>Посилання на відгук діє, днів<input id="days" type="number" min="1" value="7"></label>
 <button id="make">Створити посилання на відгук і текст 2</button>
@@ -50,7 +53,9 @@ let texts = {};
 const price = v => /^[\d\s.,]+$/.test(v) ? v + ' грн' : v;
 const fill = (t, extra) => Object.entries({'назва': $('name').value.trim(), 'вартість': price($('price').value.trim()), 'архів': $('archive').value.trim(), 'товар': $('url').value.trim(), ...extra})
   .reduce((s, [k, v]) => s.split('{' + k + '}').join(v || '{' + k + '}'), t || '');
-const first = () => { $('t1').value = fill(texts.payment); };
+const SHORT = `⚡ Оплатити та миттєво отримати матеріал на пошту можна за покликанням: {товар}
+📩 Якщо потрібні реквізити ФОП або виникли запитання — напишіть мені, будь ласка, в приватні повідомлення! Завжди радий допомогти 🙌`;
+const first = () => { $('t0').value = fill(texts.payment_short || SHORT); $('t1').value = fill(texts.payment); };
 ['name', 'price', 'archive', 'url'].forEach(id => $(id).addEventListener('input', () => { first(); showLetter(); $('t2').value = ''; }));
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
