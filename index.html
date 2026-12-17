@@ -585,11 +585,6 @@ a.st-card .st-l{padding-right:44px}
 .rvf .stars label{display:block;font-size:30px;line-height:36px;padding:0 2px;cursor:pointer;color:#ffffff66}
 .rvf .stars input:checked~label,.rvf .stars label:hover,.rvf .stars label:hover~label{color:#FBBF24}
 .rvf .stars input:focus-visible+label{outline:2px solid #fff}
-.rvf .prev{width:38px;height:38px;border-radius:50%;object-fit:cover}
-.rvf .prev[hidden]{display:none}
-.rvf .send{display:flex;align-items:center;gap:12px;min-height:46px}
-.rvf .send .pp-btn{flex:1}
-.rvf .send .prev{width:46px;height:46px;flex:none;border:2px solid #fff}
 </style>
 </head>
 <body>
@@ -4805,7 +4800,21 @@ requestAnimationFrame(frame);
 .rvf label{display:grid;gap:3px;align-content:start;min-width:0}
 .rvf input:not([type=checkbox]),.rvf select,.rvf textarea{font:inherit;color:#24164A;background:#fff;width:100%;height:38px;box-sizing:border-box;padding:8px 10px;border:0;border-radius:10px}
 .rvf textarea{height:76px;resize:none}
-.rvf input[type=file]{padding:6px}
+.rvf .pp-title{text-shadow:none}
+.rvf .pp-title em{background-image:linear-gradient(100deg,#E9D5FF,#F9A8D4 55%,#FF7AB8);filter:drop-shadow(0 2px 10px rgba(36,22,74,.55))}
+.rvf .product{display:flex;gap:14px;align-items:center;padding:10px;background:#fff;color:#24164A;border-radius:18px;box-shadow:0 10px 26px rgba(36,22,74,.3);text-align:left}
+.rvf .product img{width:88px;height:88px;flex:none;object-fit:cover;border-radius:12px}
+.rvf .product div{display:grid;gap:4px;min-width:0}
+.rvf .product small{font-size:12px;color:#7C3AED;font-weight:600}
+.rvf .product b{font:700 14px/1.35 Unbounded,sans-serif;overflow-wrap:break-word}
+.rvf .product .via{color:#6B6390;font-weight:400}
+.rvf .upload{position:relative;display:flex;align-items:center;gap:10px;height:38px;box-sizing:border-box;padding:4px 10px 4px 4px;border-radius:10px;background:#fff;color:#24164A;cursor:pointer}
+.rvf .upload input{position:absolute;opacity:0;width:1px!important;height:1px!important;padding:0!important}
+.rvf .upload:focus-within{outline:2px solid #fff;outline-offset:2px}
+.rvf .upload .ava{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;background:linear-gradient(100deg,#7C3AED,#DB2777) center/cover;color:#fff;font-size:20px;line-height:1}
+.rvf .upload .fname{font-weight:600;color:#6D28D9;white-space:nowrap}
+.rvf .send .pp-btn{width:100%}
+.rvf .send .pp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .rvf .full{grid-column:1/-1}
 .rvf label.agree{display:flex;gap:8px;align-items:center}
 .rvf form [role=status]{margin:0}.rvf form [role=status]:empty{display:none}
@@ -4817,12 +4826,13 @@ requestAnimationFrame(frame);
   const close = () => { box.remove(); document.documentElement.classList.remove('pp-open'); };
   x.onclick = close;
   box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  const picture = (check && check.image) || d.image;
-  if (picture) {
+  const picture = d.image || 'img/form-banner.jpeg';
+  {
     card.classList.add('side');
     const w = make('div', 'pp-img'), im = make('img');
     im.alt = '';
     im.src = String(picture).replace(/^\//, '');
+    im.onerror = () => { w.remove(); card.classList.remove('side'); };
     w.append(im);
     card.append(w);
   }
@@ -4838,17 +4848,21 @@ requestAnimationFrame(frame);
   }
 
   if (d.badge) body.append(make('span', 'pp-badge', d.badge));
-  body.append(make('h2', 'pp-title', d.title || 'Залишити відгук'));
+  const h = make('h2', 'pp-title');
+  let title = d.title || 'Залишити відгук';
+  if (!title.includes('*')) title = title.replace(/ШІFT\.Освіта!?/i, '*$&*');
+  title.split('*').forEach((part, i) => h.append(i % 2 ? make('em', '', part) : part));
+  body.append(h);
   if (d.text) body.append(make('p', 'pp-text', d.text));
 
   const f = make('form');
-  f.innerHTML = `<label>Ваше ім’я<input name="name" required maxlength="60"></label>
-    <label>Ваше фото (необов’язково)<input type="file" accept="image/*"></label>
+  f.innerHTML = `<label>Ваше ім’я та прізвище<input name="name" required maxlength="60"></label>
+    <div>Ваше фото (необов’язково)<label class="upload"><input type="file" accept="image/*" aria-label="Ваше фото"><span class="ava" aria-hidden="true">+</span><span class="fname">Додати фото</span></label></div>
     <div>Оцінка<div class="stars"><input type="radio" name="rating" id="st5" value="5" required><label for="st5" title="5 з 5">★</label><input type="radio" name="rating" id="st4" value="4" required><label for="st4" title="4 з 5">★</label><input type="radio" name="rating" id="st3" value="3" required><label for="st3" title="3 з 5">★</label><input type="radio" name="rating" id="st2" value="2" required><label for="st2" title="2 з 5">★</label><input type="radio" name="rating" id="st1" value="1" required><label for="st1" title="1 з 5">★</label></div></div>
     <label class="full">Відгук<textarea name="text" required maxlength="1500"></textarea><small class="count">0 / 1500</small></label>
     <label class="full plat">Де відбулася співпраця</label>
-    <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію імені, фото та відгуку на сайті</label>
-    <div class="full send"><button class="pp-btn main" type="submit"></button></div>
+    <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію відгуку</label>
+    <div class="full send"><button class="pp-btn main" type="submit" disabled></button></div>
     <p class="full" role="status"></p>`;
   const platforms = (d.platforms || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const plat = f.querySelector('.plat');
@@ -4860,25 +4874,46 @@ requestAnimationFrame(frame);
   btn.textContent = d.button || 'Опублікувати';
   const area = f.querySelector('textarea'), count = f.querySelector('.count');
   area.addEventListener('input', () => { count.textContent = area.value.length + ' / 1500'; });
-  const prev = make('img', 'prev');
-  prev.alt = 'Ваше фото';
-  prev.hidden = true;
-  f.querySelector('.send').append(prev);
+  const ava = f.querySelector('.ava'), fname = f.querySelector('.fname');
+  let url = '';
   file.addEventListener('change', () => {
-    URL.revokeObjectURL(prev.src);
-    prev.hidden = !file.files[0];
-    if (file.files[0]) prev.src = URL.createObjectURL(file.files[0]);
+    URL.revokeObjectURL(url);
+    const photo = file.files[0];
+    url = photo ? URL.createObjectURL(photo) : '';
+    ava.style.backgroundImage = url ? `url("${url}")` : '';
+    ava.textContent = url ? '' : '+';
+    fname.textContent = url ? 'Змінити фото' : 'Додати фото';
   });
+  /* кнопка активна лише після згоди */
+  const agree = f.querySelector('.agree input');
+  let sending = false;
+  const sync = () => { btn.disabled = sending || !agree.checked; };
+  agree.addEventListener('change', sync);
   /* товар і платформа, задані під час створення посилання */
-  [['project', 'Ви придбали: '], ['category', 'Співпраця: ']].forEach(([key, title]) => {
+  let info = null;
+  [['project', 'Ви придбали'], ['category', 'Співпраця: ']].forEach(([key, title]) => {
     const value = check && check[key];
     if (!value) return;
     const hidden = make('input');
     hidden.type = 'hidden'; hidden.name = key; hidden.value = value;
     const old = f.querySelector(`[name=${key}]`);
-    const note = make('div', 'full', title + value);
-    if (old) old.closest('label').replaceWith(note); else f.prepend(note);
+    if (old) old.closest('label').remove();
     f.append(hidden);
+    if (key === 'project') {
+      const box = make('div', 'full product');
+      info = make('div');
+      if (check.image) {
+        const im = make('img');
+        im.alt = '';
+        im.src = String(check.image).replace(/^\//, '');
+        im.onerror = () => im.remove();
+        box.append(im);
+      }
+      info.append(make('small', '', title), make('b', '', value));
+      box.append(info);
+      f.prepend(box);
+    } else if (info) info.append(make('small', 'via', title + value));
+    else f.prepend(make('div', 'full', title + value));
   });
   body.append(f);
   f.querySelector('input:not([type=hidden])').focus();
@@ -4897,7 +4932,9 @@ requestAnimationFrame(frame);
 
   f.addEventListener('submit', async e => {
     e.preventDefault();
-    btn.disabled = true;
+    if (sending || !agree.checked) return;
+    sending = true;
+    sync();
     msg.textContent = 'Надсилаємо…';
     try {
       let avatar = '';
@@ -4914,7 +4951,8 @@ requestAnimationFrame(frame);
       msg.textContent = err.message === 'code' ? 'Це посилання вже використане або недійсне.'
         : err.message === 'photo' ? 'Не вдалося прочитати фото. Оберіть JPG або PNG.'
         : 'Не вдалося надіслати. Спробуйте ще раз.';
-      btn.disabled = false;
+      sending = false;
+      sync();
     }
   });
 })();
