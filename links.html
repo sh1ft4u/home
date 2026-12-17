@@ -50,12 +50,13 @@ const price = v => /^[\d\s.,]+$/.test(v) ? v + ' грн' : v;
 const fill = (t, extra) => Object.entries({'назва': $('name').value.trim(), 'вартість': price($('price').value.trim()), 'архів': $('archive').value.trim(), ...extra})
   .reduce((s, [k, v]) => s.split('{' + k + '}').join(v || '{' + k + '}'), t || '');
 const first = () => { $('t1').value = fill(texts.payment); };
-['name', 'price', 'archive'].forEach(id => $(id).addEventListener('input', () => { first(); $('t2').value = ''; }));
+['name', 'price', 'archive'].forEach(id => $(id).addEventListener('input', () => { first(); showLetter(); $('t2').value = ''; }));
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
-messages.then(d => { texts = d; first(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
+messages.then(d => { texts = d; first(); showLetter(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
 Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
-  const list = [m.categories, d.categories, d.products].find(a => a && a.length);
+  const list = m.categories;
+  if (d.days != null) $('days').value = d.days || 7;
   names(list).forEach(v => $('group').append(new Option(v, v)));
   names(d.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
@@ -79,7 +80,26 @@ async function login() {
 }
 let shop = [];
 const current = () => shop.find(p => p.id === $('product').value);
-const letter = link => { $('letter').value = link ? `Дякую за оплату! Ви придбали: {productName}\n\nЗавантажити матеріали: ${$('archive').value.trim()}\n\nКоли спробуєте, залиште, будь ласка, відгук: ${link}` : ''; };
+const LETTER = `🎉 Ваш доступ до матеріалу «{productName}» | ШІFT.Освіта
+
+Вітаємо! 👋
+
+Дякуємо за покупку в ШІFT.Освіта! Сподіваємося, матеріал «{назва}» зробить ваш урок яскравим та заощадить час на підготовку.
+
+📥 Посилання на ваш матеріал (архів):
+{архів}
+
+⭐ Будемо дуже вдячні за зворотний зв’язок! Коли спробуєте розробку на практиці, залиште, будь ласка, короткий відгук — це допомагає нам ставати кращими та створювати ще корисніші матеріали:
+{відгук}
+
+📢 Слідкуйте за новинками, оновленнями та корисними кейсами використання ШІ в нашій спільноті у Facebook:
+https://www.facebook.com/groups/sh1ft.edu
+
+Успішних і натхненних уроків! 🚀
+Команда ШІFT.Освіта`;
+let reviewLink = '';
+const showLetter = () => { $('letter').value = reviewLink ? fill(texts.letter || LETTER, {'відгук': reviewLink}) : ''; };
+const letter = link => { reviewLink = link || ''; showLetter(); };
 async function loadShop() {
   $('shop').textContent = 'Завантажую товари…';
   try {
