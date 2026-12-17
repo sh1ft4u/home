@@ -1669,7 +1669,7 @@ Promise.all([
     const list = (base || []).concat(extra)
       .map((v, i) => [v, i]).sort((a, b) => (stamp(b[0]) - stamp(a[0])) || (a[1] - b[1])).map(p => p[0]);
     if (list.length) Promise.all([window.REVIEW_CFG, fetch('content/messages.json', {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}))])
-      .then(([cfg, m]) => filters(list, {...cfg, categories: [m.categories, cfg.categories, cfg.products].find(a => a && a.length)}));
+      .then(([cfg, m]) => filters(list, {...cfg, categories: m.categories}));
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
   .catch(err => {
