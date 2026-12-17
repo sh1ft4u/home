@@ -31,6 +31,20 @@ collections:
               - { label: Короткий опис (на картці), name: text, widget: text }
               - { label: Детальніше (у спливному вікні), name: more, widget: text, required: false, hint: "Кожен абзац з нового рядка. Якщо порожньо, у вікні буде короткий опис" }
               - { label: Фото, name: image, widget: image, required: false }
+              - label: Додаткові фото (у спливному вікні)
+                name: gallery
+                widget: list
+                required: false
+                fields:
+                  - { label: Фото, name: image, widget: image }
+              - label: Кнопки (у спливному вікні)
+                name: buttons
+                widget: list
+                required: false
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: Текст кнопки, name: label, widget: string }
+                  - { label: Посилання, name: link, widget: string, hint: "Повне https://… або розділ сторінки, наприклад #reviews" }
           - label: Вітрина проєктів
             name: cases
             widget: object
