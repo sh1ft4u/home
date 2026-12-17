@@ -4827,11 +4827,12 @@ requestAnimationFrame(frame);
   const close = () => { box.remove(); document.documentElement.classList.remove('pp-open'); };
   x.onclick = close;
   box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  if (d.image) {
+  const picture = (check && check.image) || d.image;
+  if (picture) {
     card.classList.add('side');
     const w = make('div', 'pp-img'), im = make('img');
     im.alt = '';
-    im.src = String(d.image).replace(/^\//, '');
+    im.src = String(picture).replace(/^\//, '');
     w.append(im);
     card.append(w);
   }
