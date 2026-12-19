@@ -1,6 +1,6 @@
 name: reviews
 on:
-  schedule: [{cron: '0 5 */15 * *'}]
+  schedule: [{cron: '0 5 * * *'}]
   workflow_dispatch:
 permissions:
   contents: write
