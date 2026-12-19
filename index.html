@@ -599,16 +599,6 @@ a.st-card .st-l{padding:0 36px}
 .aw-body h3{margin:0;padding-right:36px;font:800 clamp(20px,3vw,28px)/1.25 Unbounded,sans-serif}
 .aw-body p{margin:0}
 .aw-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#EDE7FF;color:#24164A;font-size:22px;cursor:pointer}
-.rv-dd{position:relative}
-.rv-dd-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:210px;height:100%}
-.rv-dd-head::after{content:"";width:7px;height:7px;border:solid #7C3AED;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
-.rv-dd-head[aria-expanded=true]{border-color:#7C3AED;box-shadow:0 0 0 3px #7C3AED26}
-.rv-dd-head[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-.rv-dd-menu{position:absolute;top:calc(100% + 8px);left:50%;translate:-50% 0;z-index:30;display:grid;gap:2px;width:max-content;min-width:100%;max-width:min(320px,90vw);max-height:320px;overflow:auto;padding:8px;background:#fff;border:1px solid #7C3AED33;border-radius:20px;box-shadow:0 20px 44px #6D28D940}
-.rv-dd-menu[hidden]{display:none}
-.rv-dd-opt{padding:10px 14px;border:0;border-radius:12px;background:none;color:#24164A;font:inherit;font-size:14px;text-align:left;cursor:pointer}
-.rv-dd-opt:hover,.rv-dd-opt:focus-visible{background:#F1EBFF;outline:0}
-.rv-dd-opt[aria-pressed=true]{background:linear-gradient(100deg,#7C3AED,#DB2777);color:#fff}
 .rvf .stars{display:flex;flex-direction:row-reverse;justify-content:flex-end}
 .rvf .stars input{position:absolute;opacity:0;width:1px!important;height:1px!important;padding:0!important;pointer-events:none}
 .rvf .stars label{display:block;font-size:30px;line-height:36px;padding:0 2px;cursor:pointer;color:#ffffff66}
@@ -1618,11 +1608,8 @@ function init(list){
 window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
 // налаштування форми + єдині списки категорій і платформ (content/messages.json)
 const json = f => fetch(f, {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}));
-// категорії товарів беруться з магазину WayForPay (через скрипт); список з адмінки — запасний
-const shopCats = () => !window.REVIEWS_API ? [] : fetch(window.REVIEWS_API + '?action=categories', {signal: AbortSignal.timeout(6000)})
-  .then(r => r.json()).then(j => Array.isArray(j.categories) ? j.categories : []).catch(() => []);
-window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content/messages.json'), shopCats()])
-  .then(([d, m, c]) => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return {...d, categories: c.length ? c : m.categories, platforms: m.platforms}; });
+window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content/messages.json')])
+  .then(([d, m]) => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return {...d, platforms: m.platforms}; });
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
@@ -1659,7 +1646,7 @@ function filters(list, cfg){
     if (found.length) init(found.slice(0, 5));
     else { const empty = el('article', 'card rv-slide rv-empty', 'За цим фільтром відгуків ще немає.'); track.replaceChildren(empty); track.style.transform = 'none'; }
   };
-  const platforms = names(cfg.platforms), categories = names(cfg.categories);
+  const platforms = names(cfg.platforms);
   if (platforms.length){
     const chips = ['', ...platforms].map(v => {
       const b = el('button', 'rv-chip', v || 'Усі');
@@ -1669,39 +1656,6 @@ function filters(list, cfg){
       return b;
     });
     bar.append(...chips);
-  }
-  if (categories.length){
-    const dd = el('div', 'rv-dd'), head = el('button', 'rv-chip rv-dd-head', 'Усі категорії'), menu = el('div', 'rv-dd-menu');
-    head.type = 'button';
-    head.setAttribute('aria-expanded', 'false');
-    menu.hidden = true;
-    const toggle = open => { menu.hidden = !open; head.setAttribute('aria-expanded', String(open)); };
-    const opts = ['', ...categories].map(v => {
-      const o = el('button', 'rv-dd-opt', v || 'Усі категорії');
-      o.type = 'button';
-      o.setAttribute('aria-pressed', String(!v));
-      o.onclick = () => {
-        pick.group = v; head.textContent = o.textContent;
-        opts.forEach(x => x.setAttribute('aria-pressed', String(x === o)));
-        toggle(false); head.focus(); show();
-      };
-      return o;
-    });
-    menu.append(...opts);
-    head.onclick = () => toggle(menu.hidden);
-    dd.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { toggle(false); head.focus(); return; }
-      const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
-      if (!step) return;
-      e.preventDefault();
-      toggle(true);
-      const i = opts.indexOf(document.activeElement);
-      opts[i < 0 ? 0 : (i + step + opts.length) % opts.length].focus();
-    });
-    dd.addEventListener('focusout', e => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) toggle(false); });
-    document.addEventListener('click', e => { if (!dd.contains(e.target)) toggle(false); });
-    dd.append(head, menu);
-    bar.append(dd);
   }
   slider.before(sum, bar);
   show();
