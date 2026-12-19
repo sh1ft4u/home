@@ -37,6 +37,8 @@ h1{font-size:clamp(25px,4.2vw,50px)}h2{font-size:clamp(23px,3.6vw,40px);margin-b
 em{font-style:normal;font-weight:800;background:linear-gradient(100deg,var(--v),#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
 nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between;padding:10px max(16px,calc(50% - 580px));background:#FAFAFFd9;backdrop-filter:blur(14px);font-size:11px}
 nav b{font-size:22px;font-weight:800;color:var(--d)}
+nav .logo{display:flex;align-items:center}
+nav .logo img{display:block;height:36px;width:auto}
 nav div{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;max-width:100%}
 @media(max-width:900px){nav div{order:3;width:100%}}
 .btn{display:inline-block;padding:14px 24px;border-radius:99px;border:2px solid var(--v);font-weight:500;font-size:12px;transition:.25s}
@@ -608,7 +610,7 @@ a.st-card .st-l{padding:0 36px}
 </head>
 <body>
 <nav>
-<a href="#top"><b>ШІFT</b></a>
+<a class="logo" href="#top" aria-label="ШІFT — на початок"><img src="img/logo.png" alt="ШІFT" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'ШІFT'}))"></a>
 <div class="menu" id="menu"><a href="#about">Про мене</a><a href="#eco">Напрями</a><a href="#cases">Кейси</a><a href="#reviews">Відгуки</a><a class="menu-cta" href="#contacts">Зв’язатися</a></div>
 <a class="btn main" href="#contacts">Зв’язатися</a>
 <button class="burger" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
