@@ -1618,8 +1618,11 @@ function init(list){
 window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
 // налаштування форми + єдині списки категорій і платформ (content/messages.json)
 const json = f => fetch(f, {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}));
-window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content/messages.json')])
-  .then(([d, m]) => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return {...d, categories: m.categories, platforms: m.platforms}; });
+// категорії товарів беруться з магазину WayForPay (через скрипт); список з адмінки — запасний
+const shopCats = () => !window.REVIEWS_API ? [] : fetch(window.REVIEWS_API + '?action=categories', {signal: AbortSignal.timeout(6000)})
+  .then(r => r.json()).then(j => Array.isArray(j.categories) ? j.categories : []).catch(() => []);
+window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content/messages.json'), shopCats()])
+  .then(([d, m, c]) => { window.REVIEWS_API = window.REVIEWS_API || String(d.api || '').trim(); return {...d, categories: c.length ? c : m.categories, platforms: m.platforms}; });
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
