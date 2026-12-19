@@ -584,12 +584,6 @@ collections:
         file: content/messages.json
         format: json
         fields:
-          - label: Категорії
-            name: categories
-            widget: list
-            required: false
-            hint: "ЗАПАСНИЙ список. Основний береться автоматично з категорій магазину WayForPay (sh1ftedu.wayforpay.shop); цей список використовується, лише якщо магазин недоступний."
-            field: { label: Назва категорії, name: name, widget: string }
           - label: Платформи співпраці
             name: platforms
             widget: list
