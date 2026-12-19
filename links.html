@@ -27,7 +27,6 @@ button:disabled{opacity:.6}
 <label>Посилання на товар у магазині<input id="url" type="url"></label>
 <label>Посилання на архів<input id="archive" type="url"></label>
 <label>Ціна<input id="price" placeholder="100 грн"></label>
-<label>Категорія<select id="group"><option value="">Оберіть зі списку</option></select></label>
 <label>Платформа<select id="platform"><option value="">Оберіть зі списку</option></select></label>
 <button id="save">Зберегти для товару й отримати посилання для листа</button>
 <label>Лист після оплати (для WayForPay)<textarea id="letter"></textarea></label><button data-copy="letter">Копіювати</button>
@@ -60,11 +59,8 @@ const first = () => { $('t0').value = fill(texts.payment_short || SHORT); $('t1'
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
 messages.then(d => { texts = d; first(); showLetter(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
-const shopCats = fetch(API + '?action=categories').then(r => r.json()).then(j => j.categories || []).catch(() => []);
-Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({})), shopCats]).then(([m, d, c]) => {
-  const list = c.length ? c : m.categories;
+Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
   if (d.days != null) $('days').value = d.days || 7;
-  names(list).forEach(v => $('group').append(new Option(v, v)));
   names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
 const send = data => fetch(API, {method: 'POST', body: JSON.stringify({...data, password: $('pass').value})}).then(r => r.json());
@@ -122,7 +118,6 @@ $('product').onchange = () => {
   $('url').value = p ? 'https://sh1ftedu.wayforpay.shop/prod/' + p.id : '';
   $('price').value = p ? p.price : '';
   $('archive').value = p ? p.archive || '' : '';
-  $('group').value = p ? p.group || '' : '';
   $('shop').textContent = '';
   $('t2').value = '';
   first();
@@ -130,16 +125,16 @@ $('product').onchange = () => {
 };
 $('save').onclick = async () => {
   const p = current();
-  if (!p || !$('archive').value.trim() || !$('group').value) { $('shop').textContent = 'Оберіть товар, категорію та вставте посилання на архів.'; return; }
+  if (!p || !$('archive').value.trim()) { $('shop').textContent = 'Оберіть товар і вставте посилання на архів.'; return; }
   $('save').disabled = true;
   $('shop').textContent = 'Зберігаю…';
   try {
-    const j = await send({action: 'save', id: p.id, name: $('name').value, price: $('price').value, archive: $('archive').value, group: $('group').value});
+    const j = await send({action: 'save', id: p.id, name: $('name').value, price: $('price').value, archive: $('archive').value});
     if (!j.ok) throw new Error(j.error);
-    Object.assign(p, {name: $('name').value.trim() || p.name, price: $('price').value.trim() || p.price, archive: $('archive').value.trim(), group: $('group').value, link: j.link});
+    Object.assign(p, {name: $('name').value.trim() || p.name, price: $('price').value.trim() || p.price, archive: $('archive').value.trim(), link: j.link});
     letter(j.link);
     $('shop').textContent = 'Збережено.';
-  } catch (e) { $('shop').textContent = e.message === 'category' ? 'Категорії або платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося зберегти.'; }
+  } catch (e) { $('shop').textContent = 'Не вдалося зберегти.'; }
   $('save').disabled = false;
 };
 $('enter').onclick = login;
@@ -148,17 +143,17 @@ $('exit').onclick = () => { try { localStorage.removeItem('linkPass'); } catch {
 try { $('pass').value = localStorage.getItem('linkPass') || ''; } catch {}
 login();
 $('make').onclick = async () => {
-  const missing = ['name', 'archive', 'price', 'group', 'platform', 'days'].some(id => !$(id).value.trim());
+  const missing = ['name', 'archive', 'price', 'platform', 'days'].some(id => !$(id).value.trim());
   if (missing) { $('msg').textContent = 'Заповніть усі поля.'; return; }
   $('make').disabled = true;
   $('msg').textContent = 'Створюю…';
   try {
-    const j = await send({action: 'link', project: $('name').value.trim(), group: $('group').value, platform: $('platform').value, days: $('days').value});
+    const j = await send({action: 'link', project: $('name').value.trim(), group: (current() || {}).group || '', platform: $('platform').value, days: $('days').value});
     if (!j.ok) throw new Error(j.error);
     $('t2').value = fill(texts.delivery, {'відгук': j.url, 'днів': $('days').value});
     $('msg').textContent = 'Готово.';
   } catch (e) {
-    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'category' ? 'Категорії або платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
+    $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'platform' ? 'Платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
   }
   $('make').disabled = false;
 };
