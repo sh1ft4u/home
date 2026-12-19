@@ -60,8 +60,9 @@ const first = () => { $('t0').value = fill(texts.payment_short || SHORT); $('t1'
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
 messages.then(d => { texts = d; first(); showLetter(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
-Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
-  const list = m.categories;
+const shopCats = fetch(API + '?action=categories').then(r => r.json()).then(j => j.categories || []).catch(() => []);
+Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({})), shopCats]).then(([m, d, c]) => {
+  const list = c.length ? c : m.categories;
   if (d.days != null) $('days').value = d.days || 7;
   names(list).forEach(v => $('group').append(new Option(v, v)));
   names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
