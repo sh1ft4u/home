@@ -4,22 +4,28 @@
  * Тягне з Freelancehunt API v2 відгуки та статистику профілю, перекладає
  * українською і пише рівно три файли, без дублювання даних:
  *
- *   reviews.json        — лише масив відгуків (те, що показує слайдер)
- *   profile.json        — лише об'єкт профілю (міні-профіль і цифри блоку «Фриланс»)
- *   reviews-cache.json  — пам'ять перекладів (єдиний навмисний дубль)
+ *   data/reviews.json        — лише масив відгуків (слайдер на головній і сторінка відгуків)
+ *   data/profile.json        — лише об'єкт профілю (міні-профіль і цифри блоку «Фриланс»)
+ *   data/reviews-cache.json  — пам'ять перекладів і проєктів (єдиний навмисний дубль)
+ *
+ * Запуск: node scripts/update-reviews.mjs
  *
  * Опис послуг у профіль НЕ витягується: він редагується вручну в index.html.
  * Комітити треба всі три файли.
  */
-import {writeFile, readFile} from 'node:fs/promises';
+import {writeFile, readFile, mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 
 // ---------------------------------------------------------------- налаштування
 const TOKEN = process.env.FH_TOKEN?.trim();
 const API = 'https://api.freelancehunt.com/v2';
-const OUT_REVIEWS = 'reviews.json';
-const OUT_PROFILE = 'profile.json';
-const CACHE_FILE = 'reviews-cache.json';
+// Скрипт лежить у scripts/, згенеровані дані — у data/ (шляхи не залежать від того, звідки запущено)
+const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
+const OUT_REVIEWS = join(DATA_DIR, 'reviews.json');
+const OUT_PROFILE = join(DATA_DIR, 'profile.json');
+const CACHE_FILE = join(DATA_DIR, 'reviews-cache.json');
 const CACHE_VERSION = 2;
 
 // Беремо відгуки за календарний рік (за замовчуванням — поточний).
@@ -33,7 +39,9 @@ const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_MAX) || 200);
 // щоб слайдер на головній не порожнів. 0 — не доповнювати.
 const MIN_KEEP = process.env.REVIEWS_MIN?.trim() ? Math.max(0, Number(process.env.REVIEWS_MIN) || 0) : 3;
 const MAX_PAGES = 10;
-const MIN_LEN = 40;
+// Мінімальна довжина тексту відгуку. За замовчуванням обмеження немає (відсікаються лише порожні):
+// на сторінці відгуків показуємо все. Короткі відгуки з головної прибирає сама головна (мін. 25 символів).
+const MIN_LEN = Math.max(1, Number(process.env.REVIEWS_MIN_LEN) || 1);
 const HTTP_TIMEOUT = 15_000;
 const TR_TIMEOUT = 12_000;
 const TR_RETRIES = 2;
@@ -582,6 +590,7 @@ const buildProfile = (a, webUrl, dates = {}) => {
 };
 
 // ------------------------------------------------------------------- збірка
+await mkdir(DATA_DIR, {recursive: true});
 await loadCache();
 
 const me = await get('/my/profile');
