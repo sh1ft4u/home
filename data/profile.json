@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T09:43:44.697Z",
+  "updated": "2026-12-20T20:28:08.317Z",
   "name": "Олег Чингаєв",
   "url": "https://freelancehunt.com/freelancer/oleg_chingaev.html",
   "avatar": "https://content.freelancehunt.com/profile/photo/225/oleg_chingaev.png",
@@ -11,14 +11,14 @@
   "available": false,
   "memberSince": "2024-10-30",
   "rating": 5,
-  "ratingPoints": 17589,
-  "ratingPosition": 154,
+  "ratingPoints": 17358,
+  "ratingPosition": 155,
   "projects": 124,
   "reviewsTotal": 123,
   "positive": 123,
   "negative": 0,
   "arbitrages": 0,
-  "firstPlaces": 3,
+  "firstPlaces": 2,
   "bestPosition": 1,
   "lastProject": null,
   "lastReview": "2026-12-09T12:44:40+02:00",
@@ -28,7 +28,7 @@
   "successRate": 100,
   "answerMinutes": 0,
   "activeProjects": 1,
-  "viewCount": 4070,
+  "viewCount": 4071,
   "skills": [
     {
       "name": "AI створення відео",
@@ -36,7 +36,7 @@
     },
     {
       "name": "AI у дизайні",
-      "position": 1
+      "position": 2
     },
     {
       "name": "AI обробка текстів",
