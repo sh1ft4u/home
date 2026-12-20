@@ -126,6 +126,10 @@ a.rv-name:hover{color:var(--v)}
 .rp-empty,.rp-msg{grid-column:1/-1;padding:34px 28px;display:grid;gap:14px;justify-items:center;text-align:center}
 .rp-more{display:flex;justify-content:center;margin:30px 0 8px}
 .rp-more[hidden]{display:none}
+.rp-note{margin-top:26px;padding:20px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.rp-note[hidden]{display:none}
+.rp-note p{flex:1 1 320px;font-size:14.5px;line-height:1.6}
+.rp-note .btn{padding:10px 18px;font-size:11px}
 
 /* низ */
 .rp-cta{margin:70px 0 60px;padding:38px 30px;display:grid;gap:16px;justify-items:center;text-align:center}
@@ -178,6 +182,10 @@ footer{padding:22px 20px 30px;text-align:center;font-size:13px;color:var(--mute)
 <p class="rp-count" id="count" role="status" aria-live="polite">Завантаження відгуків…</p>
 <div class="rp-grid" id="list"></div>
 <div class="rp-more" id="moreWrap" hidden><button class="btn" id="more" type="button">Показати ще</button></div>
+<aside class="card rp-note" id="note" hidden>
+<p id="noteText"></p>
+<a class="btn" id="noteLink" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки на Freelancehunt ↗</a>
+</aside>
 
 <section class="card rp-cta">
 <h2>Готові створити <em>щось разом</em>?</h2>
@@ -400,6 +408,7 @@ $('sort').addEventListener('change', e => { S.sort = e.target.value; S.shown = P
 $('reset').onclick = reset;
 $('more').onclick = () => { const from = S.shown; S.shown += PAGE; render(from); };
 
+const fromProfile = getJSON('profile.json').catch(() => null);
 const fromFile = getJSON('reviews.json')
   .then(j => Array.isArray(j) ? j : (j && Array.isArray(j.reviews) ? j.reviews : []))
   .catch(() => null);
@@ -411,13 +420,33 @@ const fromSheet = fetch(API, {signal: AbortSignal.timeout(10000)})
   })))
   .catch(() => null);
 
-Promise.all([fromFile, fromSheet]).then(([f, t]) => {
+/* пояснення: з Freelancehunt показано відгуки за календарний рік, решта — у профілі */
+function note(profile){
+  const fl = all.filter(v => !v.manual);
+  if (!fl.length) return;
+  const years = [...new Set(fl.map(v => new Date(v.date).getFullYear()).filter(Number.isFinite))];
+  const year = years.length === 1 ? years[0] : 0;
+  const total = Number(profile && profile.reviewsTotal);
+  let txt = year
+    ? 'З Freelancehunt тут показано відгуки за ' + year + ' рік: ' + fl.length + '.'
+    : 'З Freelancehunt тут показано найсвіжіші відгуки: ' + fl.length + '.';
+  txt += Number.isFinite(total) && total > fl.length
+    ? ' Усього в профілі їх ' + total + ', решту можна переглянути на Freelancehunt.'
+    : ' Решту відгуків можна переглянути в профілі на Freelancehunt.';
+  $('noteText').textContent = txt;
+  const url = https(profile && profile.url);
+  if (url) $('noteLink').href = url.split('#')[0] + '#reviews';
+  $('note').hidden = false;
+}
+
+Promise.all([fromFile, fromSheet, fromProfile]).then(([f, t, pr]) => {
   if (f === null && t === null) return failed();
   all = [...(f || []).map(v => norm(v, false)), ...(t || []).map(v => norm(v, true))].map((v, i) => (v.i = i, v));
   if (!all.length) return failed();
   chips($('chPlat'), $('lnPlat'), 'platform');
   chips($('chGroup'), $('lnGroup'), 'group');
   update();
+  note(pr);
 });
 })();
 </script>
