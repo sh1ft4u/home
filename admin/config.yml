@@ -512,6 +512,8 @@ collections:
               - { label: "Адреса сайту", value: site }
           - { label: "Заголовок вікна з QR", name: qr_title, widget: string, required: false }
           - { label: "Підказка під QR", name: qr_hint, widget: string, required: false }
+          - { label: "Кнопка «Підписатись на новинки»: посилання", name: subscribe_url, widget: string, required: false, hint: "Канал Telegram (@sh1ft4u або https://t.me/…) чи Facebook-група. Порожньо = кнопки немає. Працює незалежно від перемикача візитки" }
+          - { label: "Кнопка «Підписатись на новинки»: текст", name: subscribe_label, widget: string, required: false, default: "Підписатись на новинки" }
 
       - name: promo
         label: Промокод за цілі (ачівки)
