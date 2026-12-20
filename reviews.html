@@ -30,7 +30,7 @@ h1{font-size:clamp(25px,4.2vw,50px)}
 em{font-style:normal;font-weight:800;background:linear-gradient(100deg,var(--v),#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 /* шапка */
-nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding:8px max(16px,calc(50% - 580px));background:#FAFAFFd9;backdrop-filter:blur(14px);font-size:11px}
+body>nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding:8px max(16px,calc(50% - 580px));background:#FAFAFFd9;backdrop-filter:blur(14px);font-size:11px}
 nav b{font-size:19px;font-weight:700;color:var(--d)}
 nav .logo{display:flex;align-items:center}
 nav .logo img{display:block;height:36px;width:auto}
@@ -38,7 +38,7 @@ nav .menu{display:flex;gap:26px;overflow-x:auto;white-space:nowrap;max-width:100
 nav .menu a{font:500 13px/1 Inter,sans-serif;color:#4B3F78;padding:8px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 nav .menu a:hover,nav .menu a[aria-current]{color:var(--d);border-color:#7C3AED66}
 nav>.btn{padding:8px 18px;font-size:11px;border-width:1.5px}
-@media(max-width:640px){nav>.btn{display:none}nav .menu{gap:18px}}
+@media(max-width:640px){body>nav>.btn{display:none}nav .menu{gap:18px}}
 
 .btn{display:inline-block;padding:14px 24px;border:2px solid var(--v);border-radius:99px;background:transparent;font-weight:500;font-size:12px;cursor:pointer;transition:.25s}
 .btn:hover{translate:0 -3px;box-shadow:0 14px 28px #7C3AED40}
@@ -149,7 +149,7 @@ a.rv-name:hover{color:var(--v)}
 .rp-cta .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 footer{padding:22px 20px 30px;text-align:center;font-size:13px;color:var(--mute)}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-@media print{nav{display:none}}
+@media print{body>nav{display:none}}
 </style>
 </head>
 <body>
@@ -192,7 +192,7 @@ footer{padding:22px 20px 30px;text-align:center;font-size:13px;color:var(--mute)
 
 <p class="rp-count" id="count" role="status" aria-live="polite">Завантаження відгуків…</p>
 <div class="rp-grid" id="list"></div>
-<nav class="rp-pages" id="pages" aria-label="Сторінки відгуків" hidden></nav>
+<div class="rp-pages" id="pages" role="navigation" aria-label="Сторінки відгуків" hidden></div>
 <aside class="card rp-note" id="note" hidden>
 <p id="noteText"></p>
 <a class="btn" id="noteLink" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки на Freelancehunt ↗</a>
@@ -328,7 +328,7 @@ function card(v, n){
   const foot = el('div', 'rv-foot');
   foot.append(meta);
   if (v.source){
-    const a = el('a', 'btn', 'Першоджерело ↗');
+    const a = el('a', 'btn', /\/project\//.test(v.source) ? 'Першоджерело ↗' : 'Профіль на Freelancehunt ↗');
     a.href = v.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
     foot.append(a);
   }
