@@ -94,7 +94,7 @@ collections:
 
       - name: stats
         label: Цифри та соцмережі
-        file: stats.json
+        file: content/stats.json
         format: json
         fields:
           - { label: Дата оновлення (залиште як є, якщо не знаєте), name: updatedAt, widget: string, required: false }
