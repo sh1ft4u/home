@@ -1405,7 +1405,7 @@ function slide(v, i, total){
   const act = el('div', 'rv-act');
   const src = https(v.source);
   if (src){
-    const a = el('a', 'btn', 'Першоджерело ↗');
+    const a = el('a', 'btn', /\/project\//.test(src) ? 'Першоджерело ↗' : 'На Freelancehunt ↗');
     a.href = src;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
@@ -1636,7 +1636,9 @@ function filters(list, cfg){
     const rates = found.map(v => asRate(v.rating)).filter(r => r != null);
     const plural = x => { const k = x % 10, h = x % 100; return k === 1 && h !== 11 ? 'відгук' : k > 1 && k < 5 && (h < 12 || h > 14) ? 'відгуки' : 'відгуків'; };
     const info = el('div', 'rv-sum-info');
-    const total = el('span', '', found.length > 5 ? '5 найсвіжіших із ' + found.length : found.length + ' ' + plural(found.length));
+    // на головній: 10 найсвіжіших відгуків з усіх платформ, лише з текстом від 25 символів
+    const shownList = found.filter(v => String(v.text || '').trim().length >= 25).slice(0, 10);
+    const total = el('span', '', shownList.length < found.length ? shownList.length + ' найсвіжіших із ' + found.length : found.length + ' ' + plural(found.length));
     if (rates.length || !found.length){
       const avg = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : 0;
       const stars = el('span', 'rv-stars', '★★★★★');
@@ -1653,7 +1655,7 @@ function filters(list, cfg){
     document.querySelector('#reviews .rv-slider').replaceWith(fresh);
     const q = sel => fresh.querySelector(sel);
     track = q('#rv-track'); view = q('#rv-view'); nav = q('#rv-nav'); dotsBox = q('#rv-dots'); live = q('#rv-live');
-    if (found.length) init(found.slice(0, 5));
+    if (shownList.length) init(shownList);
     else { const empty = el('article', 'card rv-slide rv-empty', 'За цим фільтром відгуків ще немає.'); track.replaceChildren(empty); track.style.transform = 'none'; }
   };
   const platforms = names(cfg.platforms);
@@ -1674,7 +1676,7 @@ function filters(list, cfg){
 const stamp = v => { const t = new Date(v && v.date).getTime(); return Number.isFinite(t) ? t : -Infinity; };
 
 Promise.all([
-  fetch('reviews.json', {cache: 'no-cache'})
+  fetch('data/reviews.json', {cache: 'no-cache'})
     .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
     .then(json => Array.isArray(json) ? json : (json && Array.isArray(json.reviews) ? json.reviews : []))
     .catch(err => { console.warn('[reviews]', err && err.message); return null; }),
@@ -1891,7 +1893,7 @@ function renderPerson(p){
 }
 
 async function load(){
-  for (const file of ['profile.json', 'freelance.json']){
+  for (const file of ['data/profile.json']){
     try {
       const r = await fetch(file, {cache: 'no-cache'});
       if (!r.ok) continue;
@@ -1966,9 +1968,9 @@ load().then(p => {
   box.hidden = true;
   if (chipsBox) chipsBox.hidden = true;
   if (personBox) personBox.hidden = true;
-  console.warn('[freelance] немає profile.json');
+  console.warn('[freelance] немає data/profile.json');
   if (DEBUG && upd){
-    upd.replaceChildren(document.createTextNode('Дані з Freelancehunt не завантажено: немає profile.json. Запустіть Action.'));
+    upd.replaceChildren(document.createTextNode('Дані з Freelancehunt не завантажено: немає data/profile.json. Запустіть Action.'));
     upd.hidden = false;
   }
 });
@@ -2022,7 +2024,7 @@ facebook:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 8
 instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.8" cy="7.2" r=".9" fill="#fff" stroke="none"/></svg>',
 telegram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l5 2 2 6 3-4 5 4 3-15Z"/></svg>'};
 const COLOR={facebook:'#1877F2',instagram:'linear-gradient(135deg,#F59E0B,#DB2777,#7C3AED)',telegram:'#229ED9'};
-Promise.all([load('stats.json'),load('profile.json')]).then(([st,pr])=>{
+Promise.all([load('content/stats.json'),load('data/profile.json')]).then(([st,pr])=>{
 const plats=(st&&Array.isArray(st.platforms)?st.platforms:[]).map(p=>({...p,value:num(p.value)})).filter(p=>p.value&&ICON[p.id]);
 const total=plats.reduce((a,p)=>a+p.value,0);
 let shown=false;
