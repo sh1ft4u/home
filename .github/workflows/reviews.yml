@@ -1,6 +1,6 @@
 name: reviews
 on:
-  schedule: [{cron: '0 5 * * *'}]
+  schedule: [{cron: '0 5 * * 1/3'}]
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,13 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node update-reviews.mjs
+      - run: node scripts/update-reviews.mjs
         env:
           FH_TOKEN: ${{ secrets.FH_TOKEN }}
       - run: |
           git config user.name bot
           git config user.email bot@users.noreply.github.com
-          git add reviews.json profile.json reviews-cache.json
+          git add data/reviews.json data/profile.json data/reviews-cache.json
           git diff --cached --quiet || (git commit -m "update reviews" && git push)
       - run: gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
         env:
