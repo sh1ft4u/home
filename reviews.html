@@ -328,7 +328,7 @@ function card(v, n){
   const foot = el('div', 'rv-foot');
   foot.append(meta);
   if (v.source){
-    const a = el('a', 'btn', /\/project\//.test(v.source) ? 'Першоджерело ↗' : 'Профіль на Freelancehunt ↗');
+    const a = el('a', 'btn', /\/project\//.test(v.source) ? 'Першоджерело ↗' : 'На Freelancehunt ↗');
     a.href = v.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
     foot.append(a);
   }
@@ -478,8 +478,8 @@ $('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(
 $('sort').addEventListener('change', e => { S.sort = e.target.value; S.page = 1; update(); });
 $('reset').onclick = reset;
 
-const fromProfile = getJSON('profile.json').catch(() => null);
-const fromFile = getJSON('reviews.json')
+const fromProfile = getJSON('data/profile.json').catch(() => null);
+const fromFile = getJSON('data/reviews.json')
   .then(j => Array.isArray(j) ? j : (j && Array.isArray(j.reviews) ? j.reviews : []))
   .catch(() => null);
 const fromSheet = fetch(API, {signal: AbortSignal.timeout(10000)})
