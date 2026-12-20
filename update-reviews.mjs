@@ -283,7 +283,7 @@ const translate = async source => {
 // Формат запису: {o: оригінал, t: переклад, at: час}. Нічого зайвого.
 const keyOf = (...parts) => createHash('sha1').update(parts.join('\n')).digest('hex').slice(0, 16);
 
-let cacheData = {version: CACHE_VERSION, items: {}};
+let cacheData = {version: CACHE_VERSION, items: {}, projects: {}};
 let cacheDirty = false;
 
 const normalizeEntry = e => {
@@ -303,7 +303,8 @@ const loadCache = async () => {
         const e = normalizeEntry(v);
         if (e) items[k] = e;
       }
-      cacheData = {version: CACHE_VERSION, items};
+      const projects = raw.projects && typeof raw.projects === 'object' ? raw.projects : {};
+      cacheData = {version: CACHE_VERSION, items, projects};
       console.log('Кеш:', Object.keys(items).length, 'записів');
       return;
     }
@@ -331,6 +332,17 @@ const loadCache = async () => {
   }
 };
 
+// Проєкт: веб-адреса й прапорець «персональний» не змінюються, тож запам'ятовуємо їх: {u: url, p: 0|1, at}
+const projectGet = id => {
+  const e = cacheData.projects?.[id];
+  return e && typeof e.u === 'string' && e.u ? {url: e.u, personal: e.p === 1} : null;
+};
+const projectSet = (id, url, personal) => {
+  cacheData.projects = cacheData.projects || {};
+  cacheData.projects[id] = {u: url, p: personal ? 1 : 0, at: Date.now()};
+  cacheDirty = true;
+};
+
 const cacheGet = key => {
   const e = cacheData.items[key];
   return e && typeof e.o === 'string' ? e : null;
@@ -350,6 +362,11 @@ const cachePrune = () => {
   }
   if (entries.length !== Object.keys(cacheData.items).length){
     cacheData.items = Object.fromEntries(entries);
+    cacheDirty = true;
+  }
+  const keepP = Object.entries(cacheData.projects || {}).filter(([, e]) => (e?.at ?? 0) > minAt);
+  if (keepP.length !== Object.keys(cacheData.projects || {}).length){
+    cacheData.projects = Object.fromEntries(keepP);
     cacheDirty = true;
   }
 };
@@ -376,6 +393,32 @@ const localize = async text => {
     console.log('Переклад не вдався:', e.message);
     return {text: src, changed: false};
   }
+};
+
+// ---------------------------------------------------------------- проєкт
+// У самому відгуку є лише API-посилання на проєкт. Веб-адреса (links.self.web) і ознака
+// «персональний» (attributes.is_personal) лежать у GET /projects/{id}.
+let projectLogged = false;
+const projectInfo = async p => {
+  const id = String(p?.id ?? String(p?.self ?? p?.links?.self ?? '').match(/\/projects\/(\d+)/)?.[1] ?? '').trim();
+  if (!/^\d+$/.test(id)) return null;
+
+  const hit = projectGet(id);
+  if (hit) return hit;
+
+  const res = await get(`/projects/${id}`);
+  const d = res?.data;
+  if (!d) return null;
+
+  const url = web(d.links?.self?.web);
+  const personal = d.attributes?.is_personal === true;
+  if (!projectLogged) {
+    projectLogged = true;
+    console.log('Поля проєкту:', Object.keys(d.attributes ?? {}).join(', '),
+      '| web:', url || '—', '| is_personal:', JSON.stringify(d.attributes?.is_personal ?? null));
+  }
+  if (url) projectSet(id, url, personal);
+  return {url, personal};
 };
 
 // ---------------------------------------------------------------- картка
@@ -414,7 +457,10 @@ const build = async (r, fallbackSource) => {
     if (t.changed) translated = true;
   }
 
-  const source = web(r.links?.self?.web)
+  const info = await projectInfo(a.project);
+
+  const source = info?.url
+    || web(r.links?.self?.web)
     || web(a.links?.self?.web)
     || web(a.project?.url)
     || web(a.project?.links?.self?.web)
@@ -432,6 +478,8 @@ const build = async (r, fallbackSource) => {
     budget,
     rating: rating(a),
     date: a.published_at ?? null,
+    // personal — проєкт «персональний» (для конкретного виконавця), public — відкритий для всіх
+    ...(info ? {projectKind: info.personal ? 'personal' : 'public'} : {}),
     translated,
     ...(translated && original !== text ? {original} : {}),
     ...(translated && originalTitle && originalTitle !== title ? {originalTitle} : {}),
@@ -635,6 +683,12 @@ if (cacheDirty){
 
 await writeFile(OUT_REVIEWS, JSON.stringify(list, null, 2) + '\n');
 
+console.log(
+  'Тип проєкту: персональних', list.filter(l => l.projectKind === 'personal').length,
+  '| публічних', list.filter(l => l.projectKind === 'public').length,
+  '| невідомо', list.filter(l => !l.projectKind).length,
+  '| посилання на проєкт', list.filter(l => /\/project\//.test(l.source)).length, 'з', list.length
+);
 console.log(
   'Збережено відгуків:', list.length,
   '| оцінки:', list.map(l => l.rating ?? '—').join(', '),
