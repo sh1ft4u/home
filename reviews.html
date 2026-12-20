@@ -118,14 +118,25 @@ a.rv-name:hover{color:var(--v)}
 .rv-tag{padding:4px 11px;border-radius:99px;background:#7C3AED1a;color:var(--d);font:500 10.5px Unbounded,sans-serif}
 .rv-tag.pink{background:#DB27771a;color:#BE185D}
 .rv-tag.ok{background:#10B9811f;color:#047857}
+.rv-tag.kind{background:#6366F11a;color:#4338CA}
+.rv-tag.shop{background:#0EA5E91f;color:#0369A1}
+.rv-tag.comm{background:#F59E0B26;color:#B45309}
 .rv-budget{padding:4px 12px;border-radius:99px;border:1px solid #7C3AED40;font-weight:600;white-space:nowrap}
 .rv-auto{color:var(--mute);font-size:12px}
 .rv-slide .btn{padding:9px 16px;font-size:11px}
 @media(max-width:640px){.rv-slide{padding:24px 20px}}
 
 .rp-empty,.rp-msg{grid-column:1/-1;padding:34px 28px;display:grid;gap:14px;justify-items:center;text-align:center}
-.rp-more{display:flex;justify-content:center;margin:30px 0 8px}
-.rp-more[hidden]{display:none}
+.rp-count{scroll-margin-top:92px}
+.rp-pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:30px 0 8px}
+.rp-pages[hidden]{display:none}
+.rp-pg{min-width:42px;height:42px;padding:0 12px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:var(--ink);font:500 13px Unbounded,sans-serif;cursor:pointer;transition:.2s}
+.rp-pg:hover:not(:disabled):not([aria-current]){border-color:var(--v);color:var(--d);translate:0 -2px}
+.rp-pg[aria-current]{border-color:transparent;background:linear-gradient(120deg,var(--v),#DB2777);color:#fff;cursor:default}
+.rp-pg:disabled{opacity:.4;cursor:default}
+.rp-dots{padding:0 4px;color:var(--mute)}
+.rp-pg:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+@media(max-width:520px){.rp-pg{min-width:38px;height:38px;padding:0 9px}}
 .rp-note{margin-top:26px;padding:20px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
 .rp-note[hidden]{display:none}
 .rp-note p{flex:1 1 320px;font-size:14.5px;line-height:1.6}
@@ -181,7 +192,7 @@ footer{padding:22px 20px 30px;text-align:center;font-size:13px;color:var(--mute)
 
 <p class="rp-count" id="count" role="status" aria-live="polite">Завантаження відгуків…</p>
 <div class="rp-grid" id="list"></div>
-<div class="rp-more" id="moreWrap" hidden><button class="btn" id="more" type="button">Показати ще</button></div>
+<nav class="rp-pages" id="pages" aria-label="Сторінки відгуків" hidden></nav>
 <aside class="card rp-note" id="note" hidden>
 <p id="noteText"></p>
 <a class="btn" id="noteLink" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Усі відгуки на Freelancehunt ↗</a>
@@ -210,7 +221,18 @@ const plural = x => { const k = x % 10, h = x % 100; return k === 1 && h !== 11 
 const getJSON = f => fetch(f, {cache: 'no-cache'}).then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
 
 let all = [];
-const S = {platform: '', group: '', rate: 0, q: '', sort: 'new', shown: PAGE};
+const S = {platform: '', group: '', rate: 0, q: '', sort: 'new', page: 1};
+
+/* ---------- мітки ---------- */
+const SHOP_RE = /wayforpay|крамниц|магазин/i;
+const COMM_RE = /facebook|фейсбук|instagram|інстаграм|telegram|телеграм|tiktok|тікток|viber|вайбер|whatsapp|threads|youtube|ютуб|linkedin|twitter|discord|спільнот/i;
+function badge(v){
+  if (SHOP_RE.test(v.platform)) return ['Крамниця', 'shop'];
+  if (COMM_RE.test(v.platform)) return ['Спільнота', 'comm'];
+  if (v.projectKind === 'personal') return ['Персональний', 'kind'];
+  if (v.projectKind === 'public') return ['Публічний', 'kind'];
+  return null;
+}
 
 /* ---------- дані ---------- */
 function norm(v, manual, i){
@@ -227,9 +249,11 @@ function norm(v, manual, i){
     rating: asRate(v.rating), date: v.date,
     t: (t => Number.isFinite(t) ? t : -Infinity)(new Date(v.date).getTime()),
     verified: !!v.verified, source: https(v.source), budget: v.budget,
+    projectKind: v.projectKind === 'personal' || v.projectKind === 'public' ? v.projectKind : '',
     original: String(v.original || '').trim(), translated: !!v.translated
   };
-  o.hay = (o.name + ' ' + o.title + ' ' + o.text + ' ' + o.platform + ' ' + o.group).toLowerCase();
+  o.badge = badge(o);
+  o.hay = (o.name + ' ' + o.title + ' ' + o.text + ' ' + o.platform + ' ' + o.group + ' ' + (o.badge ? o.badge[0] : '')).toLowerCase();
   return o;
 }
 
@@ -298,6 +322,7 @@ function card(v, n){
 
   const tags = el('div', 'rv-tags');
   tags.append(el('span', 'rv-tag', v.platform), el('span', 'rv-tag pink', v.group));
+  if (v.badge) tags.append(el('span', 'rv-tag ' + v.badge[1], v.badge[0]));
   if (v.verified) tags.append(el('span', 'rv-tag ok', '✓ Перевірений покупець'));
 
   const foot = el('div', 'rv-foot');
@@ -335,7 +360,7 @@ function chips(box, line, key, label){
     b.type = 'button'; b.dataset.v = val;
     b.append(text, el('small', '', c));
     b.setAttribute('aria-pressed', String(!val));
-    b.onclick = () => { S[key] = val; S.shown = PAGE; update(); };
+    b.onclick = () => { S[key] = val; S.page = 1; update(); };
     return b;
   }));
 }
@@ -358,35 +383,81 @@ function summary(){
     b.setAttribute('aria-label', n + ' з 5: ' + dist[n]);
     b.style.setProperty('--w', (dist[n] / max * 100).toFixed(0) + '%');
     b.append(el('span', '', n + ' ★'), el('i'), el('span', '', dist[n]));
-    b.onclick = () => { S.rate = S.rate === n ? 0 : n; S.shown = PAGE; update(); };
+    b.onclick = () => { S.rate = S.rate === n ? 0 : n; S.page = 1; update(); };
     return b;
   }));
 }
 
 let found = [];
-function render(from){
+const pageCount = () => Math.max(1, Math.ceil(found.length / PAGE));
+
+function counter(){
+  const pages = pageCount();
+  $('count').textContent = found.length
+    ? 'Знайдено: ' + found.length + ' ' + plural(found.length) + (pages > 1 ? ' · сторінка ' + S.page + ' з ' + pages : '')
+    : 'Нічого не знайдено';
+}
+
+function pager(){
+  const pages = pageCount(), nav = $('pages');
+  nav.hidden = pages < 2;
+  if (pages < 2){ nav.replaceChildren(); return; }
+  const btn = (label, page, aria) => {
+    const b = el('button', 'rp-pg', label);
+    b.type = 'button';
+    if (aria) b.setAttribute('aria-label', aria);
+    if (page === S.page && /^\d+$/.test(label)){ b.setAttribute('aria-current', 'page'); b.setAttribute('aria-label', 'Сторінка ' + label + ', поточна'); }
+    else if (/^\d+$/.test(label)) b.setAttribute('aria-label', 'Сторінка ' + label);
+    b.onclick = () => go(page);
+    return b;
+  };
+  const prev = btn('‹', S.page - 1, 'Попередня сторінка'); prev.disabled = S.page <= 1;
+  const next = btn('›', S.page + 1, 'Наступна сторінка'); next.disabled = S.page >= pages;
+  const show = new Set([1, pages, S.page - 1, S.page, S.page + 1]);
+  if (S.page <= 3) [2, 3].forEach(n => show.add(n));
+  if (S.page >= pages - 2) [pages - 1, pages - 2].forEach(n => show.add(n));
+  const nums = [...show].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const items = [prev];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) items.push(el('span', 'rp-dots', '…'));
+    items.push(btn(String(n), n));
+  });
+  items.push(next);
+  nav.replaceChildren(...items);
+}
+
+function render(){
   const list = $('list');
-  const slice = found.slice(from, S.shown);
-  if (!from) list.replaceChildren();
+  S.page = Math.min(Math.max(1, S.page), pageCount());
+  list.replaceChildren();
   if (!found.length){
     const e = el('div', 'card rp-empty');
     e.append(el('p', '', 'За цими умовами відгуків ще немає.'));
     const r = el('button', 'btn main', 'Скинути фільтри'); r.type = 'button'; r.onclick = reset;
     e.append(r); list.append(e);
-  } else list.append(...slice.map((v, n) => card(v, n)));
-  $('moreWrap').hidden = S.shown >= found.length;
-  $('more').textContent = 'Показати ще (' + Math.min(PAGE, found.length - S.shown) + ')';
+  } else {
+    const from = (S.page - 1) * PAGE;
+    list.append(...found.slice(from, from + PAGE).map((v, n) => card(v, n)));
+  }
+  counter();
+  pager();
 }
+
+function go(page){
+  S.page = page;
+  render();
+  $('count').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+
 function update(){
   found = base().sort((a, b) => cmp[S.sort](a, b) || a.i - b.i);
   paint($('chPlat'), 'platform'); paint($('chGroup'), 'group');
   summary();
-  $('count').textContent = found.length ? 'Знайдено: ' + found.length + ' ' + plural(found.length) : 'Нічого не знайдено';
   $('reset').hidden = !(S.platform || S.group || S.rate || S.q || S.sort !== 'new');
-  render(0);
+  render();
 }
 function reset(){
-  Object.assign(S, {platform: '', group: '', rate: 0, q: '', sort: 'new', shown: PAGE});
+  Object.assign(S, {platform: '', group: '', rate: 0, q: '', sort: 'new', page: 1});
   $('q').value = ''; $('sort').value = 'new';
   update();
 }
@@ -403,10 +474,9 @@ function failed(){
   $('list').replaceChildren(c);
 }
 
-$('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); S.shown = PAGE; update(); });
-$('sort').addEventListener('change', e => { S.sort = e.target.value; S.shown = PAGE; update(); });
+$('q').addEventListener('input', e => { S.q = e.target.value.trim().toLowerCase(); S.page = 1; update(); });
+$('sort').addEventListener('change', e => { S.sort = e.target.value; S.page = 1; update(); });
 $('reset').onclick = reset;
-$('more').onclick = () => { const from = S.shown; S.shown += PAGE; render(from); };
 
 const fromProfile = getJSON('profile.json').catch(() => null);
 const fromFile = getJSON('reviews.json')
