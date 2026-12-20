@@ -22,7 +22,17 @@ const OUT_PROFILE = 'profile.json';
 const CACHE_FILE = 'reviews-cache.json';
 const CACHE_VERSION = 2;
 
-const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_LIMIT) || 3);
+// Беремо відгуки за календарний рік (за замовчуванням — поточний).
+//   REVIEWS_YEAR=2025  — інший рік;   REVIEWS_YEAR=all — без обмеження за роком.
+// Решту відгуків відвідувач бачить у профілі на Freelancehunt (посилання на сторінці відгуків).
+const YEAR_ENV = String(process.env.REVIEWS_YEAR ?? '').trim().toLowerCase();
+const YEAR = YEAR_ENV === 'all' ? null : (/^\d{4}$/.test(YEAR_ENV) ? Number(YEAR_ENV) : new Date().getFullYear());
+// запобіжник на випадок дуже великої кількості відгуків за рік
+const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_MAX) || 200);
+// Якщо за рік відгуків менше за це число (наприклад, у січні), доповнюємо найсвіжішими з минулих,
+// щоб слайдер на головній не порожнів. 0 — не доповнювати.
+const MIN_KEEP = process.env.REVIEWS_MIN?.trim() ? Math.max(0, Number(process.env.REVIEWS_MIN) || 0) : 3;
+const MAX_PAGES = 10;
 const MIN_LEN = 40;
 const HTTP_TIMEOUT = 15_000;
 const TR_TIMEOUT = 12_000;
@@ -98,6 +108,22 @@ const get = async (path, attempt = 0, silent = false) => {
     console.log('Відповідь не є JSON:', body.slice(0, 200));
     return null;
   }
+};
+
+/** Збирає всі сторінки списку (JSON:API: links.next). */
+const getAll = async path => {
+  const out = [];
+  let next = path;
+  for (let i = 0; i < MAX_PAGES && next; i++) {
+    const res = await get(next);
+    if (!res) return i ? out : null;
+    out.push(...(Array.isArray(res.data) ? res.data : []));
+    const n = res.links?.next;
+    next = typeof n === 'string' && n
+      ? (n.startsWith(API) ? n.slice(API.length) : (n.startsWith('/') ? n : null))
+      : null;
+  }
+  return out;
 };
 
 // --------------------------------------------------------------------- числа
@@ -480,6 +506,9 @@ const buildProfile = (a, webUrl, dates = {}) => {
     // нижче — те, чого може не бути в API: на сторінці показуємо лише наявне
     lastProject: dates.lastProject ?? null,
     lastReview: dates.lastReview ?? null,
+    // за який рік і скільки відгуків лежить у reviews.json (решта — у профілі на Freelancehunt)
+    reviewsYear: dates.year ?? null,
+    reviewsInYear: dates.inYear ?? null,
     // назви полів з реального профілю Freelancehunt (перевірено на API)
     contestWins: num(pick(a, ['completed_contests'])),
     successRate: num(pick(a, ['success_rate'])),
@@ -499,9 +528,9 @@ if (!myId) throw new Error('Не вдалося отримати профіль 
 
 const profileWeb = web(me.data?.url) || web(me.data?.links?.self?.web) || PROFILE_WEB;
 
-const reviews = (await get(`/freelancers/${myId}/reviews`)) ?? (await get('/my/reviews'));
-const raw = reviews?.data;
+const raw = (await getAll(`/freelancers/${myId}/reviews`)) ?? (await getAll('/my/reviews'));
 if (!Array.isArray(raw) || !raw.length) throw new Error('Не вдалося отримати відгуки');
+console.log('Усього відгуків отримано з API:', raw.length);
 
 const {comment: _c, ...rest} = raw[0]?.attributes ?? {};
 console.log('Поля відгуку:', JSON.stringify(rest).slice(0, 800));
@@ -523,13 +552,24 @@ const usable = raw
   });
 
 const seen = new Set();
-const picked = usable.filter(r => {
+const deduped = usable.filter(r => {
   const a = r.attributes ?? {};
   const k = keyOf(String(a.project?.name ?? ''), String(a.comment ?? '').trim());
   if (seen.has(k)) return false;
   seen.add(k);
   return true;
-}).slice(0, MAX_REVIEWS);
+});
+
+// рік беремо з рядка дати як є (час за київським зсувом), без переходу в UTC
+const yearOf = r => Number(String(r.attributes?.published_at ?? '').slice(0, 4)) || 0;
+const inYear = YEAR ? deduped.filter(r => yearOf(r) === YEAR) : deduped;
+let picked = inYear.slice(0, MAX_REVIEWS);
+if (YEAR && picked.length < MIN_KEEP) {
+  picked = deduped.filter(r => yearOf(r) <= YEAR).slice(0, Math.max(picked.length, MIN_KEEP)); // лише з минулого, не з майбутнього
+  console.log(`За ${YEAR} рік відгуків ${inYear.length} — доповнено найсвіжішими з минулих, разом ${picked.length}`);
+} else {
+  console.log(`Відгуків за ${YEAR ?? 'весь час'}: ${picked.length}`);
+}
 
 const list = [];
 for (const r of picked) list.push(await build(r, profileWeb));
@@ -568,7 +608,7 @@ try {
     else console.log('Дата останнього проєкту недоступна в API — покажемо останній відгук');
   }
 
-  const profile = buildProfile(merged, profileWeb, {lastProject, lastReview});
+  const profile = buildProfile(merged, profileWeb, {lastProject, lastReview, year: YEAR, inYear: inYear.length});
   await writeFile(OUT_PROFILE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
     'Профіль:', 'оцінка', profile.rating ?? '—',
