@@ -587,8 +587,11 @@ a.st-card .st-l{padding:0 36px}
 .rv-chip[aria-pressed=true]{background:#7C3AED;color:#fff}
 .rv-filter{position:relative;z-index:5}
 .aw-card{display:flex;flex-direction:column;cursor:pointer}
-.aw-more{align-self:flex-start;margin-top:auto;padding:9px 18px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#6D28D9;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.aw-card:hover .aw-more,.aw-more:focus-visible{background:linear-gradient(100deg,#7C3AED,#DB2777);border-color:transparent;color:#fff}
+.aw-more{position:relative;isolation:isolate;overflow:hidden;align-self:flex-start;margin-top:auto;padding:9px 18px;border:1px solid #7C3AED66;border-radius:99px;background:#fff;color:#6D28D9;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .45s ease,border-color .45s ease,box-shadow .45s ease}
+.aw-more::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#7C3AED,#DB2777);opacity:0;transition:opacity .45s ease}
+.aw-card:hover .aw-more,.aw-more:focus-visible{border-color:transparent;color:#fff;box-shadow:0 8px 20px #7C3AED40}
+.aw-card:hover .aw-more::before,.aw-more:focus-visible::before{opacity:1}
+@media(prefers-reduced-motion:reduce){.aw-more,.aw-more::before{transition:none}}
 .aw-pop{position:fixed;inset:0;margin:auto;height:fit-content;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:28px;background:#FBFAFF;color:#24164A;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#C4B5FD transparent;box-shadow:0 30px 80px #24164A66,0 0 0 1px #fff}
 .aw-pop[open]{display:block;animation:awIn .35s cubic-bezier(.16,1,.3,1)}
 @keyframes awIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
@@ -755,7 +758,7 @@ a.st-card .st-l{padding:0 36px}
 <p class="rv-live" id="rv-live" role="status" aria-live="polite"></p>
 <noscript><p class="rv-text">Відгуки замовників — у профілі на <a href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Freelancehunt</a>.</p></noscript>
 </div>
-<div class="row" style="justify-content:center"><a class="btn main" href="reviews.html">Усі відгуки →</a><a class="btn" href="https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews" target="_blank" rel="noopener">Відгуки на Freelancehunt ↗</a></div>
+<div class="row" style="justify-content:center"><a class="btn main" href="reviews.html">Усі відгуки →</a></div>
 </section>
 <section id="work"><h2 class="rv">Як я <em>працюю</em></h2><div class="ab-row ab-work"><div class="ab-art" id="ab-run"></div><div class="grid ab-steps">
 <div class="card rv"><span class="big">01</span><h3>Запит та <em>ідея</em></h3><p>Ви описуєте завдання: сайт, інтерактив для уроку чи консультація.</p></div>
@@ -891,7 +894,7 @@ move();
 }
 </script>
 <script>
-/* Плавний інерційний скрол: колесо миші/тачпад + якорні посилання. На touch-екранах лишається рідний скрол. */
+/* Плавний перехід за якорними посиланнями. Скрол колесом/тачпадом — рідний браузерний (власне згладжування колеса давало ривки). */
 (()=>{
 const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
 const off=()=>reduced||root.classList.contains('no-anim');
@@ -907,15 +910,7 @@ jump(cur);raf=requestAnimationFrame(loop)};
 const run=m=>{mode=m;last=performance.now();if(!raf)raf=requestAnimationFrame(loop)};
 /* якщо скрол зрушили не ми (смуга прокрутки, кнопка «Нагору») — віддаємо керування */
 addEventListener('scroll',()=>{if(mode&&Math.abs(scrollY-cur)>3)stop()},{passive:true});
-const inner=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){const o=getComputedStyle(el).overflowY;if((o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+1)return true}return false};
 addEventListener('pp-open',stop);
-addEventListener('wheel',e=>{
-if(document.documentElement.classList.contains('pp-open')){stop();return}
-if(!fine||off()||e.defaultPrevented||e.ctrlKey||e.metaKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||inner(e.target))return;
-e.preventDefault();
-if(mode!=='wheel'){if(!mode)cur=scrollY;target=cur}
-target=clamp(target+e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?innerHeight:1));
-run('wheel')},{passive:false});
 /* якорні посилання: м'яка їзда з розгоном і гальмуванням */
 document.addEventListener('click',e=>{
 const a=e.target.closest&&e.target.closest('a[href^="#"]');
@@ -1272,7 +1267,7 @@ ava.classList.remove('bump');void ava.offsetWidth;ava.classList.add('bump');
 const f=document.createElement('span');f.className='plus-xp';f.textContent='+'+gain+' XP';hud.appendChild(f);setTimeout(()=>f.remove(),1500);
 if(xp>=100&&!won){won=true;ava.classList.add('won');prize()}};
 ava.onclick=()=>won?prize():message(`<strong>${xp} / 100 XP</strong>Гортайте до кінця сторінки, там чекає ачівка.`,3500);
-addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();
+let checking=false;addEventListener('scroll',()=>{if(!checking){checking=true;requestAnimationFrame(()=>{checking=false;check()})}},{passive:true});addEventListener('resize',check);check();
 })();
 </script>
 <script>
