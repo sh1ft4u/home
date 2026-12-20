@@ -64,8 +64,10 @@ if (!TOKEN) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ------------------------------------------------------------------- HTTP-шар
+let lastStatus = 0; // код останньої відповіді (0 — відповіді не було)
 const get = async (path, attempt = 0, silent = false) => {
   let res;
+  lastStatus = 0;
   try {
     res = await fetch(API + path, {
       headers: {
@@ -86,6 +88,7 @@ const get = async (path, attempt = 0, silent = false) => {
     return null;
   }
 
+  lastStatus = res.status;
   const body = await res.text();
   if (!silent) console.log(path, res.status);
 
@@ -335,7 +338,9 @@ const loadCache = async () => {
 // Проєкт: веб-адреса й прапорець «персональний» не змінюються, тож запам'ятовуємо їх: {u: url, p: 0|1, at}
 const projectGet = id => {
   const e = cacheData.projects?.[id];
-  return e && typeof e.u === 'string' && e.u ? {url: e.u, personal: e.p === 1} : null;
+  if (!e) return null;
+  if (typeof e.u === 'string' && e.u) return {url: e.u, personal: e.p === 1};
+  return e.p === 1 ? {url: '', personal: true} : null;
 };
 const projectSet = (id, url, personal) => {
   cacheData.projects = cacheData.projects || {};
@@ -406,9 +411,18 @@ const projectInfo = async p => {
   const hit = projectGet(id);
   if (hit) return hit;
 
-  const res = await get(`/projects/${id}`);
+  const res = await get(`/projects/${id}`, 0, true);
   const d = res?.data;
-  if (!d) return null;
+  if (!d) {
+    // Персональні проєкти API не віддає: 404 = персональний, адреси для нього немає.
+    // Інші збої (429, 5xx, мережа) не означають нічого — тип лишаємо невідомим.
+    if (lastStatus === 404) {
+      projectSet(id, '', true);
+      return {url: '', personal: true};
+    }
+    console.log(`/projects/${id}`, lastStatus || 'без відповіді');
+    return null;
+  }
 
   const url = web(d.links?.self?.web);
   const personal = d.attributes?.is_personal === true;
