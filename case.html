@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Вхід до кейсу | ШІFT</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cases.css">
+</head>
+<body>
+<nav><a class="logo" href="index.html"><img src="img/logo.png" alt="ШІFT"></a><div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases">Кейси</a></div></nav>
+<main>
+<button class="btn" id="out" type="button" hidden>Вийти на цьому пристрої</button>
+<h1 id="title">Вхід до кейсу</h1>
+<div class="card frame"><div class="frame-body" id="body"><div class="frame-start">
+<p>Введіть пошту, на яку прийшов доступ, і код із листа.</p>
+<form class="gate" id="gate">
+<input name="email" type="email" placeholder="Ел. пошта" aria-label="Ел. пошта" autocomplete="email" required>
+<input name="code" type="text" placeholder="Код доступу" aria-label="Код доступу" autocomplete="off" required>
+<button class="btn main" type="submit">Відкрити</button>
+</form>
+<p class="gate-msg" id="msg" role="status"></p>
+</div></div></div>
+</main>
+<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+<script>
+(()=>{
+const form=document.getElementById('gate'),msg=document.getElementById('msg');
+const slug=new URLSearchParams(location.search).get('c')||'';
+const errors={code:'Пошта або код не підходять. Перевірте лист.',expired:'Термін доступу закінчився.',limit:'Забагато спроб. Спробуйте за 10 хвилин.'};
+const key='case:'+slug,out=document.getElementById('out');
+out.onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
+async function enter(email,code){
+  msg.textContent='Перевіряю…';
+  try{
+    const cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
+    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'case',slug,email,code})})).json();
+    if(!j.ok)throw j.error;
+    try{localStorage.setItem(key,JSON.stringify({email,code}))}catch{}
+    out.hidden=false;
+    document.getElementById('title').textContent=j.title;
+    const f=document.createElement('iframe');
+    f.title=j.title;f.src=j.url;f.allow='fullscreen; autoplay; clipboard-write';
+    f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock');
+    document.getElementById('body').replaceChildren(f);
+  }catch(x){
+    if(x==='code'||x==='expired'){try{localStorage.removeItem(key)}catch{}}
+    msg.textContent=errors[x]||'Не вдалося перевірити доступ. Спробуйте пізніше.';
+  }
+}
+form.onsubmit=e=>{e.preventDefault();enter(form.elements.email.value.trim(),form.elements.code.value.trim())};
+try{const v=JSON.parse(localStorage.getItem(key));if(v)enter(v.email,v.code)}catch{}
+})();
+</script>
+</body>
+</html>
