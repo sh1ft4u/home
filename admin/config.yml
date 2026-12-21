@@ -403,7 +403,7 @@ collections:
         fields:
           - { label: "Контакт для кнопок «Замовити»", name: contact_url, widget: string, required: false, pattern: ['^(https://.+)?$', "Повна адреса, що починається з https://"], default: "https://t.me/sh1ft4u", hint: "Telegram, пошта у форматі https://… Використовується, якщо в самому кейсі посилання не вказано" }
           - { label: "Тривалість демо, хвилин (0 = без таймера)", name: demo_minutes, widget: number, value_type: int, min: 0, max: 120, default: 5, hint: "Після завершення демо ховається за пропозицією отримати повну версію. Це лише підказка для відвідувача, справжнє обмеження — у самій демо-збірці (див. embed/README.md)" }
-          - { label: "Адреса скрипта доступу (…/exec)", name: access_api, widget: string, required: false, hint: "Для розділу «Мої кімнати». Та сама адреса, що й в основного скрипта відгуків" }
+          - { label: "Адреса скрипта доступу (…/exec)", name: access_api, widget: string, required: false, hint: "Для розділу «Мої кейси». Та сама адреса, що й в основного скрипта відгуків" }
           - label: Демо
             name: demos
             widget: list
@@ -424,28 +424,6 @@ collections:
               - { label: "Адреса демо-збірки", name: demo_url, widget: string, required: false, hint: "Напр. embed/neurolab/ або повне https://… У папці має лежати саме ОБМЕЖЕНА збірка, не повна кімната" }
               - { label: "Текст кнопки замовлення", name: cta_label, widget: string, required: false, default: "Замовити повну версію" }
               - { label: "Посилання кнопки замовлення", name: cta_url, widget: string, required: false, hint: "Порожньо = контакт зі списку вище" }
-          - label: "Мої кімнати (робочі)"
-            name: rooms
-            widget: list
-            required: false
-            summary: "{{fields.title}}"
-            hint: "Повні робочі кімнати. Вкладка «Мої кімнати» з’являється на cases.html, коли тут є хоч одна кімната. Сторінки — cases/rooms/<адреса>/."
-            fields:
-              - { label: "Адреса в URL", name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Лише латиниця a-z, цифри та дефіси"], hint: "Сторінка буде за адресою cases/rooms/<адреса>/. Те саме значення вносите в колонку slug таблиці доступу." }
-              - { label: Показувати, name: published, widget: boolean, default: true }
-              - { label: Назва, name: title, widget: string, hint: "Слово між *зірочками* буде виділено кольором" }
-              - { label: Картинка, name: image, widget: image, required: false }
-              - { label: Короткий опис, name: summary, widget: text }
-              - { label: Детальний опис, name: description, widget: text, required: false }
-              - { label: Позначки, name: tags, widget: list, required: false, field: { label: Позначка, name: tag, widget: string } }
-              - label: Доступ
-                name: access
-                widget: select
-                default: code
-                options:
-                  - { label: "За кодом (адреса кімнати — у таблиці доступу, на сайті її немає)", value: code }
-                  - { label: "Відкрита всім (адреса нижче буде видна в коді сторінки)", value: public }
-              - { label: "Адреса кімнати (лише для відкритих)", name: room_url, widget: string, required: false, hint: "Для кімнат за кодом залиште порожнім: адреса береться з таблиці доступу" }
 
       - name: popup
         label: Спливаюче вікно (попап)
