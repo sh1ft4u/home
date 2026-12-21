@@ -55,5 +55,17 @@
       "cta_url": ""
     }
   ],
-  "rooms": []
+  "rooms": [
+    {
+      "slug": "neurolab",
+      "published": true,
+      "title": "Тестова нейролаб",
+      "image": "https://picsum.photos/id/110/1920/1280.webp",
+      "summary": "перевірка",
+      "description": "тестова",
+      "tags": [],
+      "access": "code",
+      "room_url": ""
+    }
+  ]
 }
