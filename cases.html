@@ -31,12 +31,18 @@
 
 <div class="tabs" role="tablist" aria-label="Розділи">
 <button class="btn main" type="button" role="tab" id="tab-demos" data-tab="demos" aria-selected="true" aria-controls="pane-demos">Демо</button>
+<button class="btn" type="button" role="tab" id="tab-free" data-tab="free" aria-selected="false" aria-controls="pane-free">Безкоштовні</button>
 <button class="btn" type="button" role="tab" id="tab-cases" data-tab="cases" aria-selected="false" aria-controls="pane-cases">Оплачені кейси</button>
 </div>
 
 <section id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
 <div class="chips" id="chips" role="group" aria-label="Категорії" hidden></div>
 <div class="gal" id="list-demos"><p class="empty">Завантаження…</p></div>
+</section>
+
+<section id="pane-free" role="tabpanel" aria-labelledby="tab-free" hidden>
+<p class="lead" style="margin:0 0 24px">Повні безкоштовні матеріали: відкривайте й користуйтеся без коду та реєстрації.</p>
+<div class="gal" id="list-free"><p class="card empty">Завантаження…</p></div>
 </section>
 
 <section id="pane-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
@@ -65,11 +71,11 @@ const okSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s||'');
 const imgSrc=s=>/^(https?:\/\/|img\/)/.test(s||'')?s:'';
 let data={demos:[]},cases=[],cat='';
 
-const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='cases'?'🔑':'✦'}</span></div>`
+const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='cases'?'🔑':kind==='free'?'🎁':'✦'}</span></div>`
   +(c.category?`<span><span class="badge">${esc(c.category)}</span></span>`:'')
   +`<h3>${hl(c.title)}</h3><p>${esc(c.summary)}</p>`
   +((c.tags||[]).length?`<div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'')
-  +`<a class="btn main" href="${kind==='cases'?'case.html?c='+esc(c.slug):'cases/demos/'+esc(c.slug)+'/'}">${kind==='cases'?'Відкрити кейс':'Детальніше'}</a></article>`;
+  +`<a class="btn main" href="${kind==='cases'?'case.html?c='+esc(c.slug):kind==='free'?'case.html?f='+esc(c.slug):'cases/demos/'+esc(c.slug)+'/'}">${kind==='cases'?'Відкрити кейс':kind==='free'?'Відкрити':'Детальніше'}</a></article>`;
 
 const visible=a=>(a||[]).filter(c=>c&&c.published!==false&&okSlug(c.slug));
 function reveal(root){
@@ -87,6 +93,11 @@ function renderDemos(){
   $('#list-demos').innerHTML=list.length?list.map(c=>card(c,'demos')).join(''):'<p class="card empty">Демо скоро з’являться.</p>';
   reveal($('#list-demos'));
 }
+function renderFree(){
+  const list=visible(data.free).filter(c=>/^https:\/\//.test(c.url||''));
+  $('#list-free').innerHTML=list.length?list.map(c=>card(c,'free')).join(''):'<p class="card empty">Безкоштовні матеріали скоро з’являться.</p>';
+  reveal($('#list-free'));
+}
 /* картки з адмінки (data.paid) мають перевагу над даними таблиці з тим самим slug */
 function paidList(){
   const own=(data.paid||[]).filter(c=>c&&okSlug(c.slug)),server=cases.filter(c=>okSlug(c.slug));
@@ -99,9 +110,9 @@ function renderCases(failed){
   reveal($('#list-cases'));
 }
 function show(tab,push){
-  if(tab!=='cases')tab='demos';
+  if(tab!=='cases'&&tab!=='free')tab='demos';
   document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('main',on);b.setAttribute('aria-selected',on)});
-  $('#pane-demos').hidden=tab!=='demos';$('#pane-cases').hidden=tab!=='cases';
+  $('#pane-demos').hidden=tab!=='demos';$('#pane-free').hidden=tab!=='free';$('#pane-cases').hidden=tab!=='cases';
   /* одна вкладка без вибору не потрібна: рядок вкладок показуємо, лише коли є з чого обирати */
   $('.tabs').hidden=$('#tab-cases').hidden&&tab!=='cases';
   if(push)history.replaceState(null,'','#'+tab);
@@ -113,7 +124,7 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
   data=d||data;
   if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
-  renderDemos();
+  renderDemos();renderFree();
   if(!d.access_api||(data.paid||[]).length)renderCases();
   if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||l.some(c=>!c.slug))throw 0;cases=l;renderCases()}).catch(()=>renderCases(true));
   show(location.hash.slice(1));
