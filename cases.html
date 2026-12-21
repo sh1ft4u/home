@@ -87,8 +87,15 @@ function renderDemos(){
   $('#list-demos').innerHTML=list.length?list.map(c=>card(c,'demos')).join(''):'<p class="card empty">Демо скоро з’являться.</p>';
   reveal($('#list-demos'));
 }
-function renderCases(){
-  $('#list-cases').innerHTML=cases.length?cases.map(c=>card(c,'cases')).join(''):'<p class="card empty">Кейси скоро з’являться.</p>';
+/* картки з адмінки (data.paid) мають перевагу над даними таблиці з тим самим slug */
+function paidList(){
+  const own=(data.paid||[]).filter(c=>c&&okSlug(c.slug)),server=cases.filter(c=>okSlug(c.slug));
+  return [...visible(own).map(c=>{const s=server.find(x=>x.slug===c.slug)||{};return {...s,...c,image:c.image||s.image,summary:c.summary||s.summary}}),
+    ...server.filter(s=>!own.some(c=>c.slug===s.slug))];
+}
+function renderCases(failed){
+  const list=paidList();
+  $('#list-cases').innerHTML=list.length?list.map(c=>card(c,'cases')).join(''):'<p class="card empty">'+(failed?'Не вдалося завантажити кейси. Спробуйте пізніше.':'Кейси скоро з’являться.')+'</p>';
   reveal($('#list-cases'));
 }
 function show(tab,push){
@@ -107,7 +114,8 @@ fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.rej
   data=d||data;
   if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
   renderDemos();
-  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||l.some(c=>!c.slug))throw 0;cases=l;renderCases()}).catch(()=>{$('#list-cases').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Спробуйте пізніше.</p>'});
+  if(!d.access_api||(data.paid||[]).length)renderCases();
+  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||l.some(c=>!c.slug))throw 0;cases=l;renderCases()}).catch(()=>renderCases(true));
   show(location.hash.slice(1));
 }).catch(()=>{$('#list-demos').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Оновіть сторінку.</p>'}).finally(()=>reveal(document));
 show(location.hash.slice(1));
