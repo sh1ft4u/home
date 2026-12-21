@@ -60,24 +60,10 @@
       "slug": "jsonly",
       "published": true,
       "title": "JSONly",
-      "category": "Інструмент",
-      "image": "https://picsum.photos/id/1040/1920/1280.webp",
-      "summary": "tewst",
-      "tags": [
-        "Позначка"
-      ]
-    },
-    {
-      "slug": "trainer",
-      "published": true,
-      "title": "Тренажер",
-      "category": "Інструменти",
-      "image": "https://picsum.photos/id/964/1920/1280.webp",
-      "summary": "Тестовий опис",
-      "tags": [
-        "Круто",
-        "Клас"
-      ]
+      "category": "Вебсервіс",
+      "image": "/img/jsonly.png",
+      "summary": "Хостинг для JSON-файлів без реєстрації. Вставте код — отримайте постійне пряме посилання з увімкненим CORS. Надійний замінник Google Диска для ботів, фронтенду, віджетів та інтеграцій.",
+      "tags": []
     }
   ]
 }
