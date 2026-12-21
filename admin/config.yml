@@ -424,6 +424,20 @@ collections:
               - { label: "Адреса демо-збірки", name: demo_url, widget: string, required: false, hint: "Напр. embed/neurolab/ або повне https://… У папці має лежати саме ОБМЕЖЕНА збірка, не повна кімната" }
               - { label: "Текст кнопки замовлення", name: cta_label, widget: string, required: false, default: "Замовити повну версію" }
               - { label: "Посилання кнопки замовлення", name: cta_url, widget: string, required: false, hint: "Порожньо = контакт зі списку вище" }
+          - label: "Оплачені кейси"
+            name: paid
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            hint: "Картки вкладки «Оплачені кейси». Саму адресу кейсу сюди НЕ вписуйте: вона в Google-таблиці (аркуш cases, колонка url), покупці та коди — в аркуші access."
+            fields:
+              - { label: "Адреса в URL (slug)", name: slug, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "Лише латиниця a-z, цифри та дефіси"], hint: "Точно те саме, що в колонці slug аркуша cases" }
+              - { label: Показувати, name: published, widget: boolean, default: true }
+              - { label: Назва, name: title, widget: string, hint: "Слово між *зірочками* буде виділено кольором" }
+              - { label: Категорія, name: category, widget: string, required: false }
+              - { label: Картинка, name: image, widget: image, required: false }
+              - { label: Короткий опис, name: summary, widget: text, required: false }
+              - { label: Позначки, name: tags, widget: list, required: false, field: { label: Позначка, name: tag, widget: string } }
 
       - name: popup
         label: Спливаюче вікно (попап)
