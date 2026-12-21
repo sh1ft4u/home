@@ -403,7 +403,7 @@ collections:
         fields:
           - { label: "Контакт для кнопок «Замовити»", name: contact_url, widget: string, required: false, pattern: ['^(https://.+)?$', "Повна адреса, що починається з https://"], default: "https://t.me/sh1ft4u", hint: "Telegram, пошта у форматі https://… Використовується, якщо в самому кейсі посилання не вказано" }
           - { label: "Тривалість демо, хвилин (0 = без таймера)", name: demo_minutes, widget: number, value_type: int, min: 0, max: 120, default: 5, hint: "Після завершення демо ховається за пропозицією отримати повну версію. Це лише підказка для відвідувача, справжнє обмеження — у самій демо-збірці (див. embed/README.md)" }
-          - { label: "Адреса скрипта доступу (…/exec)", name: access_api, widget: string, required: false, hint: "Для розділу «Мої кімнати». Скрипт із файлу scripts/rooms-access.gs" }
+          - { label: "Адреса скрипта доступу (…/exec)", name: access_api, widget: string, required: false, hint: "Для розділу «Мої кімнати». Та сама адреса, що й в основного скрипта відгуків" }
           - label: Демо
             name: demos
             widget: list

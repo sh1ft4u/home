@@ -1,11 +1,11 @@
 {
   "contact_url": "https://t.me/sh1ft4u",
   "demo_minutes": 5,
-  "access_api": "https://script.google.com/macros/s/AKfycbyj4z4kLSfgATXsId07X0szFzvabFww27IBj1NIW1EA8PlmV1bIdzWYx04LPg9HHdnH/exec",
+  "access_api": "https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec",
   "demos": [
     {
       "slug": "neurolab",
-      "published": true,
+      "published": false,
       "category": "Вебкімнати",
       "title": "НейроЛабораторія вибору: *Точка неповернення*",
       "image": "img/case-neurolab.jpg",
@@ -32,7 +32,7 @@
     },
     {
       "slug": "chaes-quest",
-      "published": true,
+      "published": false,
       "category": "Вебкімнати",
       "title": "14 грудня — *День вшанування* ліквідаторів ЧАЕС",
       "image": "img/case-chaes.jpg",
@@ -58,7 +58,7 @@
   "rooms": [
     {
       "slug": "neurolab",
-      "published": true,
+      "published": false,
       "title": "Тестова нейролаб",
       "image": "https://picsum.photos/id/110/1920/1280.webp",
       "summary": "перевірка",

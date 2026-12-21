@@ -71,13 +71,13 @@ async function login() {
   try {
     const j = await send({action: 'login'});
     if (!j.ok) throw new Error(j.error);
-    try { localStorage.setItem('linkPass', $('pass').value); } catch {}
+    try { sessionStorage.setItem('linkPass', $('pass').value); } catch {}
     $('gate').hidden = true;
     $('app').hidden = false;
     $('gmsg').textContent = '';
     loadShop();
   } catch (e) {
-    $('gmsg').textContent = e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
+    $('gmsg').textContent = e.message === 'limit' ? 'Забагато спроб. Спробуйте за 10 хвилин.' : e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
   }
   $('enter').disabled = false;
 }
@@ -139,8 +139,8 @@ $('save').onclick = async () => {
 };
 $('enter').onclick = login;
 $('pass').onkeydown = e => { if (e.key === 'Enter') login(); };
-$('exit').onclick = () => { try { localStorage.removeItem('linkPass'); } catch {} location.reload(); };
-try { $('pass').value = localStorage.getItem('linkPass') || ''; } catch {}
+$('exit').onclick = () => { try { sessionStorage.removeItem('linkPass'); } catch {} location.reload(); };
+try { localStorage.removeItem('linkPass'); $('pass').value = sessionStorage.getItem('linkPass') || ''; } catch {}
 login();
 $('make').onclick = async () => {
   const missing = ['name', 'archive', 'price', 'platform', 'days'].some(id => !$(id).value.trim());
