@@ -54,18 +54,5 @@
       "cta_label": "Замовити повну версію",
       "cta_url": ""
     }
-  ],
-  "rooms": [
-    {
-      "slug": "neurolab",
-      "published": true,
-      "title": "Тестова нейролаб",
-      "image": "https://picsum.photos/id/110/1920/1280.webp",
-      "summary": "перевірка",
-      "description": "тестоваа",
-      "tags": [],
-      "access": "code",
-      "room_url": ""
-    }
   ]
 }
