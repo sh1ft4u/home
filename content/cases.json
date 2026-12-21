@@ -5,7 +5,7 @@
   "demos": [
     {
       "slug": "neurolab",
-      "published": false,
+      "published": true,
       "category": "Вебкімнати",
       "title": "НейроЛабораторія вибору: *Точка неповернення*",
       "image": "img/case-neurolab.jpg",
@@ -58,7 +58,7 @@
   "rooms": [
     {
       "slug": "neurolab",
-      "published": false,
+      "published": true,
       "title": "Тестова нейролаб",
       "image": "https://picsum.photos/id/110/1920/1280.webp",
       "summary": "перевірка",
