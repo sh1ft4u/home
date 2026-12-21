@@ -5,52 +5,106 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Вхід до кейсу | ШІFT</title>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cases.css">
+<style>
+:root{--top:58px}
+html,body{height:100%;overflow:hidden}
+#stage,#gate{position:fixed;inset:var(--top) 0 0}
+#stage iframe{width:100%;height:100%;border:0;background:#fff}
+#cover{position:absolute;inset:-40px;background:linear-gradient(135deg,#C4B5FD,#F9A8D4 55%,#7DD3FC) center/cover;filter:blur(18px)}
+#gate{z-index:10;display:grid;place-items:center;padding:20px;overflow:auto;background:#24164a6b;backdrop-filter:blur(8px) saturate(140%);-webkit-backdrop-filter:blur(8px) saturate(140%);color:#fff}
+.box{width:min(100%,460px);display:grid;gap:16px;justify-items:center;text-align:center;padding:clamp(24px,5vw,40px);border-radius:30px;border:1px solid #ffffff80;background:linear-gradient(135deg,#6d28d9e6,#24164ae6);box-shadow:0 30px 80px #14083c73}
+.box h1{font-size:clamp(22px,4vw,30px);font-weight:800}
+.box h1::after{display:none}
+.box form{display:grid;gap:10px;width:100%}
+.box input{width:100%;padding:14px 18px;border:2px solid #fff;border-radius:99px;font:600 17px Inter,sans-serif;text-align:center;color:var(--ink);background:#fff}
+.box input:focus-visible{outline:3px solid #F9A8D4;outline-offset:2px}
+.box .btn.main{background:linear-gradient(135deg,#7C3AED,#DB2777);border-color:transparent}
+.box p{font-size:14px}
+.box a{color:#fff;text-decoration:underline}
+#msg{min-height:1.5em;font-weight:600}
+nav #out{padding:8px 16px;font-size:11px}
+@media(max-width:560px){nav .menu{gap:12px}}
+</style>
 </head>
 <body>
-<nav><a class="logo" href="index.html"><img src="img/logo.png" alt="ШІFT"></a><div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases">Кейси</a></div></nav>
-<main>
-<button class="btn" id="out" type="button" hidden>Вийти на цьому пристрої</button>
+<nav>
+<a class="logo" href="index.html" aria-label="ШІFT — на головну"><img src="img/logo.png" alt="ШІFT"></a>
+<div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases" aria-current="page">Кейси</a></div>
+<div><button class="btn" id="out" type="button" hidden>Вийти</button> <a class="btn main" id="contact" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Зв’язатися</a></div>
+</nav>
+
+<div id="stage"><div id="cover"></div></div>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="title">
+<div class="box">
 <h1 id="title">Вхід до кейсу</h1>
-<div class="card frame"><div class="frame-body" id="body"><div class="frame-start">
-<p>Введіть пошту, на яку прийшов доступ, і код із листа.</p>
-<form class="gate" id="gate">
-<input name="email" type="email" placeholder="Ел. пошта" aria-label="Ел. пошта" autocomplete="email" required>
-<input name="code" type="text" placeholder="Код доступу" aria-label="Код доступу" autocomplete="off" required>
-<button class="btn main" type="submit">Відкрити</button>
+<p>Введіть код доступу з листа, який прийшов після покупки.</p>
+<form id="form">
+<input name="code" type="text" placeholder="Код доступу" aria-label="Код доступу" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+<button class="btn main" type="submit">Відкрити кейс</button>
 </form>
-<p class="gate-msg" id="msg" role="status"></p>
-</div></div></div>
-</main>
-<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+<p id="msg" role="status"></p>
+<p>Не знайшли код? <a id="help" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Напишіть мені</a></p>
+</div>
+</div>
+
 <script>
 (()=>{
-const form=document.getElementById('gate'),msg=document.getElementById('msg');
-const slug=new URLSearchParams(location.search).get('c')||'';
-const errors={code:'Пошта або код не підходять. Перевірте лист.',expired:'Термін доступу закінчився.',limit:'Забагато спроб. Спробуйте за 10 хвилин.'};
-const key='case:'+slug,out=document.getElementById('out');
-out.onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
-async function enter(email,code){
-  msg.textContent='Перевіряю…';
-  try{
-    const cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
-    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'case',slug,email,code})})).json();
-    if(!j.ok)throw j.error;
-    try{localStorage.setItem(key,JSON.stringify({email,code}))}catch{}
-    out.hidden=false;
-    document.getElementById('title').textContent=j.title;
-    const f=document.createElement('iframe');
-    f.title=j.title;f.src=j.url;f.allow='fullscreen; autoplay; clipboard-write';
-    f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock');
-    document.getElementById('body').replaceChildren(f);
-  }catch(x){
-    if(x==='code'||x==='expired'){try{localStorage.removeItem(key)}catch{}}
-    msg.textContent=errors[x]||'Не вдалося перевірити доступ. Спробуйте пізніше.';
-  }
+const $=id=>document.getElementById(id);
+const form=$('form'),msg=$('msg'),out=$('out'),button=form.querySelector('button');
+const slug=new URLSearchParams(location.search).get('c')||'',key='case:'+slug;
+const errors={code:'Код не підходить. Перевірте лист.',server:'Кейс ще налаштовується. Напишіть мені.'};
+
+const nav=document.querySelector('nav');
+const fit=()=>document.documentElement.style.setProperty('--top',nav.offsetHeight+'px');
+addEventListener('resize',fit);addEventListener('load',fit);fit();
+
+const config=fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.json());
+
+function describe(c){
+  if(!c)return;
+  if(c.title)$('title').textContent=c.title.replace(/\*/g,'');
+  if(/^(https:\/\/|img\/)/.test(c.image||'')&&$('cover'))$('cover').style.backgroundImage='url("'+encodeURI(c.image)+'")';
 }
-form.onsubmit=e=>{e.preventDefault();enter(form.elements.email.value.trim(),form.elements.code.value.trim())};
-try{const v=JSON.parse(localStorage.getItem(key));if(v)enter(v.email,v.code)}catch{}
+config.then(async cfg=>{
+  if(/^https:\/\//.test(cfg.contact_url||''))$('contact').href=$('help').href=cfg.contact_url;
+  const own=(cfg.paid||[]).find(c=>c.slug===slug)||{};
+  describe(own);
+  const list=await (await fetch(cfg.access_api+'?cases=1')).json();
+  const server=list.find(c=>c.slug===slug)||{};
+  describe({title:own.title||server.title,image:own.image||server.image});
+}).catch(()=>{});
+
+async function enter(code){
+  msg.textContent='Перевіряю…';
+  button.disabled=true;
+  try{
+    const cfg=await config;
+    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'case',slug,code})})).json();
+    if(!j.ok)throw j.error;
+    try{localStorage.setItem(key,JSON.stringify({code}))}catch{}
+    const f=document.createElement('iframe');
+    f.title=j.title;
+    f.allow='fullscreen; autoplay; clipboard-write';
+    f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads');
+    f.src=j.url;
+    $('stage').replaceChildren(f);
+    $('gate').hidden=true;
+    out.hidden=false;fit();
+    document.title=j.title+' | ШІFT';
+    f.focus();
+  }catch(x){
+    if(x==='code'){try{localStorage.removeItem(key)}catch{}}
+    msg.textContent=errors[x]||'Не вдалося перевірити код. Спробуйте пізніше.';
+  }
+  button.disabled=false;
+}
+
+form.onsubmit=e=>{e.preventDefault();const c=form.elements.code.value.trim();if(c)enter(c)};
+out.onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
+try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.code)enter(v.code)}catch{}
 })();
 </script>
 </body>
