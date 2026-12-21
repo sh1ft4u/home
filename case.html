@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Вхід до кейсу | ШІFT</title>
+<title>Кейс | ШІFT</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cases.css">
 <style>
@@ -54,7 +54,7 @@ nav #out{padding:8px 16px;font-size:11px}
 (()=>{
 const $=id=>document.getElementById(id);
 const form=$('form'),msg=$('msg'),out=$('out'),button=form.querySelector('button');
-const slug=new URLSearchParams(location.search).get('c')||'',key='case:'+slug;
+const q=new URLSearchParams(location.search),free=q.has('f'),slug=q.get('f')||q.get('c')||'',key='case:'+slug;
 const errors={code:'Код не підходить. Перевірте лист.',server:'Кейс ще налаштовується. Напишіть мені.'};
 
 const nav=document.querySelector('nav');
@@ -68,7 +68,21 @@ function describe(c){
   if(c.title)$('title').textContent=c.title.replace(/\*/g,'');
   if(/^(https:\/\/|img\/)/.test(c.image||'')&&$('cover'))$('cover').style.backgroundImage='url("'+encodeURI(c.image)+'")';
 }
+if(free){
+  $('gate').hidden=true;
+  config.then(cfg=>{
+    const c=(cfg.free||[]).find(x=>x.slug===slug&&x.published!==false&&/^https:\/\//.test(x.url||''));
+    if(!c)throw 0;
+    open(c.url,c.title.replace(/\*/g,''));
+  }).catch(()=>{
+    $('title').textContent='Матеріал не знайдено';
+    $('form').hidden=true;
+    document.querySelector('.box p').textContent='Можливо, його вже прибрали з сайту.';
+    $('gate').hidden=false;
+  });
+}
 config.then(async cfg=>{
+  if(free)return;
   if(/^https:\/\//.test(cfg.contact_url||''))$('contact').href=$('help').href=cfg.contact_url;
   const own=(cfg.paid||[]).find(c=>c.slug===slug)||{};
   describe(own);
@@ -76,6 +90,18 @@ config.then(async cfg=>{
   const server=list.find(c=>c.slug===slug)||{};
   describe({title:own.title||server.title,image:own.image||server.image});
 }).catch(()=>{});
+
+function open(url,title){
+  const f=document.createElement('iframe');
+  f.title=title;
+  f.allow='fullscreen; autoplay; clipboard-write';
+  f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads');
+  f.src=url;
+  $('stage').replaceChildren(f);
+  $('gate').hidden=true;
+  document.title=title+' | ШІFT';
+  fit();f.focus();
+}
 
 async function enter(code){
   msg.textContent='Перевіряю…';
@@ -85,16 +111,8 @@ async function enter(code){
     const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'case',slug,code})})).json();
     if(!j.ok)throw j.error;
     try{localStorage.setItem(key,JSON.stringify({code}))}catch{}
-    const f=document.createElement('iframe');
-    f.title=j.title;
-    f.allow='fullscreen; autoplay; clipboard-write';
-    f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-downloads');
-    f.src=j.url;
-    $('stage').replaceChildren(f);
-    $('gate').hidden=true;
+    open(j.url,j.title);
     out.hidden=false;fit();
-    document.title=j.title+' | ШІFT';
-    f.focus();
   }catch(x){
     if(x==='code'){try{localStorage.removeItem(key)}catch{}}
     msg.textContent=errors[x]||'Не вдалося перевірити код. Спробуйте пізніше.';
@@ -104,7 +122,7 @@ async function enter(code){
 
 form.onsubmit=e=>{e.preventDefault();const c=form.elements.code.value.trim();if(c)enter(c)};
 out.onclick=()=>{try{localStorage.removeItem(key)}catch{}location.reload()};
-try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.code)enter(v.code)}catch{}
+if(!free)try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.code)enter(v.code)}catch{}
 })();
 </script>
 </body>
