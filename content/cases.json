@@ -60,10 +60,24 @@
       "slug": "jsonly",
       "published": true,
       "title": "JSONly",
-      "category": "",
+      "category": "Інструмент",
       "image": "https://picsum.photos/id/1040/1920/1280.webp",
       "summary": "tewst",
-      "tags": []
+      "tags": [
+        "Позначка"
+      ]
+    },
+    {
+      "slug": "trainer",
+      "published": true,
+      "title": "Тренажер",
+      "category": "Інструменти",
+      "image": "https://picsum.photos/id/964/1920/1280.webp",
+      "summary": "Тестовий опис",
+      "tags": [
+        "Круто",
+        "Клас"
+      ]
     }
   ]
 }
