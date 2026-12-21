@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   cases:
@@ -26,3 +27,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add cases
           git diff --cached --quiet || (git commit -m "Кейси: сторінки оновлено з адмінки" && git push)
+      - name: Зібрати GitHub Pages
+        run: gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds
+        env:
+          GH_TOKEN: ${{ github.token }}
