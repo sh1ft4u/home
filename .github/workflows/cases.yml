@@ -1,0 +1,27 @@
+name: Сторінки кейсів
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'content/cases.json'
+      - 'content/seo.json'
+      - 'scripts/build-cases.py'
+      - 'scripts/case-template.html'
+
+permissions:
+  contents: write
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Згенерувати сторінки кейсів із content/cases.json
+        run: python3 scripts/build-cases.py
+      - name: Закомітити, якщо щось змінилось
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cases
+          git diff --cached --quiet || (git commit -m "Кейси: сторінки оновлено з адмінки" && git push)
