@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{GENERATED}}
+<title>{{PAGE_TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+{{ROBOTS}}{{SEO}}<meta name="theme-color" content="#7C3AED">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ROOT}}css/cases.css">
+<script>document.documentElement.classList.add("js");try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
+</head>
+<body>
+<nav>
+<a class="logo" href="{{ROOT}}index.html" aria-label="ШІFT — на головну"><img src="{{ROOT}}img/logo.png" alt="ШІFT" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'ШІFT'}))"></a>
+<div class="menu"><a href="{{ROOT}}index.html">Головна</a><a href="{{ROOT}}cases.html" aria-current="page">Кейси</a></div>
+<a class="btn main" href="{{CONTACT}}" target="_blank" rel="noopener">Зв’язатися</a>
+</nav>
+
+<main>
+<div class="crumbs"><a href="{{ROOT}}index.html">Головна</a><span aria-hidden="true">/</span><a href="{{ROOT}}cases.html">Кейси</a><span aria-hidden="true">/</span><a href="{{ROOT}}cases.html#{{SECTION}}">{{SECTION_LABEL}}</a></div>
+<h1>{{H1}}</h1>
+<p class="lead">{{LEAD}}</p>
+{{TAGS}}
+{{FRAME}}
+<div class="body-text rv">{{BODY}}</div>
+{{COMPARE}}
+<div class="card cta rv">
+{{CTA}}
+</div>
+</main>
+
+<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+
+<script type="application/json" id="case-data">{{DATA}}</script>
+<script src="{{ROOT}}js/case.js"></script>
+</body>
+</html>

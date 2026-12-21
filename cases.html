@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кейси та демо — ШІFT</title>
+<meta name="description" content="Демо-версії вебкімнат, інтерактивів і сервісів ШІFT: відкрийте, спробуйте в браузері та замовте повну версію.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="ШІFT">
+<meta property="og:title" content="Кейси та демо — ШІFT">
+<meta property="og:description" content="Спробуйте демо вебкімнат, інтерактивів і сервісів ШІFT прямо в браузері.">
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cases.css">
+<script>document.documentElement.classList.add("js");try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
+</head>
+<body>
+<nav>
+<a class="logo" href="index.html" aria-label="ШІFT — на головну"><img src="img/logo.png" alt="ШІFT" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'ШІFT'}))"></a>
+<div class="menu"><a href="index.html">Головна</a><a href="cases.html" aria-current="page">Кейси</a></div>
+<a class="btn main" id="nav-cta" href="index.html#contacts">Зв’язатися</a>
+</nav>
+
+<main>
+<h1>Кейси та <em>демо</em></h1>
+<p class="lead">Живі приклади моїх вебкімнат, інтерактивів і сервісів. Відкривайте демо, пробуйте в браузері — без реєстрації й встановлення.</p>
+
+<div class="tabs" role="tablist" aria-label="Розділи">
+<button class="btn main" type="button" role="tab" id="tab-demos" data-tab="demos" aria-selected="true" aria-controls="pane-demos">Демо</button>
+<button class="btn" type="button" role="tab" id="tab-rooms" data-tab="rooms" aria-selected="false" aria-controls="pane-rooms" hidden>Мої кімнати</button>
+</div>
+
+<section id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
+<div class="chips" id="chips" role="group" aria-label="Категорії" hidden></div>
+<div class="gal" id="list-demos"><p class="empty">Завантаження…</p></div>
+</section>
+
+<section id="pane-rooms" role="tabpanel" aria-labelledby="tab-rooms" hidden>
+<p class="lead" style="margin:0 0 24px">Повноцінні робочі кімнати. Доступ — за кодом, який ви отримали після замовлення чи підписки.</p>
+<div class="gal" id="list-rooms"></div>
+</section>
+
+<noscript><p class="card empty">Для перегляду кейсів потрібен JavaScript.</p></noscript>
+
+<div class="card cta rv" style="margin-top:56px">
+<h2>Потрібна така <em>кімната</em> або сервіс?</h2>
+<p>Розкажіть про задачу — запропоную формат і зроблю під ваш проєкт.</p>
+<div class="row"><a class="btn main" id="cta-link" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Написати в Telegram</a><a class="btn" href="index.html#contacts">Усі контакти</a></div>
+</div>
+</main>
+
+<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* *слово* у заголовку виділяється кольором (як в адмінці) */
+const hl=s=>esc(s).replace(/\*(.+?)\*/g,'<em>$1</em>');
+const okSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s||'');
+const imgSrc=s=>/^(https?:\/\/|img\/)/.test(s||'')?s:'';
+let data={demos:[],rooms:[]},cat='';
+
+const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='rooms'?'🔑':'✦'}</span></div>`
+  +(c.category?`<span><span class="badge">${esc(c.category)}</span></span>`:'')
+  +`<h3>${hl(c.title)}</h3><p>${esc(c.summary)}</p>`
+  +((c.tags||[]).length?`<div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'')
+  +`<a class="btn main" href="cases/${kind}/${esc(c.slug)}/">${kind==='rooms'?'Відкрити кімнату →':'Детальніше →'}</a></article>`;
+
+const visible=a=>(a||[]).filter(c=>c&&c.published!==false&&okSlug(c.slug));
+function reveal(root){
+  const els=root.querySelectorAll('.rv:not(.in)');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+  els.forEach(e=>io.observe(e));
+}
+function renderDemos(){
+  const all=visible(data.demos),cats=[...new Set(all.map(c=>c.category).filter(Boolean))];
+  const chips=$('#chips');
+  chips.hidden=cats.length<2;
+  chips.innerHTML=cats.length<2?'':['',...cats].map(c=>`<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'Усі'}</button>`).join('');
+  const list=all.filter(c=>!cat||c.category===cat);
+  $('#list-demos').innerHTML=list.length?list.map(c=>card(c,'demos')).join(''):'<p class="card empty">Демо скоро з’являться.</p>';
+  reveal($('#list-demos'));
+}
+function renderRooms(){
+  const list=visible(data.rooms);
+  $('#list-rooms').innerHTML=list.length?list.map(c=>card(c,'rooms')).join(''):'<p class="card empty">Тут з’являться кімнати, до яких у вас є доступ.</p>';
+  reveal($('#list-rooms'));
+}
+function show(tab,push){
+  if(tab!=='rooms')tab='demos';
+  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('main',on);b.setAttribute('aria-selected',on)});
+  $('#pane-demos').hidden=tab!=='demos';$('#pane-rooms').hidden=tab!=='rooms';
+  /* одна вкладка без вибору не потрібна: рядок вкладок показуємо, лише коли є з чого обирати */
+  $('.tabs').hidden=$('#tab-rooms').hidden&&tab!=='rooms';
+  if(push)history.replaceState(null,'','#'+tab);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab,true));
+$('#chips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;renderDemos()};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+  data=d||data;
+  if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
+  renderDemos();renderRooms();
+  /* вкладка «Мої кімнати» з’являється, лише коли є кімнати (за прямим посиланням #rooms доступна завжди) */
+  $('#tab-rooms').hidden=!visible(data.rooms).length;
+  show(location.hash.slice(1));
+}).catch(()=>{$('#list-demos').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Оновіть сторінку.</p>'}).finally(()=>reveal(document));
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
