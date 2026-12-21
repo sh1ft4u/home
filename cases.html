@@ -31,7 +31,7 @@
 
 <div class="tabs" role="tablist" aria-label="Розділи">
 <button class="btn main" type="button" role="tab" id="tab-demos" data-tab="demos" aria-selected="true" aria-controls="pane-demos">Демо</button>
-<button class="btn" type="button" role="tab" id="tab-rooms" data-tab="rooms" aria-selected="false" aria-controls="pane-rooms" hidden>Мої кімнати</button>
+<button class="btn" type="button" role="tab" id="tab-cases" data-tab="cases" aria-selected="false" aria-controls="pane-cases" hidden>Мої кейси</button>
 </div>
 
 <section id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
@@ -39,9 +39,9 @@
 <div class="gal" id="list-demos"><p class="empty">Завантаження…</p></div>
 </section>
 
-<section id="pane-rooms" role="tabpanel" aria-labelledby="tab-rooms" hidden>
-<p class="lead" style="margin:0 0 24px">Повноцінні робочі кімнати. Доступ — за кодом, який ви отримали після замовлення чи підписки.</p>
-<div class="gal" id="list-rooms"></div>
+<section id="pane-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
+<p class="lead" style="margin:0 0 24px">Повні версії кейсів. Для входу потрібні ваша ел. пошта та код із листа.</p>
+<div class="gal" id="list-cases"></div>
 </section>
 
 <noscript><p class="card empty">Для перегляду кейсів потрібен JavaScript.</p></noscript>
@@ -63,13 +63,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const hl=s=>esc(s).replace(/\*(.+?)\*/g,'<em>$1</em>');
 const okSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s||'');
 const imgSrc=s=>/^(https?:\/\/|img\/)/.test(s||'')?s:'';
-let data={demos:[],rooms:[]},cat='';
+let data={demos:[]},cases=[],cat='';
 
-const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='rooms'?'🔑':'✦'}</span></div>`
+const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='cases'?'🔑':'✦'}</span></div>`
   +(c.category?`<span><span class="badge">${esc(c.category)}</span></span>`:'')
   +`<h3>${hl(c.title)}</h3><p>${esc(c.summary)}</p>`
   +((c.tags||[]).length?`<div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'')
-  +`<a class="btn main" href="cases/${kind}/${esc(c.slug)}/">${kind==='rooms'?'Відкрити кімнату →':'Детальніше →'}</a></article>`;
+  +`<a class="btn main" href="${kind==='cases'?'case.html?c='+esc(c.slug):'cases/demos/'+esc(c.slug)+'/'}">${kind==='cases'?'Відкрити кейс':'Детальніше'}</a></article>`;
 
 const visible=a=>(a||[]).filter(c=>c&&c.published!==false&&okSlug(c.slug));
 function reveal(root){
@@ -87,17 +87,16 @@ function renderDemos(){
   $('#list-demos').innerHTML=list.length?list.map(c=>card(c,'demos')).join(''):'<p class="card empty">Демо скоро з’являться.</p>';
   reveal($('#list-demos'));
 }
-function renderRooms(){
-  const list=visible(data.rooms);
-  $('#list-rooms').innerHTML=list.length?list.map(c=>card(c,'rooms')).join(''):'<p class="card empty">Тут з’являться кімнати, до яких у вас є доступ.</p>';
-  reveal($('#list-rooms'));
+function renderCases(){
+  $('#list-cases').innerHTML=cases.length?cases.map(c=>card(c,'cases')).join(''):'<p class="card empty">Кейси скоро з’являться.</p>';
+  reveal($('#list-cases'));
 }
 function show(tab,push){
-  if(tab!=='rooms')tab='demos';
+  if(tab!=='cases')tab='demos';
   document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('main',on);b.setAttribute('aria-selected',on)});
-  $('#pane-demos').hidden=tab!=='demos';$('#pane-rooms').hidden=tab!=='rooms';
+  $('#pane-demos').hidden=tab!=='demos';$('#pane-cases').hidden=tab!=='cases';
   /* одна вкладка без вибору не потрібна: рядок вкладок показуємо, лише коли є з чого обирати */
-  $('.tabs').hidden=$('#tab-rooms').hidden&&tab!=='rooms';
+  $('.tabs').hidden=$('#tab-cases').hidden&&tab!=='cases';
   if(push)history.replaceState(null,'','#'+tab);
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab,true));
@@ -107,9 +106,8 @@ addEventListener('hashchange',()=>show(location.hash.slice(1)));
 fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
   data=d||data;
   if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
-  renderDemos();renderRooms();
-  /* вкладка «Мої кімнати» з’являється, лише коли є кімнати (за прямим посиланням #rooms доступна завжди) */
-  $('#tab-rooms').hidden=!visible(data.rooms).length;
+  renderDemos();
+  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{cases=Array.isArray(l)?l:[];renderCases();$('#tab-cases').hidden=!cases.length;show(location.hash.slice(1))}).catch(()=>{});
   show(location.hash.slice(1));
 }).catch(()=>{$('#list-demos').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Оновіть сторінку.</p>'}).finally(()=>reveal(document));
 show(location.hash.slice(1));
