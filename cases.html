@@ -31,7 +31,7 @@
 
 <div class="tabs" role="tablist" aria-label="Розділи">
 <button class="btn main" type="button" role="tab" id="tab-demos" data-tab="demos" aria-selected="true" aria-controls="pane-demos">Демо</button>
-<button class="btn" type="button" role="tab" id="tab-cases" data-tab="cases" aria-selected="false" aria-controls="pane-cases" hidden>Мої кейси</button>
+<button class="btn" type="button" role="tab" id="tab-cases" data-tab="cases" aria-selected="false" aria-controls="pane-cases">Оплачені кейси</button>
 </div>
 
 <section id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
@@ -41,7 +41,7 @@
 
 <section id="pane-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
 <p class="lead" style="margin:0 0 24px">Повні версії кейсів. Для входу потрібні ваша ел. пошта та код із листа.</p>
-<div class="gal" id="list-cases"></div>
+<div class="gal" id="list-cases"><p class="card empty">Завантаження…</p></div>
 </section>
 
 <noscript><p class="card empty">Для перегляду кейсів потрібен JavaScript.</p></noscript>
@@ -107,7 +107,7 @@ fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.rej
   data=d||data;
   if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
   renderDemos();
-  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{cases=Array.isArray(l)?l:[];renderCases();$('#tab-cases').hidden=!cases.length;show(location.hash.slice(1))}).catch(()=>{});
+  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||l.some(c=>!c.slug))throw 0;cases=l;renderCases()}).catch(()=>{$('#list-cases').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Спробуйте пізніше.</p>'});
   show(location.hash.slice(1));
 }).catch(()=>{$('#list-demos').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Оновіть сторінку.</p>'}).finally(()=>reveal(document));
 show(location.hash.slice(1));
