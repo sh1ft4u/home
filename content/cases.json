@@ -54,5 +54,16 @@
       "cta_label": "Замовити повну версію",
       "cta_url": ""
     }
+  ],
+  "paid": [
+    {
+      "slug": "jsonly",
+      "published": true,
+      "title": "JSONly",
+      "category": "",
+      "image": "https://picsum.photos/id/1040/1920/1280.webp",
+      "summary": "tewst",
+      "tags": []
+    }
   ]
 }
