@@ -8,6 +8,7 @@ on:
       - 'content/seo.json'
       - 'scripts/build-cases.py'
       - 'scripts/case-template.html'
+  workflow_dispatch:
 
 permissions:
   contents: write
