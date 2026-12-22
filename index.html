@@ -4856,16 +4856,18 @@ requestAnimationFrame(frame);
 .rvf .send .pp-btn{width:100%}
 .rvf .send .pp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .rvf .full{grid-column:1/-1}
-.rvf .pick{display:grid;gap:6px}
+.rvf .pick{display:grid;gap:6px;position:relative}
+.rvf .pk-chips{display:flex;gap:6px;align-items:center;height:30px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.rvf .pk-none{font-size:12px;opacity:.8}
 .rvf .pk-field{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:38px;box-sizing:border-box;padding:4px 6px;background:#fff;border-radius:10px;cursor:text}
 .rvf .pk-field:focus-within{outline:2px solid #fff;outline-offset:2px}
 .rvf .pk-field input{flex:1 1 140px;min-width:120px;height:30px!important;padding:0 4px!important;background:transparent!important}
-.rvf .pk-chip{display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:3px 4px 3px 10px;border:0;border-radius:99px;background:linear-gradient(100deg,#7C3AED,#DB2777);color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
-.rvf .pk-chip span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvf .pk-chip{flex:none;display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:3px 4px 3px 10px;border:0;border-radius:99px;background:linear-gradient(100deg,#7C3AED,#DB2777);color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
+.rvf .pk-chip span{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rvf .pk-chip i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#ffffff40;display:grid;place-items:center;line-height:1}
-.rvf .pk-panel{background:#fff;color:#24164A;border-radius:12px;box-shadow:0 10px 26px rgba(36,22,74,.3);overflow:hidden}
-.rvf .pk-cats{display:flex;gap:6px;overflow-x:auto;padding:8px;border-bottom:1px solid #7C3AED22;scrollbar-width:none}
-.rvf .pk-cat{flex:none;padding:5px 11px;border:1px solid #7C3AED55;border-radius:99px;background:#fff;color:#24164A;font:600 12px Inter,sans-serif;cursor:pointer}
+.rvf .pk-panel{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:6px;background:#fff;color:#24164A;border-radius:12px;box-shadow:0 10px 26px rgba(36,22,74,.3);overflow:hidden}
+.rvf .pk-cats{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #7C3AED22}
+.rvf .pk-cat{padding:4px 10px;border:1px solid #7C3AED55;border-radius:99px;background:#fff;color:#24164A;font:600 12px Inter,sans-serif;cursor:pointer}
 .rvf .pk-cat[aria-pressed=true]{background:#7C3AED;border-color:#7C3AED;color:#fff}
 .rvf .pk-list{max-height:210px;overflow:auto;padding:4px}
 .rvf .pk-item{display:flex;gap:10px;align-items:center;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:#24164A;text-align:left;font:13px/1.3 Inter,sans-serif;cursor:pointer}
@@ -4982,12 +4984,14 @@ requestAnimationFrame(frame);
     const items = (await get(api + '?products=1')) || [], LIM = 60;
     const cats = [...new Set(items.flatMap(p => String(p.group || '').split(',').map(x => x.trim()).filter(Boolean)))];
     let cat = '';
-    const pick = make('div', 'full pick'), field = make('div', 'pk-field'), chips = make('span'), q = make('input');
+    const pick = make('div', 'full pick'), field = make('div', 'pk-field'), chips = make('div', 'pk-chips'), q = make('input');
+    const short = n => (n.match(/«([^»]+)»/) || [])[1] || n;   // у мітці лише текст у лапках
     const panel = make('div', 'pk-panel'), bar = make('div', 'pk-cats'), list = make('div', 'pk-list'), info = make('div', 'pk-info'), count = make('span'), done = make('button', '', 'Готово');
     q.type = 'text'; q.placeholder = 'Почніть вводити назву…'; q.autocomplete = 'off'; q.setAttribute('aria-label', 'Пошук матеріалу');
-    done.type = 'button'; panel.hidden = true; chips.style.display = 'contents';
-    const paintChips = () => chips.replaceChildren(...[...chosen].map(n => {
-      const b = make('button', 'pk-chip'), t = make('span', '', n), i = make('i', '', '×');
+    done.type = 'button'; panel.hidden = true;
+    const paintChips = () => chips.replaceChildren(...(chosen.size ? [...chosen] : [null]).map(n => {
+      if (!n) return make('span', 'pk-none', 'Нічого не обрано');
+      const b = make('button', 'pk-chip'), t = make('span', '', short(n)), i = make('i', '', '×');
       b.type = 'button'; b.title = n; b.setAttribute('aria-label', 'Прибрати: ' + n);
       b.append(t, i);
       b.onclick = e => { e.stopPropagation(); chosen.delete(n); paintChips(); paint(); };
@@ -5018,14 +5022,15 @@ requestAnimationFrame(frame);
     }
     info.append(count, done);
     panel.append(list, info);
-    field.append(chips, q);
-    pick.append(make('span', '', 'Що ви придбали? Оберіть один чи кілька матеріалів'), field, panel);
+    field.append(q);
+    pick.append(make('span', '', 'Що ви придбали? Оберіть один чи кілька матеріалів'), chips, field, panel);
     const open = () => { panel.hidden = false; };
     field.onclick = () => { q.focus(); open(); };
     q.onfocus = open; q.oninput = () => { open(); paint(); };
     done.onclick = () => { panel.hidden = true; };
     q.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); panel.hidden = true; } if (e.key === 'Backspace' && !q.value && chosen.size) { chosen.delete([...chosen].pop()); paintChips(); paint(); } };
     document.addEventListener('pointerdown', e => { if (!pick.contains(e.target)) panel.hidden = true; });
+    paintChips();
     paint();
     f.prepend(pick);
   }
