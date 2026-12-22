@@ -261,6 +261,7 @@ span.rv-ava{display:grid;place-items:center;font:600 22px Unbounded,sans-serif;c
 .rv-name{display:block;font:500 15px/1.3 Unbounded,sans-serif;color:var(--ink);overflow-wrap:anywhere}
 a.rv-name:hover{color:var(--v)}
 .rv-proj{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:#24164Aa6}
+.rv-proj a{color:inherit;text-decoration:underline;text-underline-offset:2px}.rv-proj a:hover{color:var(--v)}
 .rv-text{margin:6px 0 0;font-size:16px;line-height:1.75}
 .rv-orig{align-self:flex-start;background:none;border:0;padding:0;font:500 12px Inter,sans-serif;color:var(--d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .rv-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:16px;border-top:1px solid #7C3AED22}
@@ -1329,12 +1330,15 @@ function slide(v, i, total){
     head.append(initial);
   }
 
+const projLinks = v => { try { const a = JSON.parse(v.plinks || '[]'); return Array.isArray(a) ? a.filter(x => x && x.t && /^https:\/\//.test(x.u)) : []; } catch { return []; } };
   const who = el('div', 'rv-who');
   const link = https(au.url);
   const nm = link ? el('a', 'rv-name', name) : el('span', 'rv-name', name);
   if (link){ nm.href = link; nm.target = '_blank'; nm.rel = 'noopener noreferrer'; }
   who.append(nm);
-  if (v.title) who.append(el('span', 'rv-proj', String(v.title)));
+  const pl = projLinks(v);
+  if (pl.length) { const sp = el('span', 'rv-proj'); pl.forEach((x, i) => { if (i) sp.append('; '); const a = el('a', '', x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; sp.append(a); }); who.append(sp); }
+  else if (v.title) who.append(el('span', 'rv-proj', String(v.title)));
   head.append(who);
   s.append(head);
 
@@ -1618,7 +1622,7 @@ window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
-    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
+    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, plinks: x.plinks, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
     .catch(() => []));
 function filters(list, cfg){
   const slider = document.querySelector('#reviews .rv-slider');
