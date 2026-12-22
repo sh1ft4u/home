@@ -4857,13 +4857,18 @@ requestAnimationFrame(frame);
 .rvf .send .pp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .rvf .full{grid-column:1/-1}
 .rvf .pick{display:grid;gap:6px;position:relative}
-.rvf .pk-chips{display:flex;gap:6px;align-items:center;height:30px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.rvf .pk-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rvf .pk-reset{border:0;border-radius:99px;padding:3px 10px;background:#ffffff33;color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
+.rvf .pk-reset:disabled{opacity:.4;cursor:default}
+.rvf .pk-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
+.rvf .pk-warn{margin:8px 8px 0;padding:10px 12px;border-radius:12px;background:#FEF3C7;color:#92400E;font:600 12.5px/1.4 Inter,sans-serif}
+.rvf .pk-item.lock{opacity:.5}
 .rvf .pk-none{font-size:12px;opacity:.8}
 .rvf .pk-field{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:38px;box-sizing:border-box;padding:4px 6px;background:#fff;border-radius:10px;cursor:text}
 .rvf .pk-field:focus-within{outline:2px solid #fff;outline-offset:2px}
 .rvf .pk-field input{flex:1 1 140px;min-width:120px;height:30px!important;padding:0 4px!important;background:transparent!important}
 .rvf .pk-chip{flex:none;display:inline-flex;gap:6px;align-items:center;max-width:100%;padding:3px 4px 3px 10px;border:0;border-radius:99px;background:linear-gradient(100deg,#7C3AED,#DB2777);color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
-.rvf .pk-chip span{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvf .pk-chip span{max-width:min(260px,62vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rvf .pk-chip i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#ffffff40;display:grid;place-items:center;line-height:1}
 .rvf .pk-panel{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:6px;background:#fff;color:#24164A;border-radius:12px;box-shadow:0 10px 26px rgba(36,22,74,.3);overflow:hidden}
 .rvf .pk-cats{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid #7C3AED22}
@@ -4985,18 +4990,24 @@ requestAnimationFrame(frame);
     const cats = [...new Set(items.flatMap(p => String(p.group || '').split(',').map(x => x.trim()).filter(Boolean)))];
     let cat = '';
     const pick = make('div', 'full pick'), field = make('div', 'pk-field'), chips = make('div', 'pk-chips'), q = make('input');
+    const MAX = 3;
+    let warnT;
+    const head = make('div', 'pk-head'), reset = make('button', 'pk-reset', 'Скинути'), warn = make('div', 'pk-warn');
+    reset.type = 'button'; warn.hidden = true;
+    const showWarn = () => { warn.textContent = '✋ Можна обрати до ' + MAX + ' матеріалів. Якщо ви придбали більше, оберіть головні, а решту згадайте в тексті відгуку.'; warn.hidden = false; clearTimeout(warnT); warnT = setTimeout(() => { warn.hidden = true; }, 5000); };
+    const lock = () => list.querySelectorAll('.pk-item').forEach(b => b.classList.toggle('lock', chosen.size >= MAX && b.getAttribute('aria-pressed') !== 'true'));
     const short = n => (n.match(/«([^»]+)»/) || [])[1] || n;   // у мітці лише текст у лапках
     const panel = make('div', 'pk-panel'), bar = make('div', 'pk-cats'), list = make('div', 'pk-list'), info = make('div', 'pk-info'), count = make('span'), done = make('button', '', 'Готово');
     q.type = 'text'; q.placeholder = 'Почніть вводити назву…'; q.autocomplete = 'off'; q.setAttribute('aria-label', 'Пошук матеріалу');
     done.type = 'button'; panel.hidden = true;
-    const paintChips = () => chips.replaceChildren(...(chosen.size ? [...chosen] : [null]).map(n => {
+    const paintChips = () => { reset.disabled = !chosen.size; chips.replaceChildren(...(chosen.size ? [...chosen] : [null]).map(n => {
       if (!n) return make('span', 'pk-none', 'Нічого не обрано');
       const b = make('button', 'pk-chip'), t = make('span', '', short(n)), i = make('i', '', '×');
       b.type = 'button'; b.title = n; b.setAttribute('aria-label', 'Прибрати: ' + n);
       b.append(t, i);
       b.onclick = e => { e.stopPropagation(); chosen.delete(n); paintChips(); paint(); };
       return b;
-    }));
+    })); };
     const paint = () => {
       const term = q.value.trim().toLowerCase();
       const hit = items.filter(p => (!cat || String(p.group || '').split(',').map(x => x.trim()).includes(cat)) && p.name.toLowerCase().includes(term));
@@ -5004,12 +5015,13 @@ requestAnimationFrame(frame);
         const b = make('button', 'pk-item'), m = make('b', '', chosen.has(p.name) ? '✓' : '');
         b.type = 'button'; b.title = p.name; b.setAttribute('aria-pressed', chosen.has(p.name));
         b.append(m, make('span', '', p.name));
-        b.onclick = () => { chosen.has(p.name) ? chosen.delete(p.name) : chosen.add(p.name); b.setAttribute('aria-pressed', chosen.has(p.name)); m.textContent = chosen.has(p.name) ? '✓' : ''; paintChips(); count.textContent = info.dataset.t + (chosen.size ? ' · обрано: ' + chosen.size : ''); };
+        b.onclick = () => { if (!chosen.has(p.name) && chosen.size >= MAX) return showWarn(); chosen.has(p.name) ? chosen.delete(p.name) : chosen.add(p.name); b.setAttribute('aria-pressed', chosen.has(p.name)); m.textContent = chosen.has(p.name) ? '✓' : ''; paintChips(); lock(); count.textContent = info.dataset.t + (chosen.size ? ' · обрано: ' + chosen.size + ' з ' + MAX : ''); };
         return b;
       }));
       if (!hit.length) list.append(make('p', 'pp-text', items.length ? 'Нічого не знайдено' : 'Список поки недоступний. Напишіть назву в тексті відгуку.'));
       info.dataset.t = hit.length > LIM ? 'Показано ' + LIM + ' з ' + hit.length + ', уточніть пошук' : 'Знайдено: ' + hit.length;
-      count.textContent = info.dataset.t + (chosen.size ? ' · обрано: ' + chosen.size : '');
+      count.textContent = info.dataset.t + (chosen.size ? ' · обрано: ' + chosen.size + ' з ' + MAX : '');
+      lock();
     };
     if (cats.length > 1) {
       ['', ...cats].forEach(c => {
@@ -5021,9 +5033,11 @@ requestAnimationFrame(frame);
       panel.append(bar);
     }
     info.append(count, done);
-    panel.append(list, info);
+    panel.append(warn, list, info);
     field.append(q);
-    pick.append(make('span', '', 'Що ви придбали? Оберіть один чи кілька матеріалів'), chips, field, panel);
+    head.append(make('span', '', 'Що ви придбали? Оберіть до ' + MAX + ' матеріалів'), reset);
+    reset.onclick = () => { chosen.clear(); warn.hidden = true; paintChips(); paint(); };
+    pick.append(head, chips, field, panel);
     const open = () => { panel.hidden = false; };
     field.onclick = () => { q.focus(); open(); };
     q.onfocus = open; q.oninput = () => { open(); paint(); };
