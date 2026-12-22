@@ -4856,6 +4856,9 @@ requestAnimationFrame(frame);
 .rvf .send .pp-btn{width:100%}
 .rvf .send .pp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .rvf .full{grid-column:1/-1}
+.rvf .pick{display:grid;gap:6px}.rvf .plist{max-height:190px;overflow:auto;background:#fff;color:#24164A;border-radius:10px;padding:6px}
+.rvf .plist label{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:8px;cursor:pointer}.rvf .plist label:hover{background:#F3EEFF}
+.rvf .plist input{width:auto!important;height:auto!important;margin-top:3px}.rvf .chosen{font-size:12px;opacity:.9}
 .rvf label.agree{display:flex;gap:8px;align-items:center}
 .rvf form [role=status]{margin:0}.rvf form [role=status]:empty{display:none}
 @media(max-width:600px){.rvf form{grid-template-columns:1fr}.rvf .pp-img{aspect-ratio:16/6}}`;
@@ -4907,7 +4910,8 @@ requestAnimationFrame(frame);
     <p class="full" role="status"></p>`;
   const platforms = (d.platforms || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const plat = f.querySelector('.plat');
-  if (platforms.length) {
+  const general = !!(check && check.general);
+  if (platforms.length && !general) {
     plat.insertAdjacentHTML('beforeend', '<select name="category" required></select>');
     plat.lastChild.append(new Option('Оберіть зі списку', ''), ...platforms.map(v => new Option(v, v)));
   } else plat.remove();
@@ -4933,7 +4937,7 @@ requestAnimationFrame(frame);
   /* товар і платформа, задані під час створення посилання */
   let info = null;
   [['project', 'Ви придбали'], ['category', 'Співпраця: ']].forEach(([key, title]) => {
-    const value = check && check[key];
+    const value = general ? '' : check && check[key];
     if (!value) return;
     const hidden = make('input');
     hidden.type = 'hidden'; hidden.name = key; hidden.value = value;
@@ -4956,6 +4960,27 @@ requestAnimationFrame(frame);
     } else if (info) info.append(make('small', 'via', title + value));
     else f.prepend(make('div', 'full', title + value));
   });
+  /* загальне посилання: вибір одного чи кількох придбаних товарів */
+  const chosen = new Set();
+  if (general) {
+    const names = (await get(api + '?products=1')) || [];
+    const pick = make('div', 'full pick'), q = make('input'), list = make('div', 'plist'), sel = make('div', 'chosen');
+    pick.append(make('span', '', 'Що ви придбали? Можна обрати кілька матеріалів'));
+    q.type = 'search'; q.placeholder = 'Пошук за назвою'; q.setAttribute('aria-label', 'Пошук матеріалу');
+    list.setAttribute('role', 'group');
+    names.forEach(p => {
+      const l = make('label'), cb = make('input');
+      cb.type = 'checkbox';
+      cb.onchange = () => { cb.checked ? chosen.add(p.name) : chosen.delete(p.name); sel.textContent = chosen.size ? 'Обрано: ' + chosen.size : ''; };
+      l.append(cb, make('span', '', p.name));
+      l.dataset.n = p.name.toLowerCase();
+      list.append(l);
+    });
+    q.oninput = () => list.querySelectorAll('label').forEach(l => { l.hidden = !l.dataset.n.includes(q.value.trim().toLowerCase()); });
+    if (!names.length) list.append(make('span', '', 'Список поки недоступний. Напишіть назву в тексті відгуку.'));
+    pick.append(q, list, sel);
+    f.prepend(pick);
+  }
   body.append(f);
   f.querySelector('input:not([type=hidden])').focus();
 
@@ -4974,6 +4999,7 @@ requestAnimationFrame(frame);
   f.addEventListener('submit', async e => {
     e.preventDefault();
     if (sending || !agree.checked) return;
+    if (general && !chosen.size) { msg.textContent = 'Оберіть хоча б один матеріал зі списку.'; return; }
     sending = true;
     sync();
     msg.textContent = 'Надсилаємо…';
@@ -4983,7 +5009,7 @@ requestAnimationFrame(frame);
         try { avatar = await shrink(file.files[0]); }
         catch { throw new Error('photo'); }
       }
-      const r = await fetch(api, {method: 'POST', body: JSON.stringify({...Object.fromEntries(new FormData(f)), code, avatar})});
+      const r = await fetch(api, {method: 'POST', body: JSON.stringify({...Object.fromEntries(new FormData(f)), code, avatar, projects: [...chosen]})});
       const j = await r.json();
       if (!j.ok) throw new Error(j.error);
       f.replaceWith(make('p', 'pp-text', d.thanks || 'Дякуємо! Ваш відгук опубліковано.'));
