@@ -4,49 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Отримати доступ до кейсу | ШІFT</title>
+<title>Доступ до кейсу — ШІFT</title>
+<meta name="theme-color" content="#7C3AED">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cases.css">
+<style>
+.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:14px;text-align:left}
+.steps li{display:flex;gap:14px;align-items:flex-start}
+.steps .n{flex:none;width:32px;height:32px;border-radius:50%;background:#7C3AED;color:#fff;font:800 15px Unbounded,sans-serif;display:grid;place-items:center}
+.steps b{display:block;margin-bottom:2px}
+.ex{display:inline-block;margin-top:6px;padding:8px 12px;border-radius:12px;background:rgba(124,58,237,.1);font:600 14px/1.4 Inter,monospace;word-break:break-all}
+.ex mark{background:#7C3AED;color:#fff;border-radius:6px;padding:1px 6px}
+.acc{display:grid;gap:12px;max-width:460px;margin:0 auto}
+.acc input{width:100%;padding:13px 16px;border:2px solid #fff;border-radius:99px;font:inherit;color:var(--ink);background:#fff;box-sizing:border-box}
+.acc label{display:block;text-align:left;font-weight:600;font-size:14px;margin:0 0 4px 6px}
+.acc .btn{width:100%;justify-content:center}
+.or{display:flex;align-items:center;gap:12px;font-size:13px;opacity:.7;margin:4px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}
+.note{font-size:14px;opacity:.85;text-align:left;margin:0}
+.msg{min-height:1.5em;font-size:14px;margin:0;text-align:center}
+.code{font:800 30px Unbounded,sans-serif;letter-spacing:.06em;margin:12px 0;word-break:break-all}
+</style>
+<script>document.documentElement.classList.add("js");try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
 </head>
 <body>
-<nav><a class="logo" href="index.html"><img src="img/logo.png" alt="ШІFT"></a><div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases">Кейси</a></div></nav>
+<nav>
+<a class="logo" href="index.html" aria-label="ШІFT — на головну"><img src="img/logo.png" alt="ШІFT" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'ШІFT'}))"></a>
+<div class="menu"><a href="index.html">Головна</a><a href="cases.html">Кейси</a></div>
+<a class="btn main" id="nav-cta" href="index.html#contacts">Зв’язатися</a>
+</nav>
+
 <main>
-<h1 id="title">Отримати доступ до кейсу</h1>
-<div class="card frame"><div class="frame-body"><div class="frame-start" id="box">
-<p>Введіть пошту, яку вказали при оплаті, і останні 10 цифр номера замовлення з квитанції WayForPay.</p>
-<form class="gate" id="gate">
-<input name="email" type="email" placeholder="Ел. пошта" aria-label="Ел. пошта" autocomplete="email" required>
-<input name="order" type="text" inputmode="numeric" placeholder="10 цифр після тире" aria-label="Останні 10 цифр номера замовлення" autocomplete="off" required>
+<h1>Доступ до <em>кейсу</em></h1>
+<p class="lead" id="lead">Ви оплатили кейс і хочете його відкрити? Отримайте особистий код доступу: це займе хвилину.</p>
+
+<div class="card" id="card" style="max-width:640px;margin:0 auto;text-align:center">
+<div id="box">
+<ol class="steps">
+<li><span class="n">1</span><div><b>Знайдіть номер замовлення</b>У квитанції або листі від WayForPay. Він виглядає так:<br><span class="ex">WFP-SPC-3f9a1c7d52b08-<mark>4829104756</mark></span><br>Нам потрібні лише <b style="display:inline">останні 10 цифр</b> після останнього тире (на прикладі виділено).</div></li>
+<li><span class="n">2</span><div><b>Введіть пошту та 10 цифр</b>Пошту, яку вказували при оплаті.</div></li>
+<li><span class="n">3</span><div><b>Отримайте код</b>Він з’явиться тут, і кейс відкриється одразу. Збережіть код на випадок входу з іншого пристрою.</div></li>
+</ol>
+<form class="acc" id="gate" novalidate>
+<div><label for="em">Ел. пошта</label><input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+<div><label for="or">Останні 10 цифр номера замовлення</label><input id="or" name="order" type="text" inputmode="numeric" placeholder="наприклад, 4829104756" autocomplete="off" required></div>
 <button class="btn main" type="submit">Отримати код</button>
+<div class="or">або</div>
+<button class="btn" type="button" id="mailbtn">Отримати код на пошту</button>
+<p class="note">Другу кнопку натискайте, якщо при оплаті ви <b>не вказували пошту</b>, лише номер телефону. Введіть свою пошту: після перевірки автором код прийде на неї.</p>
+<p class="msg" id="msg" role="status"></p>
 </form>
-<p class="gate-msg" id="msg" role="status"></p>
-<p class="hint">Номер замовлення виглядає так: WFP-SPC-6b28f2c7e4583-<b>1797845796</b>. Введіть лише останні 10 цифр після останнього тире.</p>
-<p class="hint">Якщо при оплаті ви не вказували пошту, а лише номер телефону, введіть тут свою пошту: після перевірки код прийде на неї.</p>
-</div></div></div>
+</div>
+</div>
 </main>
-<style>.hint{max-width:420px;font-size:14px;opacity:.8;margin:6px 0 0}</style>
+
 <footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+
 <script>
 (()=>{
-const form=document.getElementById('gate'),msg=document.getElementById('msg'),box=document.getElementById('box');
+const $=s=>document.querySelector(s),form=$('#gate'),msg=$('#msg'),box=$('#box');
 const slug=new URLSearchParams(location.search).get('c')||'';
-const errors={notfound:'Оплату не знайдено. Перевірте пошту й 10 цифр номера замовлення. Якщо ви заплатили менше 5 хвилин тому, зачекайте й повторіть.',limit:'Забагато спроб. Спробуйте за 10 хвилин.',empty:'Введіть пошту та 10 цифр номера замовлення.'};
-form.onsubmit=async e=>{
-  e.preventDefault();msg.textContent='Перевіряю…';
+const errors={notfound:'Оплату не знайдено. Перевірте пошту й 10 цифр номера. Якщо ви заплатили менше 5 хвилин тому, зачекайте й повторіть.',nomail:'В оплаті немає пошти. Натисніть «Отримати код на пошту».',hasmail:'Ця оплата вже містить пошту. Натисніть «Отримати код».',limit:'Забагато спроб. Спробуйте за 10 хвилин.',empty:'Введіть пошту та 10 цифр номера замовлення.'};
+let cfg={};
+fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  cfg=d||{};
+  if(/^https:\/\//.test(cfg.contact_url||'')){$('#nav-cta').href=cfg.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
+  if(cfg.access_api&&slug)return fetch(cfg.access_api+'?cases=1').then(r=>r.json()).then(l=>{const c=(l||[]).find(x=>x.slug===slug);if(c)$('#lead').textContent='Кейс «'+c.title+'». Отримайте особистий код доступу: це займе хвилину.'});
+}).catch(()=>{});
+async function send(mode){
+  if(!form.reportValidity())return;
+  msg.textContent='Перевіряю…';
   try{
-    const cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
-    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'claim',slug,email:form.elements.email.value.trim(),order:form.elements.order.value.trim()})})).json();
+    if(!cfg.access_api)cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
+    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'claim',mode,slug,email:form.elements.email.value.trim(),order:form.elements.order.value.trim()})})).json();
     if(!j.ok)throw j.error;
-    document.getElementById('title').textContent=j.title;
     box.replaceChildren();
-    if(j.pending){const w=document.createElement('p');w.textContent='Заявку прийнято. Після перевірки автором код надійде на вашу пошту.';box.append(w);return}
+    const h=document.createElement('h2');h.textContent=j.title||'Готово';
+    const p=document.createElement('p');
+    if(j.pending){p.textContent='Заявку прийнято. Після перевірки автором код надійде на вашу пошту.';box.append(h,p);return}
     try{localStorage.setItem('case:'+slug,JSON.stringify({code:j.code}))}catch{}
-    const p=document.createElement('p');p.textContent='Ваш код доступу (збережіть його):';
-    const c=document.createElement('p');c.style.cssText='font:800 28px Unbounded,sans-serif;letter-spacing:.06em';c.textContent=j.code;
+    p.textContent='Ваш код доступу (збережіть його):';
+    const c=document.createElement('div');c.className='code';c.textContent=j.code;
     const a=document.createElement('a');a.className='btn main';a.href='case.html?c='+encodeURIComponent(slug);a.textContent='Відкрити кейс';
-    box.append(p,c,a);
+    box.append(h,p,c,a);
   }catch(x){msg.textContent=errors[x]||'Не вдалося перевірити оплату. Спробуйте пізніше.'}
-};
+}
+form.onsubmit=e=>{e.preventDefault();send('')};
+$('#mailbtn').onclick=()=>send('mail');
 })();
 </script>
 </body>
