@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Отримати доступ до кейсу | ШІFT</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cases.css">
+</head>
+<body>
+<nav><a class="logo" href="index.html"><img src="img/logo.png" alt="ШІFT"></a><div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases">Кейси</a></div></nav>
+<main>
+<h1 id="title">Отримати доступ до кейсу</h1>
+<div class="card frame"><div class="frame-body"><div class="frame-start" id="box">
+<p>Введіть пошту, яку вказали при оплаті, і останні 10 цифр номера замовлення з квитанції WayForPay.</p>
+<form class="gate" id="gate">
+<input name="email" type="email" placeholder="Ел. пошта" aria-label="Ел. пошта" autocomplete="email" required>
+<input name="order" type="text" inputmode="numeric" placeholder="10 цифр після тире" aria-label="Останні 10 цифр номера замовлення" autocomplete="off" required>
+<button class="btn main" type="submit">Отримати код</button>
+</form>
+<p class="gate-msg" id="msg" role="status"></p>
+<p class="hint">Номер замовлення виглядає так: WFP-SPC-6b28f2c7e4583-<b>1797845796</b>. Введіть лише останні 10 цифр після останнього тире.</p>
+<p class="hint">Якщо при оплаті ви не вказували пошту, а лише номер телефону, введіть тут свою пошту: після перевірки код прийде на неї.</p>
+</div></div></div>
+</main>
+<style>.hint{max-width:420px;font-size:14px;opacity:.8;margin:6px 0 0}</style>
+<footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
+<script>
+(()=>{
+const form=document.getElementById('gate'),msg=document.getElementById('msg'),box=document.getElementById('box');
+const slug=new URLSearchParams(location.search).get('c')||'';
+const errors={notfound:'Оплату не знайдено. Перевірте пошту й 10 цифр номера замовлення. Якщо ви заплатили менше 5 хвилин тому, зачекайте й повторіть.',limit:'Забагато спроб. Спробуйте за 10 хвилин.',empty:'Введіть пошту та 10 цифр номера замовлення.'};
+form.onsubmit=async e=>{
+  e.preventDefault();msg.textContent='Перевіряю…';
+  try{
+    const cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
+    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'claim',slug,email:form.elements.email.value.trim(),order:form.elements.order.value.trim()})})).json();
+    if(!j.ok)throw j.error;
+    document.getElementById('title').textContent=j.title;
+    box.replaceChildren();
+    if(j.pending){const w=document.createElement('p');w.textContent='Заявку прийнято. Після перевірки автором код надійде на вашу пошту.';box.append(w);return}
+    try{localStorage.setItem('case:'+slug,JSON.stringify({code:j.code}))}catch{}
+    const p=document.createElement('p');p.textContent='Ваш код доступу (збережіть його):';
+    const c=document.createElement('p');c.style.cssText='font:800 28px Unbounded,sans-serif;letter-spacing:.06em';c.textContent=j.code;
+    const a=document.createElement('a');a.className='btn main';a.href='case.html?c='+encodeURIComponent(slug);a.textContent='Відкрити кейс';
+    box.append(p,c,a);
+  }catch(x){msg.textContent=errors[x]||'Не вдалося перевірити оплату. Спробуйте пізніше.'}
+};
+})();
+</script>
+</body>
+</html>
