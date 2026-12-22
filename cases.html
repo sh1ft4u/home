@@ -3,133 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Кейси та демо — ШІFT</title>
-<meta name="description" content="Демо-версії вебкімнат, інтерактивів і сервісів ШІFT: відкрийте, спробуйте в браузері та замовте повну версію.">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="uk_UA">
-<meta property="og:site_name" content="ШІFT">
-<meta property="og:title" content="Кейси та демо — ШІFT">
-<meta property="og:description" content="Спробуйте демо вебкімнат, інтерактивів і сервісів ШІFT прямо в браузері.">
-<meta name="theme-color" content="#7C3AED">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="robots" content="noindex,nofollow">
+<title>Отримати доступ до кейсу | ШІFT</title>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/cases.css">
-<script>document.documentElement.classList.add("js");try{var _a=localStorage.getItem("shift-anim");if(_a===null?matchMedia("(prefers-reduced-motion:reduce)").matches:_a==="0")document.documentElement.classList.add("no-anim")}catch(e){}</script>
 </head>
 <body>
-<nav>
-<a class="logo" href="index.html" aria-label="ШІFT — на головну"><img src="img/logo.png" alt="ШІFT" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'ШІFT'}))"></a>
-<div class="menu"><a href="index.html">Головна</a><a href="cases.html" aria-current="page">Кейси</a></div>
-<a class="btn main" id="nav-cta" href="index.html#contacts">Зв’язатися</a>
-</nav>
-
+<nav><a class="logo" href="index.html"><img src="img/logo.png" alt="ШІFT"></a><div class="menu"><a href="index.html">Головна</a><a href="cases.html#cases">Кейси</a></div></nav>
 <main>
-<h1>Кейси та <em>демо</em></h1>
-<p class="lead">Живі приклади моїх вебкімнат, інтерактивів і сервісів. Відкривайте демо, пробуйте в браузері — без реєстрації й встановлення.</p>
-
-<div class="tabs" role="tablist" aria-label="Розділи">
-<button class="btn main" type="button" role="tab" id="tab-demos" data-tab="demos" aria-selected="true" aria-controls="pane-demos">Демо</button>
-<button class="btn" type="button" role="tab" id="tab-free" data-tab="free" aria-selected="false" aria-controls="pane-free">Безкоштовні</button>
-<button class="btn" type="button" role="tab" id="tab-cases" data-tab="cases" aria-selected="false" aria-controls="pane-cases">Оплачені кейси</button>
-</div>
-
-<section id="pane-demos" role="tabpanel" aria-labelledby="tab-demos">
-<div class="chips" id="chips" role="group" aria-label="Категорії" hidden></div>
-<div class="gal" id="list-demos"><p class="empty">Завантаження…</p></div>
-</section>
-
-<section id="pane-free" role="tabpanel" aria-labelledby="tab-free" hidden>
-<p class="lead" style="margin:0 0 24px">Повні безкоштовні матеріали: відкривайте й користуйтеся без коду та реєстрації.</p>
-<div class="gal" id="list-free"><p class="card empty">Завантаження…</p></div>
-</section>
-
-<section id="pane-cases" role="tabpanel" aria-labelledby="tab-cases" hidden>
-<p class="lead" style="margin:0 0 24px">Повні версії кейсів. Для входу потрібен код доступу з листа після покупки.</p>
-<div class="gal" id="list-cases"><p class="card empty">Завантаження…</p></div>
-</section>
-
-<noscript><p class="card empty">Для перегляду кейсів потрібен JavaScript.</p></noscript>
-
-<div class="card cta rv" style="margin-top:56px">
-<h2>Потрібна така <em>кімната</em> або сервіс?</h2>
-<p>Розкажіть про задачу — запропоную формат і зроблю під ваш проєкт.</p>
-<div class="row"><a class="btn main" id="cta-link" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Написати в Telegram</a><a class="btn" href="index.html#contacts">Усі контакти</a></div>
-</div>
+<h1 id="title">Отримати доступ до кейсу</h1>
+<div class="card frame"><div class="frame-body"><div class="frame-start" id="box">
+<p>Введіть пошту, яку вказали при оплаті, і останні 10 цифр номера замовлення з квитанції WayForPay.</p>
+<form class="gate" id="gate">
+<input name="email" type="email" placeholder="Ел. пошта" aria-label="Ел. пошта" autocomplete="email" required>
+<input name="order" type="text" inputmode="numeric" placeholder="10 цифр після тире" aria-label="Останні 10 цифр номера замовлення" autocomplete="off" required>
+<button class="btn main" type="submit">Отримати код</button>
+</form>
+<p class="gate-msg" id="msg" role="status"></p>
+<p class="hint">Номер замовлення виглядає так: WFP-SPC-6b28f2c7e4583-<b>1797845796</b>. Введіть лише останні 10 цифр після останнього тире.</p>
+<p class="hint">Якщо при оплаті ви не вказували пошту, а лише номер телефону, введіть тут свою пошту: після перевірки код прийде на неї.</p>
+</div></div></div>
 </main>
-
+<style>.hint{max-width:420px;font-size:14px;opacity:.8;margin:6px 0 0}</style>
 <footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
-
 <script>
 (()=>{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* *слово* у заголовку виділяється кольором (як в адмінці) */
-const hl=s=>esc(s).replace(/\*(.+?)\*/g,'<em>$1</em>');
-const okSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s||'');
-const imgSrc=s=>/^(https?:\/\/|img\/)/.test(s||'')?s:'';
-let data={demos:[]},cases=[],cat='';
-
-const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='cases'?'🔑':kind==='free'?'🎁':'✦'}</span></div>`
-  +(c.category?`<span><span class="badge">${esc(c.category)}</span></span>`:'')
-  +`<h3>${hl(c.title)}</h3><p>${esc(c.summary)}</p>`
-  +((c.tags||[]).length?`<div class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:'')
-  +`<a class="btn main" href="${kind==='cases'?'case.html?c='+esc(c.slug):kind==='free'?'case.html?f='+esc(c.slug):'cases/demos/'+esc(c.slug)+'/'}">${kind==='cases'?'Відкрити кейс':kind==='free'?'Відкрити':'Детальніше'}</a></article>`;
-
-const visible=a=>(a||[]).filter(c=>c&&c.published!==false&&okSlug(c.slug));
-function reveal(root){
-  const els=root.querySelectorAll('.rv:not(.in)');
-  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
-  els.forEach(e=>io.observe(e));
-}
-function renderDemos(){
-  const all=visible(data.demos),cats=[...new Set(all.map(c=>c.category).filter(Boolean))];
-  const chips=$('#chips');
-  chips.hidden=cats.length<2;
-  chips.innerHTML=cats.length<2?'':['',...cats].map(c=>`<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):'Усі'}</button>`).join('');
-  const list=all.filter(c=>!cat||c.category===cat);
-  $('#list-demos').innerHTML=list.length?list.map(c=>card(c,'demos')).join(''):'<p class="card empty">Демо скоро з’являться.</p>';
-  reveal($('#list-demos'));
-}
-function renderFree(){
-  const list=visible(data.free).filter(c=>/^https:\/\//.test(c.url||''));
-  $('#list-free').innerHTML=list.length?list.map(c=>card(c,'free')).join(''):'<p class="card empty">Безкоштовні матеріали скоро з’являться.</p>';
-  reveal($('#list-free'));
-}
-/* картки з адмінки (data.paid) мають перевагу над даними таблиці з тим самим slug */
-function paidList(){
-  const own=(data.paid||[]).filter(c=>c&&okSlug(c.slug)),server=cases.filter(c=>okSlug(c.slug));
-  return [...visible(own).map(c=>{const s=server.find(x=>x.slug===c.slug)||{};return {...s,...c,image:c.image||s.image,summary:c.summary||s.summary}}),
-    ...server.filter(s=>!own.some(c=>c.slug===s.slug))];
-}
-function renderCases(failed){
-  const list=paidList();
-  $('#list-cases').innerHTML=list.length?list.map(c=>card(c,'cases')).join(''):'<p class="card empty">'+(failed?'Не вдалося завантажити кейси. Спробуйте пізніше.':'Кейси скоро з’являться.')+'</p>';
-  reveal($('#list-cases'));
-}
-function show(tab,push){
-  if(tab!=='cases'&&tab!=='free')tab='demos';
-  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('main',on);b.setAttribute('aria-selected',on)});
-  $('#pane-demos').hidden=tab!=='demos';$('#pane-free').hidden=tab!=='free';$('#pane-cases').hidden=tab!=='cases';
-  /* одна вкладка без вибору не потрібна: рядок вкладок показуємо, лише коли є з чого обирати */
-  $('.tabs').hidden=$('#tab-cases').hidden&&tab!=='cases';
-  if(push)history.replaceState(null,'','#'+tab);
-}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab,true));
-$('#chips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;renderDemos()};
-addEventListener('hashchange',()=>show(location.hash.slice(1)));
-
-fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
-  data=d||data;
-  if(/^https:\/\//.test(d.contact_url||'')){$('#cta-link').href=d.contact_url;$('#nav-cta').href=d.contact_url;$('#nav-cta').target='_blank';$('#nav-cta').rel='noopener'}
-  renderDemos();renderFree();
-  if(!d.access_api||(data.paid||[]).length)renderCases();
-  if(d.access_api)fetch(d.access_api+'?cases=1').then(r=>r.json()).then(l=>{if(!Array.isArray(l)||l.some(c=>!c.slug))throw 0;cases=l;renderCases()}).catch(()=>renderCases(true));
-  show(location.hash.slice(1));
-}).catch(()=>{$('#list-demos').innerHTML='<p class="card empty">Не вдалося завантажити кейси. Оновіть сторінку.</p>'}).finally(()=>reveal(document));
-show(location.hash.slice(1));
+const form=document.getElementById('gate'),msg=document.getElementById('msg'),box=document.getElementById('box');
+const slug=new URLSearchParams(location.search).get('c')||'';
+const errors={notfound:'Оплату не знайдено. Перевірте пошту й 10 цифр номера замовлення. Якщо ви заплатили менше 5 хвилин тому, зачекайте й повторіть.',limit:'Забагато спроб. Спробуйте за 10 хвилин.',empty:'Введіть пошту та 10 цифр номера замовлення.'};
+form.onsubmit=async e=>{
+  e.preventDefault();msg.textContent='Перевіряю…';
+  try{
+    const cfg=await (await fetch('content/cases.json',{cache:'no-cache'})).json();
+    const j=await (await fetch(cfg.access_api,{method:'POST',body:JSON.stringify({action:'claim',slug,email:form.elements.email.value.trim(),order:form.elements.order.value.trim()})})).json();
+    if(!j.ok)throw j.error;
+    document.getElementById('title').textContent=j.title;
+    box.replaceChildren();
+    if(j.pending){const w=document.createElement('p');w.textContent='Заявку прийнято. Після перевірки автором код надійде на вашу пошту.';box.append(w);return}
+    try{localStorage.setItem('case:'+slug,JSON.stringify({code:j.code}))}catch{}
+    const p=document.createElement('p');p.textContent='Ваш код доступу (збережіть його):';
+    const c=document.createElement('p');c.style.cssText='font:800 28px Unbounded,sans-serif;letter-spacing:.06em';c.textContent=j.code;
+    const a=document.createElement('a');a.className='btn main';a.href='case.html?c='+encodeURIComponent(slug);a.textContent='Відкрити кейс';
+    box.append(p,c,a);
+  }catch(x){msg.textContent=errors[x]||'Не вдалося перевірити оплату. Спробуйте пізніше.'}
+};
 })();
 </script>
 </body>
