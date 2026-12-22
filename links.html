@@ -12,6 +12,8 @@ input,select,textarea{font:inherit;color:inherit;width:100%;box-sizing:border-bo
 textarea{height:300px;resize:vertical;font-weight:400}
 button{font:600 15px system-ui,sans-serif;padding:12px;border:0;border-radius:99px;background:#7C3AED;color:#fff;cursor:pointer}
 button:disabled{opacity:.6}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;background:#fff;color:#6D28D9;border:2px solid #C4B5FD}.tabs button[aria-selected=true]{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.pane{display:grid;gap:14px}
 </style></head><body><main>
 <h1>Тексти для покупця</h1>
 <section id="gate">
@@ -20,10 +22,21 @@ button:disabled{opacity:.6}
 <p id="gmsg" role="status"></p>
 </section>
 <div id="app" hidden>
+<div class="tabs" role="tablist" aria-label="Розділи">
+<button type="button" role="tab" id="tab-wfp" data-tab="wfp" aria-selected="true">Для WayForPay</button>
+<button type="button" role="tab" id="tab-prod" data-tab="prod" aria-selected="false">Для товару</button>
+</div>
+<div class="pane" id="pane-wfp" role="tabpanel" aria-labelledby="tab-wfp">
 <section>
-<label>Загальне посилання на відгук (одне для всіх листів WayForPay)<input id="gen" readonly></label><button data-copy="gen">Копіювати</button>
-<p>Покупець сам обирає в списку, що купив. Відгуки з нього завжди йдуть на модерацію.</p>
+<label>Загальне посилання на відгук<input id="gen" readonly></label><button data-copy="gen">Копіювати</button>
+<p>Одне для всіх листів. Покупець сам обирає в списку до 3 матеріалів, відгуки йдуть на модерацію.</p>
 </section>
+<section>
+<label>Лист для WayForPay (однаковий для всіх товарів)<textarea id="tpl"></textarea></label><button data-copy="tpl">Копіювати</button>
+<p>Текст береться з адмінки (Тексти для покупців, лист після оплати), посилання на відгук уже вставлене. Підстановки на кшталт {назва} і {архів} залиште, їх заповнить розділ «Для товару».</p>
+</section>
+</div>
+<div class="pane" id="pane-prod" role="tabpanel" aria-labelledby="tab-prod" hidden>
 <section>
 <label>Товар з магазину<select id="product"><option value="">Ввести вручну</option></select></label>
 <p id="shop" role="status"></p>
@@ -32,8 +45,8 @@ button:disabled{opacity:.6}
 <label>Посилання на архів<input id="archive" type="url"></label>
 <label>Ціна<input id="price" placeholder="100 грн"></label>
 <label>Платформа<select id="platform"><option value="">Оберіть зі списку</option></select></label>
-<button id="save">Зберегти для товару й отримати посилання для листа</button>
-<label>Лист після оплати (для WayForPay)<textarea id="letter"></textarea></label><button data-copy="letter">Копіювати</button>
+<button id="save">Зберегти дані товару (архів, ціна)</button>
+<label>Лист для цього товару (з архівом і загальним посиланням на відгук)<textarea id="letter"></textarea></label><button data-copy="letter">Копіювати</button>
 </section>
 <section>
 <label>1. Пропозиція та оплата: коротке повідомлення<textarea id="t0" style="height:130px"></textarea></label><button data-copy="t0">Копіювати</button>
@@ -45,6 +58,7 @@ button:disabled{opacity:.6}
 <p id="msg" role="status"></p>
 <label>2. Після оплати<textarea id="t2"></textarea></label><button data-copy="t2">Копіювати</button>
 </section>
+</div>
 <button id="exit">Вийти</button>
 </div>
 </main>
@@ -62,7 +76,7 @@ const first = () => { $('t0').value = fill(texts.payment_short || SHORT); $('t1'
 ['name', 'price', 'archive', 'url'].forEach(id => $(id).addEventListener('input', () => { first(); showLetter(); $('t2').value = ''; }));
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
-messages.then(d => { texts = d; first(); showLetter(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
+messages.then(d => { texts = d; first(); showLetter(); showTpl(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
 Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
   if (d.days != null) $('days').value = d.days || 7;
   names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
@@ -106,6 +120,13 @@ https://www.facebook.com/groups/sh1ft.edu
 Команда ШІFT.Освіта`;
 const GENERAL = 'https://sh1ft4u.github.io/home/?review=shop';
 $('gen').value = GENERAL;
+const showTpl = () => { $('tpl').value = (texts.letter || LETTER).split('{відгук}').join(GENERAL); };
+const tab = name => {
+  ['wfp', 'prod'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
+  try { sessionStorage.setItem('linkTab', name); } catch {}
+};
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+try { tab(sessionStorage.getItem('linkTab') || 'wfp'); } catch {}
 let reviewLink = GENERAL;
 const showLetter = () => { $('letter').value = fill(texts.letter || LETTER, {'відгук': GENERAL}); };
 const letter = () => showLetter();   // у листі для WayForPay завжди загальне посилання; індивідуальне створює кнопка «Створити посилання на відгук»
