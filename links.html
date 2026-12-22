@@ -21,6 +21,10 @@ button:disabled{opacity:.6}
 </section>
 <div id="app" hidden>
 <section>
+<label>Загальне посилання на відгук (одне для всіх листів WayForPay)<input id="gen" readonly></label><button data-copy="gen">Копіювати</button>
+<p>Покупець сам обирає в списку, що купив. Відгуки з нього завжди йдуть на модерацію.</p>
+</section>
+<section>
 <label>Товар з магазину<select id="product"><option value="">Ввести вручну</option></select></label>
 <p id="shop" role="status"></p>
 <label>Назва товару<input id="name" maxlength="200"></label>
@@ -100,9 +104,11 @@ https://www.facebook.com/groups/sh1ft.edu
 
 Успішних і натхненних уроків! 🚀
 Команда ШІFT.Освіта`;
-let reviewLink = '';
-const showLetter = () => { $('letter').value = reviewLink ? fill(texts.letter || LETTER, {'відгук': reviewLink}) : ''; };
-const letter = link => { reviewLink = link || ''; showLetter(); };
+const GENERAL = 'https://sh1ft4u.github.io/home/?review=shop';
+$('gen').value = GENERAL;
+let reviewLink = GENERAL;
+const showLetter = () => { $('letter').value = fill(texts.letter || LETTER, {'відгук': GENERAL}); };
+const letter = () => showLetter();   // у листі для WayForPay завжди загальне посилання; індивідуальне створює кнопка «Створити посилання на відгук»
 async function loadShop() {
   $('shop').textContent = 'Завантажую товари…';
   try {
