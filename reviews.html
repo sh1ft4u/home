@@ -105,7 +105,7 @@ span.rv-ava{display:grid;place-items:center;font:600 21px Unbounded,sans-serif;c
 .rv-name{display:block;font:500 15px/1.3 Unbounded,sans-serif;color:var(--ink);overflow-wrap:anywhere}
 a.rv-name:hover{color:var(--v)}
 .rv-proj{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mute)}
-.rv-proj a{color:inherit;text-decoration:underline;text-underline-offset:2px}.rv-proj a:hover{color:var(--v)}
+.rv-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .rv-text{font-size:15.5px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-line}
 .rv-text.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .rv-more,.rv-orig{align-self:flex-start;margin-top:-8px;padding:0;border:0;background:none;color:var(--d);font:600 13px/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -214,6 +214,7 @@ const PAGE = 12;
 const FH = 'https://freelancehunt.com/freelancer/oleg_chingaev.html#reviews';
 const $ = id => document.getElementById(id);
 const projLinks = v => { try { const a = JSON.parse(v.plinks || '[]'); return Array.isArray(a) ? a.filter(x => x && x.t && /^https:\/\//.test(x.u)) : []; } catch { return []; } };
+const shopBtn = v => { const pl = projLinks(v); if (!pl.length) return null; const b = el('button', 'btn rv-shop', '🛒 ' + (pl.length > 1 ? 'Ці товари у магазині' : 'Цей товар у магазині')); b.type = 'button'; b.onclick = () => pl.forEach(x => window.open(x.u, '_blank', 'noopener')); return b; };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const https = u => (typeof u === 'string' && /^https:\/\//i.test(u) ? u : '');
 const local = u => (typeof u === 'string' && /^(?![a-z][a-z0-9+.-]*:|\/\/)[^\s"'<>]+$/i.test(u) ? u : '');
@@ -276,9 +277,7 @@ function card(v, n){
   const nm = v.url ? el('a', 'rv-name', v.name) : el('span', 'rv-name', v.name);
   if (v.url){ nm.href = v.url; nm.target = '_blank'; nm.rel = 'noopener noreferrer'; }
   who.append(nm);
-  const pl = projLinks(v);
-  if (pl.length) { const sp = el('span', 'rv-proj'); pl.forEach((x, i) => { if (i) sp.append('; '); const a = el('a', '', x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; sp.append(a); }); who.append(sp); }
-  else if (v.title) who.append(el('span', 'rv-proj', String(v.title)));
+  if (v.title) who.append(el('span', 'rv-proj', v.title));
   head.append(who);
   s.append(head);
 
@@ -330,11 +329,13 @@ function card(v, n){
   if (v.verified) tags.append(el('span', 'rv-tag ok', '✓ Перевірений покупець'));
 
   const foot = el('div', 'rv-foot');
-  foot.append(meta);
+  const act = el('div', 'rv-act'), shop = shopBtn(v);
+  if (shop) act.append(shop);
+  foot.append(meta, act);
   if (v.source){
     const a = el('a', 'btn', /\/project\//.test(v.source) ? 'Першоджерело ↗' : 'На Freelancehunt ↗');
     a.href = v.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    foot.append(a);
+    act.append(a);
   }
   s.append(tags, foot);
   return s;
