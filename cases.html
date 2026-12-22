@@ -68,7 +68,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 /* *слово* у заголовку виділяється кольором (як в адмінці) */
 const hl=s=>esc(s).replace(/\*(.+?)\*/g,'<em>$1</em>');
 const okSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s||'');
-const imgSrc=s=>/^(https?:\/\/|img\/)/.test(s||'')?s:'';
+const imgSrc=s=>{s=String(s||'').trim();if(/^https?:\/\//.test(s))return s;s=s.replace(/^\/+/,'');return /^img\//.test(s)?s:''};   /* адмінка зберігає «/img/…» — прибираємо початковий слеш, бо сайт лежить у підпапці /home/ */
 let data={demos:[]},cases=[],cat='';
 
 const card=(c,kind)=>`<article class="card case rv"><div class="pic" aria-hidden="true">${imgSrc(c.image)?`<img loading="lazy" src="${esc(imgSrc(c.image))}" alt="" onerror="this.remove()">`:''}<span>${kind==='cases'?'🔑':kind==='free'?'🎁':'✦'}</span></div>`
