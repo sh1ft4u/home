@@ -5,7 +5,7 @@
   "demos": [
     {
       "slug": "neurolab",
-      "published": true,
+      "published": false,
       "category": "Вебкімнатиs",
       "title": "НейроЛабораторія вибору: *Точка неповернення*",
       "image": "img/case-neurolab.jpg",
@@ -59,7 +59,7 @@
     {
       "slug": "key-trainer",
       "published": true,
-      "title": "Клавіатурний тренажер",
+      "title": "Клавіатурний тренажер - *ШІФТ.Кейтрейнер*",
       "url": "https://cases.sh1ft-help4u.workers.dev/key-trainer/",
       "category": "Вебсервіс",
       "image": "/img/case-key-trainer.png",
@@ -71,7 +71,7 @@
     {
       "slug": "jsonly",
       "published": true,
-      "title": "JSONly",
+      "title": "Генератор посилання JSON файлів - *ШІFT.JSONly*",
       "category": "Вебсервіс",
       "image": "/img/jsonly.png",
       "summary": "Хостинг для JSON-файлів без реєстрації. Вставте код — отримайте постійне пряме посилання з увімкненим CORS. Надійний замінник Google Диска для ботів, фронтенду, віджетів та інтеграцій.",
