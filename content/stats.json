@@ -6,25 +6,25 @@
   "platforms": [
     {
       "id": "facebook",
-      "label": "Долучені до освітнього цифрового хабу",
+      "label": "Освітній цифровий хаб",
       "value": 43,
       "url": "https://www.facebook.com/groups/sh1ft.edu"
     },
     {
       "id": "instagram",
-      "label": "Фоловери сторінки з ШІ контентом",
+      "label": "ШІ креативи",
       "value": 52,
       "url": "https://www.instagram.com/sh1ft4u/"
     },
     {
       "id": "telegram",
-      "label": "Фоловери каналу із новинками магазину",
+      "label": "Канал з новинками",
       "value": 2,
       "url": "https://telegram.me/sh1ftedu"
     },
     {
       "id": "tiktok",
-      "label": "Фоловери каналу з ШІ відео",
+      "label": "ШІ відео",
       "value": 25,
       "url": "https://www.tiktok.com/@sh1ft.4u"
     }
