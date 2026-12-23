@@ -6,9 +6,21 @@
   "platforms": [
     {
       "id": "facebook",
-      "label": "Учасників освітнього хабу",
+      "label": "Долучені до освітнього цифрового хабу",
       "value": 43,
       "url": "https://www.facebook.com/groups/sh1ft.edu"
+    },
+    {
+      "id": "instagram",
+      "label": "Фоловери сторінки із ШІ контентом",
+      "value": 52,
+      "url": "https://www.instagram.com/sh1ft4u/"
+    },
+    {
+      "id": "telegram",
+      "label": "Фоловери каналу із новинками магазину",
+      "value": 2,
+      "url": "https://telegram.me/sh1ftedu"
     }
   ],
   "extra": []
