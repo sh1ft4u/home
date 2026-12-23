@@ -3,6 +3,13 @@
   "projects": null,
   "teachingStart": "",
   "teachingLabel": "Загальний стаж педагогічної діяльності",
-  "platforms": [],
+  "platforms": [
+    {
+      "id": "facebook",
+      "label": "Учасників освітнього хабу",
+      "value": 43,
+      "url": "https://www.facebook.com/groups/sh1ft.edu"
+    }
+  ],
   "extra": []
 }
