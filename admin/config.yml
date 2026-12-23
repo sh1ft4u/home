@@ -62,20 +62,11 @@ collections:
                 widget: list
                 summary: "{{fields.title}}"
                 fields:
-                  - { label: Назва, name: title, widget: string }
-                  - { label: Опис, name: text, widget: text }
-                  - { label: Відеофайл (mp4), name: video, widget: file }
+                  - { label: Посилання на YouTube, name: youtube, widget: string, required: false, hint: "Вставте посилання на відео: обкладинка й назва підтягнуться самі" }
+                  - { label: Назва (необов'язково), name: title, widget: string, required: false, hint: "Порожньо = назва з YouTube" }
+                  - { label: Опис, name: text, widget: text, required: false }
+                  - { label: Відеофайл (mp4, якщо не YouTube), name: video, widget: file, required: false }
                   - { label: Обкладинка, name: poster, widget: image, required: false }
-              - label: Вебкімнати
-                name: rooms
-                widget: list
-                summary: "{{fields.title}}"
-                fields:
-                  - { label: Назва, name: title, widget: string }
-                  - { label: Опис, name: text, widget: text }
-                  - { label: Зображення, name: image, widget: image, required: false }
-                  - { label: Посилання, name: link, widget: string, required: false }
-                  - { label: Текст кнопки, name: button, widget: string, default: "Демо кімнати →" }
           - label: Часті запитання
             name: faq
             widget: list
