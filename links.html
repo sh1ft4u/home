@@ -64,8 +64,9 @@ button:disabled{opacity:.6}
 <section>
 <label>Товар<select id="fbp"><option value="">Оберіть товар</option></select></label>
 <label>Текст поста (заголовок, опис, список, комплект)<textarea id="fbin" rows="9" placeholder="Вставте сюди готовий текст. Ціна, заклик до оплати, посилання й рядок про приватні повідомлення додадуться самі."></textarea></label>
+<label>Порожні рядки<select id="fbMode"><option value="blank">Невидимий символ у порожніх рядках (рекомендовано)</option><option value="plain">Звичайні порожні рядки</option></select></label>
 <label class="chk"><input type="checkbox" id="fbBold" checked> Виділяти цифри жирним (кирилицю Facebook жирним символами не вміє)</label>
-<label>Готовий пост<textarea id="fbout" rows="16" readonly></textarea></label><button data-copy="fbout">Копіювати</button>
+<label>Готовий пост<textarea id="fbout" rows="16" readonly></textarea></label><button data-copy="fbout">Копіювати</button> <button type="button" id="fbHtml">Копіювати як форматований текст</button>
 <p id="fbinfo"></p>
 <p>Як вставляти: у групі натисніть «Напишіть щось…», вставте текст (Ctrl+V). Порожні рядки збережуться. Посилання стоїть окремим рядком, тому Facebook покаже картку товару. Шаблон редагується в адмінці: «Тексти для покупців», пункт 5.</p>
 </section>
@@ -154,10 +155,22 @@ const buildFb = () => {
   t = t.replace(/\*\*([^*\n]+)\*\*/g, (m, x) => $('fbBold').checked ? [...x].map(boldChar).join('') : x);
   t = t.split('{текст}').join(fbNorm($('fbin').value));
   t = t.split('\n').map(l => l.replace(/[ \t]+$/g, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if ($('fbMode').value === 'blank') t = t.split('\n').map(l => l === '' ? '\u2800' : l).join('\n');   // Facebook при вставці викидає порожні рядки, а цей невидимий символ їх зберігає
   $('fbout').value = t;
   $('fbinfo').textContent = t ? 'Символів: ' + t.length + (p ? '' : ' · оберіть товар, щоб підставилися ціна й посилання') : '';
 };
-['fbp', 'fbin', 'fbBold'].forEach(id => { $(id).oninput = buildFb; $(id).onchange = buildFb; });
+['fbp', 'fbin', 'fbBold', 'fbMode'].forEach(id => { $(id).oninput = buildFb; $(id).onchange = buildFb; });
+$('fbHtml').onclick = async () => {
+  const blocks = []; let cur = [];
+  $('fbout').value.split('\n').forEach(l => { if (!l.trim() || l === '\u2800') { if (cur.length) blocks.push(cur); cur = []; } else cur.push(l); });
+  if (cur.length) blocks.push(cur);
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = blocks.map(b => '<p>' + b.map(esc).join('<br>') + '</p>').join('');
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([$('fbout').value], {type: 'text/plain'})})]);
+    $('fbinfo').textContent = 'Скопійовано як форматований текст: абзаци й переноси всередині абзацу.';
+  } catch { $('fbinfo').textContent = 'Браузер не дозволив копіювати так. Скористайтеся звичайною кнопкою «Копіювати».'; }
+};
 const showTpl = () => { $('tpl').value = (texts.letter || LETTER).split('{відгук}').join(GENERAL); };
 const tab = name => {
   ['wfp', 'prod', 'fb'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
