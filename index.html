@@ -184,7 +184,12 @@ body{background-attachment:fixed}
 .ab-hero{position:absolute;left:50%;top:52%;width:min(340px,80%);transform:translate(-50%,-50%);overflow:visible;transition:translate .35s}
 .ab-play .ab-hero{animation:ab-land .8s cubic-bezier(.3,1.5,.5,1)}@keyframes ab-land{from{transform:translate(-50%,-110%);opacity:0}}
 .ab-sack{transform-origin:24px 19px;transition:rotate .5s}.ab-dump .ab-sack{rotate:140deg}
-.ab-chip{position:absolute;z-index:2;max-width:40%;padding:12px 16px;border:3px solid #24164A;background:#fff;box-shadow:5px 5px 0 #7C3AED;font:500 11px/1.4 Unbounded,sans-serif;color:#24164A;cursor:pointer;transition:left .5s,top .5s,scale .4s,opacity .4s;animation:fl 4s ease-in-out infinite alternate}
+.ab-chip{position:absolute;z-index:2;max-width:40%;padding:12px 16px;border:3px solid #24164A;background:#fff;box-shadow:5px 5px 0 #7C3AED;font:500 11px/1.4 Unbounded,sans-serif;color:#24164A;cursor:pointer;transition:left .5s,top .5s,scale .4s,opacity .4s;animation:flyx var(--dur,6s) ease-in-out infinite alternate}
+.yt{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:16px;background:#24164A center/cover;cursor:pointer}
+.yt i{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#7C3AEDe6;box-shadow:0 8px 24px #0004;transition:scale .2s}.yt:hover i{scale:1.1}
+.yt i::after{content:"";position:absolute;left:26px;top:19px;border:13px solid transparent;border-left:21px solid #fff;border-right:0}
+.case iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px}
+@keyframes flyx{0%{translate:0 0;rotate:-2deg}25%{translate:var(--ax) var(--ay);rotate:2deg}50%{translate:calc(var(--ax)*-1) calc(var(--ay)*.5);rotate:-3deg}75%{translate:calc(var(--ax)*.6) calc(var(--ay)*-1);rotate:1deg}100%{translate:calc(var(--ax)*-.5) var(--ay);rotate:3deg}}
 .ab-hold{animation:none}.ab-in{animation:none;scale:.1;opacity:0;pointer-events:none}
 .ab-count{position:absolute;bottom:0;width:100%;text-align:center;font:500 13px Unbounded,sans-serif}
 .runner.ab-away:not(.close){opacity:0;visibility:hidden}
@@ -726,7 +731,7 @@ a.st-card .st-l{padding:0 36px}
 </section>
 
 <section id="cases"><h2 class="rv">Вітрина <em>проєктів</em></h2>
-<div class="tabs"><button class="btn main" data-tab="photo" aria-pressed="true">Фото</button><button class="btn" data-tab="video" aria-pressed="false">Відео</button><button class="btn" data-tab="rooms" aria-pressed="false">Вебкімнати</button></div>
+<div class="tabs"><button class="btn main" data-tab="photo" aria-pressed="true">Фото</button><button class="btn" data-tab="video" aria-pressed="false">Відео</button><button class="btn" data-tab="rooms" aria-pressed="false" hidden>Демо</button><button class="btn" data-tab="free" aria-pressed="false" hidden>Безкоштовні</button></div>
 <div class="gal" id="tab-photo">
 <div class="card case"><div class="pic"><img loading="lazy" src="img/photo-1.jpg" alt="" onerror="this.remove()"></div><h3>Дизайн та <em>афіші</em></h3><p>Візуальне оформлення для проєктів і подій.</p></div>
 <div class="card case"><div class="pic"><img loading="lazy" src="img/photo-2.jpg" alt="" onerror="this.remove()"></div><h3><em>ШІ</em>-візуалізації</h3><p>Зображення та персонажі, створені за допомогою нейромереж.</p></div>
@@ -736,6 +741,7 @@ a.st-card .st-l{padding:0 36px}
 <div class="card case"><video controls playsinline preload="none" poster="img/video-1.jpg" src="video/video-1.mp4"></video><h3>Промо<em>ролик</em></h3><p>Відео для проєкту або бренду.</p></div>
 <div class="card case"><video controls playsinline preload="none" poster="img/video-2.jpg" src="video/video-2.mp4"></video><h3>Навчальне <em>відео</em></h3><p>Матеріал для уроку чи курсу.</p></div>
 </div>
+<div class="gal" id="tab-free" hidden></div>
 <div class="gal" id="tab-rooms" hidden>
 <div class="card case"><div class="pic"><img loading="lazy" src="img/case-neurolab.jpg" alt="" onerror="this.remove()"></div><h3>НейроЛабораторія вибору: <em>Точка неповернення</em></h3><p>Інтерактивна 3D-вебкімната для 8–11 класів з 3D-рентгеном організму та симулятором вибору.</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
 <div class="card case"><div class="pic"><img loading="lazy" src="img/case-chaes.jpg" alt="" onerror="this.remove()"></div><h3>14 грудня — <em>День вшанування</em> ліквідаторів ЧАЕС</h3><p>Мультимедійний освітній веб-квест «під ключ».</p><a class="btn main" href="https://sites.google.com/galeshchynalitsey.ukr.education/cs4u" target="_blank" rel="noopener">Демо кімнати →</a></div>
@@ -1063,13 +1069,14 @@ cls.innerHTML=scene(R(0,0,80,56,'#FEF3C7')+R(0,40,80,16,'#E7C9A0')
 +pupil(5,'#5B3A1E','#3B82F6')+pupil(19,'#111827','#EC4899')+pupil(33,'#D97706','#22C55E')+pupil(47,'#7C2D12','#8B5CF6'),'Піксельний вчитель біля дошки розповідає учням');
 const buildBag=skills=>{
 const rows=Math.max(1,Math.ceil(skills.length/2)),XL=[2,0,5,3],XR=[62,68,60,65];
-const spots=skills.map((_,i)=>{const r=i>>1;return[(i%2?XR:XL)[r%4],rows>1?4+r*(72/(rows-1)):30]});
+const cols=innerWidth<640?2:3,cw=100/cols,gr=Math.max(1,Math.ceil(skills.length/cols)),rnd=(a,b)=>a+Math.random()*(b-a);
+const spots=skills.map((_,i)=>{const col=i%cols,r=i/cols|0;return[Math.max(1,Math.min(100-cw+4,col*cw+rnd(0,Math.max(2,cw-26)))),Math.max(3,Math.min(78,gr>1?4+r*(72/(gr-1))+rnd(-6,6):30))]});
 bag.style.height=Math.max(480,rows*74+60)+'px';
 bag.innerHTML=`<svg class="ab-hero" viewBox="0 0 34 26" shape-rendering="crispEdges" aria-hidden="true">${guy(2,2)}<g class="ab-sack">${R(22,11,4,3,'#B7791F')+R(21,13,6,1,'#24164A')+R(19,14,10,2,'#D69E45')+R(17,16,14,9,'#D69E45')+R(19,25,10,1,'#B7791F')}<text x="24" y="21.5" text-anchor="middle" font-size="3.6" font-weight="800" fill="#24164A">SKILLS</text></g></svg><p class="ab-count" aria-live="polite"></p>`;
 const count=bag.querySelector('.ab-count'),hero=bag.querySelector('.ab-hero');let got=0,busy=false;
 const show=()=>count.textContent=`У мішку: ${got} / ${skills.length}`;show();
 const chips=skills.map((name,i)=>{const c=document.createElement('button');c.type='button';c.className='ab-chip';c.textContent=name;
-const home=()=>{c.style.left=spots[i][0]+'%';c.style.top=spots[i][1]+'%';c.classList.remove('ab-in','ab-hold');c.disabled=false};home();c.home=home;c.style.animationDelay=-i*.7+'s';
+const home=()=>{c.style.left=spots[i][0]+'%';c.style.top=spots[i][1]+'%';c.classList.remove('ab-in','ab-hold');c.disabled=false};home();c.home=home;c.style.animationDelay=-rnd(0,6)+'s';c.style.setProperty('--dur',rnd(4.5,9).toFixed(1)+'s');c.style.setProperty('--ax',(rnd(12,34)*(Math.random()<.5?-1:1)).toFixed(0)+'px');c.style.setProperty('--ay',(rnd(10,26)*(Math.random()<.5?-1:1)).toFixed(0)+'px');
 c.onclick=()=>{if(busy)return;c.disabled=true;hero.style.translate=(spots[i][0]<50?-30:30)+'px -14px';c.classList.add('ab-hold');c.style.left='calc(50% - 50px)';c.style.top='38%';
 setTimeout(()=>{hero.style.translate='';c.classList.add('ab-in');c.style.left='58%';c.style.top='62%';got++;show();
 if(got===skills.length){busy=true;count.textContent='Усі навички зібрано! Висипаю…';setTimeout(()=>hero.classList.add('ab-dump'),600);
@@ -2026,7 +2033,8 @@ facebook:'<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 8
 instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="16.8" cy="7.2" r=".9" fill="#fff" stroke="none"/></svg>',
 telegram:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l5 2 2 6 3-4 5 4 3-15Z"/></svg>'};
 const COLOR={facebook:'#1877F2',instagram:'linear-gradient(135deg,#F59E0B,#DB2777,#7C3AED)',telegram:'#229ED9'};
-Promise.all([load('content/stats.json'),load('data/profile.json')]).then(([st,pr])=>{
+const soldCount=()=>load('content/review-form.json').then(f=>f&&f.api?fetch(f.api+'?stats=1').then(r=>r.json()).then(j=>num(j&&j.sold)):0).catch(()=>0);
+Promise.all([load('content/stats.json'),load('data/profile.json'),soldCount()]).then(([st,pr,sold])=>{
 const plats=(st&&Array.isArray(st.platforms)?st.platforms:[]).map(p=>({...p,value:num(p.value)})).filter(p=>p.value&&ICON[p.id]);
 const total=plats.reduce((a,p)=>a+p.value,0);
 let shown=false;
@@ -2053,6 +2061,7 @@ if(d<0){mo--;d+=new Date(t.getFullYear(),t.getMonth(),0).getDate()}
 if(mo<0){y--;mo+=12}
 if(y>=0){const parts=[[y,'рік','роки','років'],[mo,'місяць','місяці','місяців'],[d,'день','дні','днів']].filter(x=>x[0]>0);
 if(parts.length){const [first,...rest]=parts;items.push({end:first[0],fmt:nf,unit:pl(first[0],first[1],first[2],first[3]),note:rest.map(x=>x[0]+' '+pl(x[0],x[1],x[2],x[3])).join(' та '),label:(st&&st.teachingLabel)||'Загальний стаж педагогічної діяльності'})}}}
+if(sold)items.push({end:sold,fmt:nf,unit:pl(sold,'продаж','продажі','продажів'),note:'вебкімнат, ігор і уроків',label:'Продано матеріалів'});
 if(st&&Array.isArray(st.extra))st.extra.forEach(x=>{const v=num(x&&x.value);if(v&&x.label)items.push({end:v,fmt:n=>(x.prefix||'')+nf(n)+(x.suffix||''),label:String(x.label)})});
 const grid=document.getElementById('st-grid');
 items.forEach(it=>{const link=https(it.href),c=el(link?'a':'div','card st-card'),v=el('span','st-v'),n=el('span','st-n'),note=el('span','st-note',it.note||'\u00a0'),l=el('span','st-l',it.label);if(link){c.href=link;c.target='_blank';c.rel='noopener'}v.append(n);if(it.unit)v.append(el('span','st-u',it.unit));if(!it.note)note.style.visibility='hidden';c.append(v,note,l);grid.append(c);tilt(c);run(n,it.end,it.fmt)});
@@ -4407,17 +4416,33 @@ function awardPopup(x,title,opener){const d=el('dialog'),close=el('button'),body
   d.onclose=()=>{d.remove();document.documentElement.classList.remove('pp-open');opener.focus({preventScroll:true})};
   document.body.append(d);document.documentElement.classList.add('pp-open');d.showModal()}
 
-function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;
+const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);return m?m[1]:''};
+function ytCard(x,id){const d=card(),b=el('button','yt'),t=h3(x.title||''),p=txt(x.text);
+ b.type='button';b.setAttribute('aria-label','Дивитись відео');b.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';b.append(el('i'));
+ b.onclick=()=>{const f=el('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=t.textContent||'Відео';b.replaceWith(f)};
+ d.append(b,t,p);
+ if(!x.title)fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)).then(r=>r.json()).then(j=>{if(j&&j.title)t.textContent=j.title}).catch(()=>{});
+ return d}
+/* «Демо» і «Безкоштовні» підтягуються з content/cases.json: по 2 останні додані */
+function casesAuto(sec){
+ fetch('content/cases.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
+  const ok=a=>list(a).filter(x=>x&&x.published!==false&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x.slug||'')).slice(-2).reverse();
+  const mk=(x,href,label)=>{const c=card();c.append(pic(x.image),h3(x.title),txt(x.summary));const a=el('a','btn main');a.href=href;a.textContent=label;c.append(a);return c};
+  const sets={rooms:ok(d.demos).map(x=>mk(x,'cases/demos/'+x.slug+'/','Детальніше →')),free:ok(d.free).map(x=>mk(x,'case.html?f='+x.slug,'Відкрити →'))};
+  for(const k in sets){const g=$('#tab-'+k),b=$('[data-tab="'+k+'"]');if(!g||!b)continue;g.replaceChildren(...sets[k]);b.hidden=!sets[k].length}
+  const vis=[...document.querySelectorAll('[data-tab]')].filter(b=>!b.hidden);
+  if(vis.length)sec.hidden=false;
+  const cur=$('[data-tab][aria-pressed="true"]');if(vis.length&&(!cur||cur.hidden))vis[0].click()}).catch(()=>{})}
+function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;casesAuto(sec);
  const sets={
   photo:list(c.photo).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));return d}),
-  video:list(c.video).map(x=>{const d=card(),v=el('video');v.controls=true;v.playsInline=true;v.preload='none';
+  video:list(c.video).map(x=>{const yid=ytId(x.youtube);if(yid)return ytCard(x,yid);const d=card(),v=el('video');v.controls=true;v.playsInline=true;v.preload='none';
    if(asset(x.poster))v.poster=asset(x.poster);if(asset(x.video))v.src=asset(x.video);d.append(v,h3(x.title),txt(x.text));return d}),
-  rooms:list(c.rooms).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));
-   if(url(x.link))d.append(btn(x.link,x.button||'Детальніше →',true));return d})};
+  };
  let first=null;
  for(const k in sets){const g=$('#tab-'+k),b=$('[data-tab="'+k+'"]');if(!g||!b)continue;
   g.replaceChildren(...sets[k]);b.hidden=!sets[k].length;if(sets[k].length&&!first)first=b}
- if(!first){sec.hidden=true;return}
+ if(!first){return}
  const cur=$('[data-tab][aria-pressed="true"]');if(!cur||cur.hidden)first.click()}
 
 function faq(f){const s=$('#faq');if(!s)return;f=list(f);if(!f.length){s.hidden=true;return}
