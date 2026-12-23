@@ -12,7 +12,7 @@
     },
     {
       "id": "instagram",
-      "label": "Фоловери сторінки із ШІ контентом",
+      "label": "Фоловери сторінки з ШІ контентом",
       "value": 52,
       "url": "https://www.instagram.com/sh1ft4u/"
     },
@@ -21,6 +21,12 @@
       "label": "Фоловери каналу із новинками магазину",
       "value": 2,
       "url": "https://telegram.me/sh1ftedu"
+    },
+    {
+      "id": "tiktok",
+      "label": "Фоловери каналу з ШІ відео",
+      "value": 25,
+      "url": "https://www.tiktok.com/@sh1ft.4u"
     }
   ],
   "extra": [],
@@ -28,6 +34,6 @@
     "projects": "https://freelancehunt.com/freelancer/oleg_chingaev.html",
     "experience": "",
     "teaching": "",
-    "sold": ""
+    "sold": "https://sh1ftedu.wayforpay.shop/"
   }
 }
