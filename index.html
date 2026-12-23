@@ -1624,7 +1624,7 @@ function init(list){
 }
 
 /* відгуки покупців з Google Таблиці. ВСТАВТЕ сюди адресу веб-застосунку (…/exec) */
-window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbz1zxtLSgriYp8bRAmJMIrNi3DHlZAHsui01olpHYodu3t67JApgFhXvtS4LMOppPwb/exec';
+window.REVIEWS_API = 'https://script.google.com/macros/s/AKfycbyj4z4kLSfgATXsId07X0szFzvabFww27IBj1NIW1EA8PlmV1bIdzWYx04LPg9HHdnH/exec';
 // налаштування форми + єдині списки категорій і платформ (content/messages.json)
 const json = f => fetch(f, {cache: 'no-cache'}).then(r => r.json()).catch(() => ({}));
 window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content/messages.json')])
