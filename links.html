@@ -64,7 +64,8 @@ button:disabled{opacity:.6}
 <section>
 <label>Товар<select id="fbp"><option value="">Оберіть товар</option></select></label>
 <label>Текст поста (заголовок, опис, список, комплект)<textarea id="fbin" rows="9" placeholder="Вставте сюди готовий текст. Ціна, заклик до оплати, посилання й рядок про приватні повідомлення додадуться самі."></textarea></label>
-<label class="chk"><input type="checkbox" id="fbBold" checked> Виділяти цифри жирним (кирилицю Facebook жирним символами не вміє)</label>
+<label class="chk"><input type="checkbox" id="fbHead" checked> Перший рядок як жирний заголовок (кнопка «Копіювати для Facebook»)</label>
+<label class="chk"><input type="checkbox" id="fbBold" checked> У звичайному тексті виділяти жирним цифри й латиницю (кирилицю символами виділити не можна)</label>
 <label>Готовий пост<textarea id="fbout" rows="16" readonly></textarea></label><button type="button" id="fbHtml">Копіювати для Facebook</button> <button data-copy="fbout">Копіювати звичайним текстом</button>
 <p id="fbinfo"></p>
 <p>Як вставляти: натисніть «Копіювати для Facebook», у групі відкрийте «Напишіть щось…» і вставте текст (Ctrl+V). Так абзаци відокремлюються, а пункти списку йдуть щільно один під одним. Посилання стоїть окремим рядком, тож Facebook покаже картку товару. Звичайне копіювання Facebook перетворює на однакові відступи між усіма рядками. Шаблон редагується в адмінці: «Тексти для покупців», пункт 5.</p>
@@ -142,28 +143,34 @@ const fbNorm = raw => {
     if (!l) { if (out.length && out[out.length - 1] !== '') out.push(''); prevOwn = false; return; }
     const own = !out.length || /^(📦|💰|⚡|📩)/.test(l);   // перший рядок (заголовок) і службові рядки відокремлюються порожнім рядком
     if (out.length && out[out.length - 1] !== '' && (own || prevOwn)) out.push('');
-    out.push(l); prevOwn = own;
+    out.push(l.replace(/^(📦\s*)([^:*]{1,40}:)/, '$1**$2**')); prevOwn = own;   // «📦 У комплекті:» — підпис жирним
   });
   while (out[out.length - 1] === '') out.pop();
   return out.join('\n');
 };
+let fbRich = '';
 const buildFb = () => {
   const p = shop.find(x => x.id === $('fbp').value);
   let t = (texts.fb_template || FB_TPL).replace(/\r\n?/g, '\n');
   t = t.split('{ціна}').join(p ? price(p.price) : '…').split('{назва}').join(p ? p.name : '…').split('{посилання}').join(p ? SHOP_URL + '/prod/' + p.id : '…');
-  t = t.replace(/\*\*([^*\n]+)\*\*/g, (m, x) => $('fbBold').checked ? [...x].map(boldChar).join('') : x);
   t = t.split('{текст}').join(fbNorm($('fbin').value));
   t = t.split('\n').map(l => l.replace(/[ \t]+$/g, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  fbRich = t;   // з позначками **жирний**: з нього збирається форматований текст для Facebook
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, (m, x) => $('fbBold').checked ? [...x].map(boldChar).join('') : x);
   $('fbout').value = t;
   $('fbinfo').textContent = t ? 'Символів: ' + t.length + (p ? '' : ' · оберіть товар, щоб підставилися ціна й посилання') : '';
 };
-['fbp', 'fbin', 'fbBold'].forEach(id => { $(id).oninput = buildFb; $(id).onchange = buildFb; });
+['fbp', 'fbin', 'fbBold', 'fbHead'].forEach(id => { $(id).oninput = buildFb; $(id).onchange = buildFb; });
 $('fbHtml').onclick = async () => {
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
   const blocks = []; let cur = [];
-  $('fbout').value.split('\n').forEach(l => { if (!l.trim() || l === '\u2800') { if (cur.length) blocks.push(cur); cur = []; } else cur.push(l); });
+  fbRich.split('\n').forEach(l => { if (!l.trim()) { if (cur.length) blocks.push(cur); cur = []; } else cur.push(l); });
   if (cur.length) blocks.push(cur);
-  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const html = blocks.map(b => '<p>' + b.map(esc).join('<br>') + '</p>').join('');
+  let html = '';
+  blocks.forEach((b, i) => {
+    if (i === 0 && $('fbHead').checked) { html += '<h2><strong>' + esc(b[0]).replace(/<\/?strong>/g, '') + '</strong></h2>'; b = b.slice(1); if (!b.length) return; }
+    html += '<p>' + b.map(esc).join('<br>') + '</p>';
+  });
   try {
     await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([$('fbout').value], {type: 'text/plain'})})]);
     $('fbinfo').textContent = 'Скопійовано. Вставте в групу Facebook (Ctrl+V).';
