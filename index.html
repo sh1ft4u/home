@@ -606,7 +606,10 @@ a.st-card .st-l{padding:0 36px}
 @keyframes awIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
 @media(prefers-reduced-motion:reduce){.aw-pop[open]{animation:none}}
 .vd-card .yt{flex:none}
-.vd-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.ph-card .pic{flex:none;width:100%;aspect-ratio:4/3;margin:0;cursor:pointer}.ph-card .pic img{object-position:top}
+.aw-pop .ph-full{display:block;width:auto;max-width:calc(100% - 24px);max-height:60dvh;margin:56px auto 0;border-radius:18px;cursor:zoom-in}
+.aw-pop .ph-full.big{max-width:100%;width:100%;max-height:none;border-radius:0;cursor:zoom-out}
+.vd-card p,.ph-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .aw-pop .vd-media{display:block;width:100%;aspect-ratio:16/9;border:0;background:#24164A}
 .aw-pop .vd-media.tall{width:auto;max-width:100%;height:min(56dvh,560px);aspect-ratio:9/16;margin:56px auto 0;border-radius:18px}
 .aw-pop .vd-media:not(.tall){margin-top:56px}
@@ -4463,6 +4466,27 @@ function videoPopup(x,title,opener){const d=el('dialog'),close=el('button'),body
   d.append(close,m,body);openPop(d,opener)}
 
 const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);return m?m[1]:''};
+/* посилання на картинку: пряме https://… лишається як є; посилання «поділитися» з Google Диска й Dropbox перетворюються на пряме */
+const imgLink=u=>{u=String(u||'').trim();const g=u.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/);
+ if(g)return 'https://drive.google.com/thumbnail?id='+g[1]+'&sz=w2000';
+ if(/^https:\/\/(www\.)?dropbox\.com\//.test(u))return u.replace(/([?&])dl=[01]/,'$1raw=1');
+ return u};
+/* фото: на картці обкладинка й короткий опис, у вікні — все зображення (клік збільшує), детальний опис і кнопки */
+function photoCard(x){const d=card('article'),p=pic(imgLink(x.image)),t=h3(x.title),more=el('button','aw-more');
+ more.type='button';more.textContent='Детальніше';more.setAttribute('aria-haspopup','dialog');
+ d.classList.add('aw-card','ph-card');d.append(p,t,txt(x.text||x.more),more);
+ d.onclick=()=>photoPopup(x,t,more);return d}
+
+function photoPopup(x,title,opener){const d=el('dialog'),close=el('button'),body=el('div'),h=title.cloneNode(true),src=asset(imgLink(x.image));
+  d.className='aw-pop';h.id='aw-title';d.setAttribute('aria-labelledby',h.id);
+  close.type='button';close.className='aw-x';close.textContent='×';close.setAttribute('aria-label','Закрити');close.onclick=()=>d.close();
+  d.append(close);
+  if(src){const i=el('img','ph-full');i.src=src;i.alt=h.textContent;i.title='Натисніть, щоб збільшити або зменшити';i.onclick=()=>i.classList.toggle('big');i.onerror=()=>{i.remove();d.classList.add('no-pic')};d.append(i)}else d.classList.add('no-pic');
+  body.className='aw-body';body.append(h);
+  String(x.more||x.text||'').split(/\n+/).filter(v=>v.trim()).forEach(v=>{const q=el('p');q.textContent=v;body.append(q)});
+  popButtons(x,d,body);
+  d.append(body);openPop(d,opener)}
+
 function videoCard(x){const id=ytId(x.youtube),d=card('article'),b=el('button','yt'),t=h3(x.title||''),more=el('button','aw-more');
  b.type='button';b.setAttribute('aria-label','Дивитись відео');b.setAttribute('aria-haspopup','dialog');b.append(el('i'));
  const cover=id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':asset(x.poster);if(cover)b.style.backgroundImage='url("'+encodeURI(cover)+'")';
@@ -4485,7 +4509,7 @@ function cases(c){c=c||{};const sec=$('#cases');if(!sec)return;
  if(c.buttons){Object.keys(tabButtons).forEach(k=>{if(c.buttons[k])tabButtons[k]=c.buttons[k]});tabCta()}
  casesAuto(sec);
  const sets={
-  photo:list(c.photo).map(x=>{const d=card();d.append(pic(x.image),h3(x.title),txt(x.text));return d}),
+  photo:list(c.photo).map(photoCard),
   video:list(c.video).map(videoCard),
   };
  let first=null;
