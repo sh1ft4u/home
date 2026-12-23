@@ -55,8 +55,17 @@ collections:
                 summary: "{{fields.title}}"
                 fields:
                   - { label: Назва, name: title, widget: string, hint: "*зірочки* — виділення кольором" }
-                  - { label: Опис, name: text, widget: text }
-                  - { label: Зображення, name: image, widget: image, required: false }
+                  - { label: Короткий опис (на картці), name: text, widget: text }
+                  - { label: Детальний опис (у спливному вікні), name: more, widget: text, required: false, hint: "Кожен абзац з нового рядка. Якщо порожньо, у вікні буде короткий опис" }
+                  - { label: Посилання на зображення, name: image, widget: string, required: false, hint: "Пряме https://… посилання на картинку, або посилання з Google Диска (доступ «Усі, хто має посилання») чи Dropbox" }
+                  - label: Кнопки (у спливному вікні)
+                    name: buttons
+                    widget: list
+                    required: false
+                    summary: "{{fields.label}}"
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string }
+                      - { label: Посилання, name: link, widget: string, hint: "Повне https://… або розділ сторінки, наприклад #reviews" }
               - label: Відео
                 name: video
                 widget: list
