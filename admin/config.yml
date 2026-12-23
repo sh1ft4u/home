@@ -64,9 +64,48 @@ collections:
                 fields:
                   - { label: Посилання на YouTube, name: youtube, widget: string, required: false, hint: "Вставте посилання на відео: обкладинка й назва підтягнуться самі" }
                   - { label: Назва (необов'язково), name: title, widget: string, required: false, hint: "Порожньо = назва з YouTube" }
-                  - { label: Опис, name: text, widget: text, required: false }
+                  - { label: Короткий опис (під відео), name: text, widget: text, required: false }
+                  - { label: Детальний опис (у спливному вікні), name: more, widget: text, required: false, hint: "Кожен абзац з нового рядка. Якщо порожньо, у вікні буде короткий опис" }
                   - { label: Відеофайл (mp4, якщо не YouTube), name: video, widget: file, required: false }
                   - { label: Обкладинка, name: poster, widget: image, required: false }
+                  - label: Кнопки (у спливному вікні)
+                    name: buttons
+                    widget: list
+                    required: false
+                    summary: "{{fields.label}}"
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string }
+                      - { label: Посилання, name: link, widget: string, hint: "Повне https://… або розділ сторінки, наприклад #reviews" }
+              - label: Кнопки під вкладками
+                name: buttons
+                widget: object
+                collapsed: true
+                hint: "Під кожною вкладкою одна кнопка. Порожній текст або посилання = кнопки немає"
+                fields:
+                  - label: Вкладка «Фото»
+                    name: photo
+                    widget: object
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string, required: false }
+                      - { label: Посилання, name: link, widget: string, required: false }
+                  - label: Вкладка «Відео»
+                    name: video
+                    widget: object
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string, required: false }
+                      - { label: Посилання, name: link, widget: string, required: false }
+                  - label: Вкладка «Демо»
+                    name: rooms
+                    widget: object
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string, required: false }
+                      - { label: Посилання, name: link, widget: string, required: false }
+                  - label: Вкладка «Безкоштовні»
+                    name: free
+                    widget: object
+                    fields:
+                      - { label: Текст кнопки, name: label, widget: string, required: false }
+                      - { label: Посилання, name: link, widget: string, required: false }
           - label: Часті запитання
             name: faq
             widget: list
@@ -98,7 +137,7 @@ collections:
             required: false
             summary: "{{fields.label}}: {{fields.value}}"
             fields:
-              - { label: Платформа, name: id, widget: select, options: [facebook, instagram, telegram] }
+              - { label: Платформа, name: id, widget: select, options: [facebook, instagram, telegram, tiktok] }
               - { label: Підпис, name: label, widget: string }
               - { label: Кількість підписників, name: value, widget: number, value_type: int, min: 0 }
               - { label: Посилання, name: url, widget: string, required: false }
@@ -112,6 +151,17 @@ collections:
               - { label: Підпис, name: label, widget: string }
               - { label: Перед числом (напр. «>»), name: prefix, widget: string, required: false }
               - { label: Після числа (напр. «+»), name: suffix, widget: string, required: false }
+              - { label: "Посилання (є = плитка-кнопка, порожньо = звичайна плитка)", name: url, widget: string, required: false }
+          - label: Посилання на плитках з цифрами
+            name: links
+            widget: object
+            required: false
+            hint: "Заповнене посилання робить плитку кнопкою, порожнє — звичайною плиткою. https://…, розділ сторінки (#reviews) або сторінка сайту (cases.html)"
+            fields:
+              - { label: Виконано проєктів, name: projects, widget: string, required: false }
+              - { label: Досвід на Freelancehunt, name: experience, widget: string, required: false }
+              - { label: Педагогічний стаж, name: teaching, widget: string, required: false }
+              - { label: Продано матеріалів, name: sold, widget: string, required: false }
 
       - name: eco
         label: Екосистема (напрями)
