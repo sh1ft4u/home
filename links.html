@@ -25,6 +25,7 @@ button:disabled{opacity:.6}
 <div class="tabs" role="tablist" aria-label="Розділи">
 <button type="button" role="tab" id="tab-wfp" data-tab="wfp" aria-selected="true">Для WayForPay</button>
 <button type="button" role="tab" id="tab-prod" data-tab="prod" aria-selected="false">Для товару</button>
+<button type="button" role="tab" id="tab-fb" data-tab="fb" aria-selected="false">Для Facebook</button>
 </div>
 <div class="pane" id="pane-wfp" role="tabpanel" aria-labelledby="tab-wfp">
 <section>
@@ -59,6 +60,16 @@ button:disabled{opacity:.6}
 <label>2. Після оплати<textarea id="t2"></textarea></label><button data-copy="t2">Копіювати</button>
 </section>
 </div>
+<div class="pane" id="pane-fb" role="tabpanel" aria-labelledby="tab-fb" hidden>
+<section>
+<label>Товар<select id="fbp"><option value="">Оберіть товар</option></select></label>
+<label>Текст поста (заголовок, опис, список, комплект)<textarea id="fbin" rows="9" placeholder="Вставте сюди готовий текст. Ціна, заклик до оплати, посилання й рядок про приватні повідомлення додадуться самі."></textarea></label>
+<label class="chk"><input type="checkbox" id="fbBold" checked> Виділяти цифри жирним (кирилицю Facebook жирним символами не вміє)</label>
+<label>Готовий пост<textarea id="fbout" rows="16" readonly></textarea></label><button data-copy="fbout">Копіювати</button>
+<p id="fbinfo"></p>
+<p>Як вставляти: у групі натисніть «Напишіть щось…», вставте текст (Ctrl+V). Порожні рядки збережуться. Посилання стоїть окремим рядком, тому Facebook покаже картку товару. Шаблон редагується в адмінці: «Тексти для покупців», пункт 5.</p>
+</section>
+</div>
 <button id="exit">Вийти</button>
 </div>
 </main>
@@ -76,7 +87,7 @@ const first = () => { $('t0').value = fill(texts.payment_short || SHORT); $('t1'
 ['name', 'price', 'archive', 'url'].forEach(id => $(id).addEventListener('input', () => { first(); showLetter(); $('t2').value = ''; }));
 const names = a => (a || []).map(v => v.name || v);
 const messages = get('content/messages.json');
-messages.then(d => { texts = d; first(); showLetter(); showTpl(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
+messages.then(d => { texts = d; first(); showLetter(); showTpl(); buildFb(); }).catch(() => { $('msg').textContent = 'Не вдалося завантажити content/messages.json'; });
 Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch(() => ({}))]).then(([m, d]) => {
   if (d.days != null) $('days').value = d.days || 7;
   names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
@@ -120,9 +131,36 @@ https://www.facebook.com/groups/sh1ft.edu
 Команда ШІFT.Освіта`;
 const GENERAL = 'https://sh1ft4u.github.io/home/?review=shop';
 $('gen').value = GENERAL;
+/* ---- Пост для Facebook: чистимо переноси рядків і збираємо за шаблоном ---- */
+const FB_TPL = `{текст}\n\n**💰 Вартість комплекту: {ціна}.**\n\n⚡ Оплатити та миттєво отримати матеріал на пошту можна за покликанням:\n\n{посилання}\n\n📩 Якщо зручніше буде за реквізитами ФОП або виникли запитання — звертайтесь в приватні повідомлення! Завжди радий допомогти 🙌`;
+const SHOP_URL = 'https://sh1ftedu.wayforpay.shop';
+const boldChar = c => { const n = c.charCodeAt(0); return n >= 65 && n <= 90 ? String.fromCodePoint(0x1D5D4 + n - 65) : n >= 97 && n <= 122 ? String.fromCodePoint(0x1D5EE + n - 97) : n >= 48 && n <= 57 ? String.fromCodePoint(0x1D7EC + n - 48) : c; };
+const fbNorm = raw => {
+  const lines = String(raw || '').replace(/\r\n?/g, '\n').replace(/[\u200B-\u200D\uFEFF\u2028\u2029]/g, '').replace(/\u00A0/g, ' ').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim());
+  const out = []; let prevOwn = false;
+  lines.forEach(l => {
+    if (!l) { if (out.length && out[out.length - 1] !== '') out.push(''); prevOwn = false; return; }
+    const own = !out.length || /^(📦|💰|⚡|📩)/.test(l);   // перший рядок (заголовок) і службові рядки відокремлюються порожнім рядком
+    if (out.length && out[out.length - 1] !== '' && (own || prevOwn)) out.push('');
+    out.push(l); prevOwn = own;
+  });
+  while (out[out.length - 1] === '') out.pop();
+  return out.join('\n');
+};
+const buildFb = () => {
+  const p = shop.find(x => x.id === $('fbp').value);
+  let t = (texts.fb_template || FB_TPL).replace(/\r\n?/g, '\n');
+  t = t.split('{ціна}').join(p ? price(p.price) : '…').split('{назва}').join(p ? p.name : '…').split('{посилання}').join(p ? SHOP_URL + '/prod/' + p.id : '…');
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, (m, x) => $('fbBold').checked ? [...x].map(boldChar).join('') : x);
+  t = t.split('{текст}').join(fbNorm($('fbin').value));
+  t = t.split('\n').map(l => l.replace(/[ \t]+$/g, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  $('fbout').value = t;
+  $('fbinfo').textContent = t ? 'Символів: ' + t.length + (p ? '' : ' · оберіть товар, щоб підставилися ціна й посилання') : '';
+};
+['fbp', 'fbin', 'fbBold'].forEach(id => { $(id).oninput = buildFb; $(id).onchange = buildFb; });
 const showTpl = () => { $('tpl').value = (texts.letter || LETTER).split('{відгук}').join(GENERAL); };
 const tab = name => {
-  ['wfp', 'prod'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
+  ['wfp', 'prod', 'fb'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
   try { sessionStorage.setItem('linkTab', name); } catch {}
 };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
@@ -135,7 +173,7 @@ async function loadShop() {
   try {
     const j = await send({action: 'catalog'});
     shop = j.products;
-    shop.forEach(p => $('product').append(new Option(p.name, p.id)));
+    shop.forEach(p => { $('product').append(new Option(p.name, p.id)); $('fbp').append(new Option(p.name, p.id)); });
     $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Відгуки → Перевірити магазин».';
   } catch { $('shop').textContent = 'Не вдалося завантажити товари. Введіть дані вручну.'; }
 }
