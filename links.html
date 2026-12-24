@@ -12,7 +12,7 @@ input,select,textarea{font:inherit;color:inherit;width:100%;box-sizing:border-bo
 textarea{height:300px;resize:vertical;font-weight:400}
 button{font:600 15px system-ui,sans-serif;padding:12px;border:0;border-radius:99px;background:#7C3AED;color:#fff;cursor:pointer}
 button:disabled{opacity:.6}
-.tabs{display:flex;gap:8px}.tabs button{flex:1;background:#fff;color:#6D28D9;border:2px solid #C4B5FD}.tabs button[aria-selected=true]{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{flex:1 1 130px;background:#fff;color:#6D28D9;border:2px solid #C4B5FD}.tabs button[aria-selected=true]{background:#7C3AED;color:#fff;border-color:#7C3AED}
 .pane{display:grid;gap:14px}
 </style></head><body><main>
 <h1>Тексти для покупця</h1>
@@ -26,6 +26,7 @@ button:disabled{opacity:.6}
 <button type="button" role="tab" id="tab-wfp" data-tab="wfp" aria-selected="true">Для WayForPay</button>
 <button type="button" role="tab" id="tab-prod" data-tab="prod" aria-selected="false">Для товару</button>
 <button type="button" role="tab" id="tab-fb" data-tab="fb" aria-selected="false">Для Facebook</button>
+<button type="button" role="tab" id="tab-fc" data-tab="fc" aria-selected="false">Фіскальний чек</button>
 </div>
 <div class="pane" id="pane-wfp" role="tabpanel" aria-labelledby="tab-wfp">
 <section>
@@ -71,6 +72,22 @@ button:disabled{opacity:.6}
 <p>Як вставляти: натисніть «Копіювати для Facebook», у групі відкрийте «Напишіть щось…» і вставте текст (Ctrl+V). Так абзаци відокремлюються, а пункти списку йдуть щільно один під одним. Посилання стоїть окремим рядком, тож Facebook покаже картку товару. Звичайне копіювання Facebook перетворює на однакові відступи між усіма рядками. Шаблон редагується в адмінці: «Тексти для покупців», пункт 5.</p>
 </section>
 </div>
+<div class="pane" id="pane-fc" role="tabpanel" aria-labelledby="tab-fc" hidden>
+<section>
+<label>Оплата (10 останніх)<select id="fcSale"><option value="">Оберіть оплату</option></select></label>
+<button type="button" id="fcReload">Оновити список</button>
+<p id="fcInfo" role="status"></p>
+<label>Пошта покупця<input id="fcEmail" type="email" autocomplete="off"></label>
+<label>Код або посилання на фіскальний чек<input id="fcLink" autocomplete="off" placeholder="VxBEBITLJx0"></label>
+</section>
+<section>
+<label>Тема листа<input id="fcSubject"></label>
+<label>Текст листа<textarea id="fcBody" style="height:460px"></textarea></label>
+<button type="button" id="fcSend">Надіслати</button>
+<p id="fcMsg" role="status"></p>
+<p>Лист іде з вашої пошти. Шаблон редагується в адмінці: «Тексти та списки для покупців», пункт 6.</p>
+</section>
+</div>
 <button id="exit">Вийти</button>
 </div>
 </main>
@@ -106,6 +123,7 @@ async function login() {
     $('app').hidden = false;
     $('gmsg').textContent = '';
     loadShop();
+    if (!$('pane-fc').hidden) fcLoad();
   } catch (e) {
     $('gmsg').textContent = e.message === 'limit' ? 'Забагато спроб. Спробуйте за 10 хвилин.' : e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
   }
@@ -178,8 +196,9 @@ $('fbHtml').onclick = async () => {
 };
 const showTpl = () => { $('tpl').value = (texts.letter || LETTER).split('{відгук}').join(GENERAL); };
 const tab = name => {
-  ['wfp', 'prod', 'fb'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
+  ['wfp', 'prod', 'fb', 'fc'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
   try { sessionStorage.setItem('linkTab', name); } catch {}
+  if (name === 'fc' && !$('app').hidden && !fcSales) fcLoad();
 };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 try { tab(sessionStorage.getItem('linkTab') || 'wfp'); } catch {}
@@ -239,6 +258,68 @@ $('make').onclick = async () => {
     $('msg').textContent = e.message === 'password' ? 'Неправильний пароль.' : e.message === 'platform' ? 'Платформи немає в списку на сайті. Оновіть сторінку.' : 'Не вдалося створити посилання.';
   }
   $('make').disabled = false;
+};
+/* ---- Фіскальний чек: оплата з таблиці → пошта → лист ---- */
+let fcSales = null;
+const FC_BASE = 'https://kasa.vchasno.ua/c/';
+const fcUrl = v => { const t = String(v || '').trim(), c = t.startsWith(FC_BASE) ? t.slice(FC_BASE.length) : t; return /^[A-Za-z0-9_-]{6,60}$/.test(c) ? FC_BASE + c : ''; };
+const fcCurrent = () => (fcSales || []).find(x => x.order === $('fcSale').value);
+const fcLabel = x => x.date + ' ' + x.time + ' · ' + x.amount + ' грн · ' + (x.email || 'без пошти') + (x.sent ? ' · ✅ надіслано' : '');
+function fcCompose() {
+  const x = fcCurrent(), link = fcUrl($('fcLink').value);
+  if (!x) { $('fcSubject').value = $('fcBody').value = ''; return; }
+  const bullet = texts.receipt_bullet || '🔹';
+  const vals = {'дата_оплати': x.date, 'матеріал': x.products.length > 1 ? 'Матеріали' : 'Матеріал',
+    'назва': x.products.length > 1 ? x.products.map(p => '\n   ' + bullet + ' ' + p).join('') : x.products[0] || '',
+    'сума': x.amount.toLocaleString('uk-UA'), 'посилання_ФЧ': link};
+  const put = t => Object.entries(vals).reduce((s, [k, v]) => s.split('{' + k + '}').join(v || '{' + k + '}'), t || '');
+  $('fcSubject').value = put(texts.receipt_subject);
+  $('fcBody').value = put(texts.receipt_body);
+}
+function fcPick() {
+  const x = fcCurrent();
+  $('fcEmail').value = x ? x.email : '';
+  $('fcLink').value = x ? x.link : '';
+  $('fcMsg').textContent = '';
+  $('fcInfo').textContent = !x ? '' : (x.products.join('; ') || 'товар не розпізнано') + (x.sent ? '. Чек уже надсилали ' + x.sent + '.' : '') + (x.email ? '' : ' Пошти в оплаті немає: впишіть вручну.');
+  fcCompose();
+}
+async function fcLoad(keep) {
+  $('fcInfo').textContent = 'Завантажую оплати…';
+  $('fcReload').disabled = true;
+  try {
+    await messages;
+    const j = await send({action: 'fc_list'});
+    if (!j.ok || !j.sales) throw 0;
+    fcSales = j.sales;
+    $('fcSale').replaceChildren(new Option('Оберіть оплату', ''), ...fcSales.map(x => new Option(fcLabel(x), x.order)));
+    $('fcSale').value = keep && fcSales.some(x => x.order === keep) ? keep : '';
+    fcPick();
+    if (!texts.receipt_body) $('fcInfo').textContent = 'У content/messages.json немає шаблону листа (receipt_body).';
+    else if (!fcSales.length) $('fcInfo').textContent = 'У таблиці ще немає оплат.';
+  } catch { $('fcInfo').textContent = 'Не вдалося завантажити оплати. Перевірте, чи розгорнуто нову версію скрипта.'; }
+  $('fcReload').disabled = false;
+}
+const FC_ERRORS = {email: 'Перевірте пошту покупця.', link: 'Вставте код або посилання на чек із kasa.vchasno.ua.', body: 'У тексті листа має бути посилання на чек, а тема не може бути порожньою.', placeholder: 'У листі лишилася незаповнена підстановка у фігурних дужках.', order: 'Цієї оплати вже немає в таблиці. Оновіть список.', quota: 'Gmail вичерпав денний ліміт листів. Спробуйте завтра.', password: 'Неправильний пароль.'};
+$('fcSale').onchange = fcPick;
+$('fcLink').oninput = () => { $('fcMsg').textContent = ''; fcCompose(); };
+$('fcReload').onclick = () => fcLoad($('fcSale').value);
+$('fcSend').onclick = async () => {
+  const x = fcCurrent(), email = $('fcEmail').value.trim(), link = fcUrl($('fcLink').value);
+  if (!x) { $('fcMsg').textContent = 'Оберіть оплату.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('fcMsg').textContent = FC_ERRORS.email; return; }
+  if (!link) { $('fcMsg').textContent = FC_ERRORS.link; return; }
+  if (!confirm((x.sent ? 'Чек за цю оплату вже надсилали. Надіслати ще раз' : 'Надіслати чек') + ' на ' + email + '?')) return;
+  $('fcSend').disabled = true;
+  $('fcMsg').textContent = 'Надсилаю…';
+  try {
+    const j = await send({action: 'fc_send', order: x.order, email, link, subject: $('fcSubject').value, body: $('fcBody').value, from: texts.receipt_from, again: !!x.sent});
+    if (!j.ok) throw new Error(j.error);
+    x.sent = j.sent; x.link = link;
+    $('fcSale').selectedOptions[0].textContent = fcLabel(x);
+    $('fcMsg').textContent = '✅ Чек надіслано на ' + email;
+  } catch (e) { $('fcMsg').textContent = FC_ERRORS[e.message] || 'Немає відповіді від скрипта. Перш ніж повторити, перевірте «Надіслані» в Gmail.'; }
+  $('fcSend').disabled = false;
 };
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
   const t = $(b.dataset.copy);
