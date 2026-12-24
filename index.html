@@ -1297,6 +1297,7 @@ ava.onclick=()=>won?prize():message(`<strong>${xp} / 100 XP</strong>Гортай
 let checking=false;addEventListener('scroll',()=>{if(!checking){checking=true;requestAnimationFrame(()=>{checking=false;check()})}},{passive:true});addEventListener('resize',check);check();
 })();
 </script>
+<script src="js/badges.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1365,6 +1366,7 @@ const projLinks = v => { try { const a = JSON.parse(v.plinks || '[]'); return Ar
   const pl = projLinks(v);
   if (pl.length) { const box = el('div', 'rv-prods'); pl.forEach(x => { const a = el('a', 'rv-prod', '🛒 ' + x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Відкрити товар у магазині'; box.append(a); }); who.append(box); }
   else if (v.title) who.append(el('span', 'rv-proj', String(v.title)));
+  if (window.ShiftBadges) who.append(ShiftBadges.row(v.badges));
   head.append(who);
   s.append(head);
 
@@ -1648,7 +1650,7 @@ window.REVIEW_CFG = Promise.all([json('content/review-form.json'), json('content
 const auto = () => window.REVIEW_CFG.then(() => !window.REVIEWS_API ? [] :
   fetch(window.REVIEWS_API, {signal: AbortSignal.timeout(8000)})
     .then(r => r.json())
-    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, plinks: x.plinks, text: x.text, rating: x.rating, date: x.date, manual: true, verified: true})))
+    .then(a => a.map(x => ({author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, plinks: x.plinks, text: x.text, rating: x.rating, date: x.date, badges: x.badges, manual: true, verified: true})))
     .catch(() => []));
 function filters(list, cfg){
   const slider = document.querySelector('#reviews .rv-slider');
@@ -1713,6 +1715,7 @@ Promise.all([
     // стабільне сортування: новіші зверху; без дати — в кінці
     const list = (base || []).concat(extra)
       .map((v, i) => [v, i]).sort((a, b) => (stamp(b[0]) - stamp(a[0])) || (a[1] - b[1])).map(p => p[0]);
+    if (window.ShiftBadges) ShiftBadges.mark(list);
     if (list.length) window.REVIEW_CFG.then(cfg => filters(list, cfg));
     else fallback('Відгуки тимчасово недоступні — усі вони є у профілі на Freelancehunt.');
   })
