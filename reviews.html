@@ -211,6 +211,7 @@ footer{padding:22px 20px 30px;text-align:center;font-size:13px;color:var(--mute)
 </main>
 <footer>© 2026 ШІFT | ФОП Чингаєв Олег Вікторович</footer>
 
+<script src="js/badges.js"></script>
 <script>
 (() => {
 const API = 'https://script.google.com/macros/s/AKfycbyj4z4kLSfgATXsId07X0szFzvabFww27IBj1NIW1EA8PlmV1bIdzWYx04LPg9HHdnH/exec';
@@ -256,7 +257,7 @@ function norm(v, manual, i){
     t: (t => Number.isFinite(t) ? t : -Infinity)(new Date(v.date).getTime()),
     verified: !!v.verified, source: https(v.source), budget: v.budget,
     projectKind: v.projectKind === 'personal' || v.projectKind === 'public' ? v.projectKind : '',
-    original: String(v.original || '').trim(), translated: !!v.translated
+    original: String(v.original || '').trim(), translated: !!v.translated, badges: v.badges
   };
   o.badge = badge(o);
   o.hay = (o.name + ' ' + o.title + ' ' + o.text + ' ' + o.platform + ' ' + o.group + ' ' + (o.badge ? o.badge[0] : '')).toLowerCase();
@@ -283,6 +284,7 @@ function card(v, n){
   const pl = projLinks(v);
   if (pl.length) { const box = el('div', 'rv-prods'); pl.forEach(x => { const a = el('a', 'rv-prod', '🛒 ' + x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Відкрити товар у магазині'; box.append(a); }); who.append(box); }
   else if (v.title) who.append(el('span', 'rv-proj', v.title));
+  if (window.ShiftBadges) who.append(ShiftBadges.row(v.badges));
   head.append(who);
   s.append(head);
 
@@ -495,7 +497,7 @@ const fromSheet = fetch(API, {signal: AbortSignal.timeout(10000)})
   .then(r => r.json())
   .then(a => (Array.isArray(a) ? a : []).map(x => ({
     author: {name: x.name, avatar: x.avatar}, category: x.category, group: x.group, title: x.project, plinks: x.plinks,
-    text: x.text, rating: x.rating, date: x.date, verified: true
+    text: x.text, rating: x.rating, date: x.date, badges: x.badges, verified: true
   })))
   .catch(() => null);
 
@@ -520,6 +522,7 @@ function note(profile){
 
 Promise.all([fromFile, fromSheet, fromProfile]).then(([f, t, pr]) => {
   if (f === null && t === null) return failed();
+  if (window.ShiftBadges) ShiftBadges.mark(f);
   all = [...(f || []).map(v => norm(v, false)), ...(t || []).map(v => norm(v, true))].map((v, i) => (v.i = i, v));
   if (!all.length) return failed();
   chips($('chPlat'), $('lnPlat'), 'platform');
