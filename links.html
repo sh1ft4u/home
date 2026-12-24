@@ -211,7 +211,7 @@ async function loadShop() {
     const j = await send({action: 'catalog'});
     shop = j.products;
     shop.forEach(p => { $('product').append(new Option(p.name, p.id)); $('fbp').append(new Option(p.name, p.id)); });
-    $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Відгуки → Перевірити магазин».';
+    $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Магазин і продажі → Перевірити магазин».';
   } catch { $('shop').textContent = 'Не вдалося завантажити товари. Введіть дані вручну.'; }
 }
 $('product').onchange = () => {
