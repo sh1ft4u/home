@@ -44,7 +44,7 @@ def script_json(obj):
 
 def build(kind, c, cfg, site, tpl):
     slug, minutes = c['slug'], int(cfg.get('demo_minutes') or 0)
-    contact = url_ok(cfg.get('contact_url'), REL) or 'https://t.me/sh1ft4u'
+    contact = url_ok(cfg.get('contact_url'), REL) or 'https://telegram.me/sh1ft4u'
     cta = url_ok(c.get('cta_url'), REL) or contact
     title, summary = plain(c.get('title')), str(c.get('summary') or '').strip()
     image = url_ok(c.get('image'))
