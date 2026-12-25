@@ -738,8 +738,14 @@ collections:
           - { label: "Кнопка фіскального чека", name: btn_receipt, widget: string, required: false, default: "🧾 Відкрити фіскальний чек" }
           - { label: "Кнопка відгуку", name: btn_review, widget: string, required: false, default: "⭐ Залишити відгук" }
           - { label: "Кнопка кейсу", name: btn_case, widget: string, required: false, default: "🔑 Відкрити кейс" }
-          - { label: "Банер під листом: картинка (порожньо = без банера)", name: banner, widget: string, required: false, default: "img/mail/banner.png", hint: "Посилання https://… або шлях на сайті, напр. img/mail/banner.png. Найкраще 1000×250" }
-          - { label: "Банер: куди веде", name: banner_link, widget: string, required: false, default: "https://sh1ft4u.github.io/home/" }
+          - { label: "Банер загальний (коли для типу листа окремого немає)", name: banner, widget: string, required: false, default: "img/mail/banner.png", hint: "Посилання https://… або шлях на сайті, напр. img/mail/banner.png. Найкраще 1000×250" }
+          - { label: "Банер загальний: куди веде", name: banner_link, widget: string, required: false, default: "https://sh1ft4u.github.io/home/" }
+          - { label: "Банер фіскального чека: картинка", name: banner_receipt, widget: string, required: false, hint: "Порожньо = загальний банер, «-» = без банера. Посилання https://… або шлях img/…" }
+          - { label: "Банер фіскального чека: куди веде", name: banner_receipt_link, widget: string, required: false, hint: "Порожньо = як у загального" }
+          - { label: "Банер нагадування про відгук: картинка", name: banner_review, widget: string, required: false, hint: "Порожньо = загальний банер, «-» = без банера. Посилання https://… або шлях img/…" }
+          - { label: "Банер нагадування про відгук: куди веде", name: banner_review_link, widget: string, required: false, hint: "Порожньо = як у загального" }
+          - { label: "Банер листа з кодом кейсу: картинка", name: banner_case, widget: string, required: false, hint: "Порожньо = загальний банер, «-» = без банера. Посилання https://… або шлях img/…" }
+          - { label: "Банер листа з кодом кейсу: куди веде", name: banner_case_link, widget: string, required: false, hint: "Порожньо = як у загального" }
           - { label: "Блок питань: заголовок", name: help_title, widget: string, required: false, default: "Є питання?" }
           - { label: "Блок питань: текст", name: help_text, widget: string, required: false, default: "Напишіть нашому боту" }
           - { label: "Блок питань: напис посилання", name: help_label, widget: string, required: false, default: "@SH1FTedu_bot" }
