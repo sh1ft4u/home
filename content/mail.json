@@ -15,13 +15,13 @@
   "btn_receipt": "🧾 Відкрити фіскальний чек",
   "btn_review": "⭐ Залишити відгук",
   "btn_case": "🔑 Відкрити кейс",
-  "banner": "img/mail/banner.png",
+  "banner": "img/mail/banner-main.jpeg",
   "banner_link": "https://sh1ft4u.github.io/home/",
-  "banner_receipt": "",
+  "banner_receipt": "img/mail/banner-check.jpeg",
   "banner_receipt_link": "",
-  "banner_review": "",
+  "banner_review": "img/mail/banner-review.jpeg",
   "banner_review_link": "",
-  "banner_case": "",
+  "banner_case": "img/mail/banner-access.jpeg",
   "banner_case_link": "",
   "help_title": "Є питання?",
   "help_text": "Напишіть нашому боту",
@@ -47,7 +47,7 @@
       "accent2": "#0EA5E9",
       "bg": "#EEF4FF",
       "greeting": "🎄 З Новим роком! Нехай уроки надихають, а свята подарують відпочинок ✨",
-      "banner": "img/mail/banner-newyear.png",
+      "banner": "img/mail/banner-new_year.jpeg",
       "banner_link": ""
     },
     {
@@ -59,7 +59,7 @@
       "accent2": "#F59E0B",
       "bg": "#FFF8EB",
       "greeting": "🍁 З Днем знань! Легкого старту нового навчального року",
-      "banner": "img/mail/banner-school.png",
+      "banner": "img/mail/banner-edu.jpeg",
       "banner_link": ""
     },
     {
@@ -71,7 +71,7 @@
       "accent2": "#7C3AED",
       "bg": "#FFF1F7",
       "greeting": "💐 З Днем учителя! Дякуємо за вашу працю та натхнення",
-      "banner": "img/mail/banner-teacher.png",
+      "banner": "img/mail/banner-teacher.jpeg",
       "banner_link": ""
     }
   ]
