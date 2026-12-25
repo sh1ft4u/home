@@ -451,7 +451,7 @@ collections:
         file: content/cases.json
         format: json
         fields:
-          - { label: "Контакт для кнопок «Замовити»", name: contact_url, widget: string, required: false, pattern: ['^(https://.+)?$', "Повна адреса, що починається з https://"], default: "https://t.me/sh1ft4u", hint: "Telegram, пошта у форматі https://… Використовується, якщо в самому кейсі посилання не вказано" }
+          - { label: "Контакт для кнопок «Замовити»", name: contact_url, widget: string, required: false, pattern: ['^(https://.+)?$', "Повна адреса, що починається з https://"], default: "https://telegram.me/sh1ft4u", hint: "Telegram, пошта у форматі https://… Використовується, якщо в самому кейсі посилання не вказано" }
           - { label: "Тривалість демо, хвилин (0 = без таймера)", name: demo_minutes, widget: number, value_type: int, min: 0, max: 120, default: 5, hint: "Після завершення демо ховається за пропозицією отримати повну версію. Це лише підказка для відвідувача, справжнє обмеження — у самій демо-збірці (див. embed/README.md)" }
           - { label: "Адреса скрипта доступу (…/exec)", name: access_api, widget: string, required: false, hint: "Для розділу «Мої кейси». Та сама адреса, що й в основного скрипта відгуків" }
           - label: Демо
@@ -620,7 +620,7 @@ collections:
               - { label: "Адреса сайту", value: site }
           - { label: "Заголовок вікна з QR", name: qr_title, widget: string, required: false }
           - { label: "Підказка під QR", name: qr_hint, widget: string, required: false }
-          - { label: "Кнопка «Підписатись на новинки»: посилання", name: subscribe_url, widget: string, required: false, hint: "Канал Telegram (@sh1ft4u або https://t.me/…) чи Facebook-група. Порожньо = кнопки немає. Працює незалежно від перемикача візитки" }
+          - { label: "Кнопка «Підписатись на новинки»: посилання", name: subscribe_url, widget: string, required: false, hint: "Канал Telegram (@sh1ft4u або https://telegram.me/…) чи Facebook-група. Порожньо = кнопки немає. Працює незалежно від перемикача візитки" }
           - { label: "Кнопка «Підписатись на новинки»: текст", name: subscribe_label, widget: string, required: false, default: "Підписатись на новинки" }
 
       - name: promo
@@ -716,3 +716,34 @@ collections:
           - { label: "7. Нагадування про відгук: через скільки днів після покупки", name: review_days, widget: number, value_type: int, min: 1, max: 60, required: false, default: 5, hint: "Вмикається в таблиці: «Відгуки → Увімкнути нагадування про відгук»" }
           - { label: "7. Нагадування про відгук: тема листа", name: review_subject, widget: string, required: false, hint: "Порожньо = стандартна тема. Підстановки: {назва}, {дата_оплати}" }
           - { label: "7. Нагадування про відгук: текст листа", name: review_body, widget: text, required: false, hint: "Порожньо = стандартний текст. Підстановки: {назва}, {дата_оплати}, {посилання_відгук}" }
+
+      - name: mail
+        label: Оформлення листів
+        file: content/mail.json
+        format: json
+        fields:
+          - { label: "Логотип (посилання або шлях img/…)", name: logo, widget: string, required: false, default: "img/logo.png" }
+          - { label: "Ширина логотипа, px", name: logo_width, widget: number, required: false, default: 130, value_type: int, min: 60, max: 400 }
+          - { label: "Колір фону листа", name: bg, widget: color, required: false, default: "#F6F4FF" }
+          - { label: "Колір картки", name: card, widget: color, required: false, default: "#FFFFFF" }
+          - { label: "Колір тексту", name: text, widget: color, required: false, default: "#24164A" }
+          - { label: "Колір підписів унизу", name: muted, widget: color, required: false, default: "#6B6390" }
+          - { label: "Основний колір (кнопки, смужка, іконки)", name: accent, widget: color, required: false, default: "#7C3AED" }
+          - { label: "Другий колір (акценти)", name: accent2, widget: color, required: false, default: "#DB2777" }
+          - { label: "Колір посилань", name: link, widget: color, required: false, default: "#6D28D9" }
+          - { label: "Колір напису на кнопці", name: button_text, widget: color, required: false, default: "#FFFFFF" }
+          - { label: "Facebook (порожньо = без іконки)", name: facebook, widget: string, required: false, default: "https://www.facebook.com/groups/sh1ft.edu" }
+          - { label: "Instagram (порожньо = без іконки)", name: instagram, widget: string, required: false, default: "https://www.instagram.com/sh1ft4u/" }
+          - { label: "Telegram (порожньо = без іконки)", name: telegram, widget: string, required: false, default: "https://telegram.me/sh1ft4u" }
+          - { label: "Кнопка фіскального чека", name: btn_receipt, widget: string, required: false, default: "🧾 Відкрити фіскальний чек" }
+          - { label: "Кнопка відгуку", name: btn_review, widget: string, required: false, default: "⭐ Залишити відгук" }
+          - { label: "Кнопка кейсу", name: btn_case, widget: string, required: false, default: "🔑 Відкрити кейс" }
+          - { label: "Банер під листом: картинка (порожньо = без банера)", name: banner, widget: string, required: false, default: "img/mail/banner.png", hint: "Посилання https://… або шлях на сайті, напр. img/mail/banner.png. Найкраще 1000×250" }
+          - { label: "Банер: куди веде", name: banner_link, widget: string, required: false, default: "https://sh1ft4u.github.io/home/" }
+          - { label: "Блок питань: заголовок", name: help_title, widget: string, required: false, default: "Є питання?" }
+          - { label: "Блок питань: текст", name: help_text, widget: string, required: false, default: "Напишіть нашому боту" }
+          - { label: "Блок питань: напис посилання", name: help_label, widget: string, required: false, default: "@SH1FTedu_bot" }
+          - { label: "Блок питань: посилання", name: help_link, widget: string, required: false, default: "https://telegram.me/SH1FTedu_bot" }
+          - { label: "Підпис із посиланням на сайт", name: site_label, widget: string, required: false, default: "ШІFT.Освіта — цифровий хаб сучасного вчителя" }
+          - { label: "Кнопка відписки: напис", name: unsub_label, widget: string, required: false, default: "Відписатися від нагадувань і пропозицій" }
+          - { label: "Кнопка відписки: пояснення під нею", name: unsub_note, widget: string, required: false, default: "Фіскальні чеки за нові покупки надходитимуть і надалі." }
