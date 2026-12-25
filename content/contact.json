@@ -12,5 +12,9 @@
   "button_label": "Зберегти контакт",
   "show_qr": true,
   "qr_label": "QR-код",
-  "qr_target": "vcard"
+  "qr_target": "vcard",
+  "qr_title": "",
+  "qr_hint": "",
+  "subscribe_url": "https://telegram.me/sh1ftedu",
+  "subscribe_label": "Підписатись на новинки"
 }
