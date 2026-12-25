@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Налаштування листів — ШІFT.Освіта</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#24164A;background:#F6F4FF}
+main{max-width:440px;width:100%;box-sizing:border-box;padding:32px 26px;text-align:center;background:#fff;border:1px solid #E4DEFA;border-top:6px solid #7C3AED;border-radius:18px;box-shadow:0 10px 30px #4C1D9518}
+img{width:120px;height:auto}h1{font-size:21px;line-height:1.35}
+button{font:600 16px system-ui,sans-serif;padding:13px 26px;border:0;border-radius:12px;background:#7C3AED;color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}a{color:#6D28D9}small{display:block;margin-top:18px;color:#6B6390}[hidden]{display:none}
+</style></head><body><main>
+<a href="./"><img src="img/logo.png" alt="ШІFT.Освіта"></a>
+<h1 id="title">Завантаження…</h1>
+<p id="text" role="status"></p>
+<button id="btn" type="button" hidden></button>
+<small>Фіскальні чеки та коди доступу до придбаних матеріалів надходитимуть у будь-якому разі.</small>
+<p><a href="./">На головну</a></p>
+</main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyj4z4kLSfgATXsId07X0szFzvabFww27IBj1NIW1EA8PlmV1bIdzWYx04LPg9HHdnH/exec';
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
+const call = off => fetch(API, { method: 'POST', body: JSON.stringify({ action: 'unsub', u: q.get('u') || '', s: q.get('s') || '', off }) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j; });
+function show(off) {
+  $('title').textContent = off ? 'Ви відписані' : 'Відмовитися від листів?';
+  $('text').textContent = off ? 'Нагадування про відгук, пропозиції та новини на вашу пошту більше не надходитимуть.' : 'Ви більше не отримуватимете нагадування про відгук, пропозиції та новини.';
+  $('btn').textContent = off ? 'Повернути листи' : 'Так, відписатися';
+  $('btn').hidden = $('btn').disabled = false;
+  $('btn').onclick = () => { $('btn').disabled = true; call(!off).then(j => show(j.off)).catch(fail); };
+}
+function fail(e) {
+  $('title').textContent = 'Не вийшло';
+  $('text').textContent = e.message === 'link' ? 'Посилання недійсне. Відкрийте його з листа ще раз або просто напишіть нам у відповідь.' : 'Спробуйте ще раз трохи пізніше.';
+  $('btn').hidden = true;
+}
+call().then(j => show(j.off)).catch(fail);
+</script></body></html>
