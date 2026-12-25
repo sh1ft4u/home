@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#7C3AED">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%237C3AED'/%3E%3Ctext%20x='32'%20y='43'%20text-anchor='middle'%20font-family='Arial,sans-serif'%20font-weight='800'%20font-size='30'%20fill='%23fff'%3E%D0%A8%D0%86%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Олег Чингаєв","jobTitle":"Розробник освітніх платформ, вчитель, digital-фахівець","description":"Інтерактивні 3D-вебкімнати для НУШ, сайти, дизайн та ШІ-автоматизація.","sameAs":["https://freelancehunt.com/freelancer/oleg_chingaev.html","https://t.me/sh1ft4u","https://www.facebook.com/groups/sh1ft.edu","https://www.instagram.com/sh1ft4u","https://www.tiktok.com/@sh1ft.4u"]}
+{"@context":"https://schema.org","@type":"Person","name":"Олег Чингаєв","jobTitle":"Розробник освітніх платформ, вчитель, digital-фахівець","description":"Інтерактивні 3D-вебкімнати для НУШ, сайти, дизайн та ШІ-автоматизація.","sameAs":["https://freelancehunt.com/freelancer/oleg_chingaev.html","https://telegram.me/sh1ft4u","https://www.facebook.com/groups/sh1ft.edu","https://www.instagram.com/sh1ft4u","https://www.tiktok.com/@sh1ft.4u"]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -797,7 +797,7 @@ a.st-card .st-l{padding:0 36px}
 <div class="ab-art ab-mailbox" id="ab-mail"></div>
 <p>Напишіть мені про ваш проєкт, урок або ідею навчальної програми.</p>
 <div class="row">
-<a class="btn main" href="https://t.me/sh1ft4u" target="_blank" rel="noopener">Telegram</a>
+<a class="btn main" href="https://telegram.me/sh1ft4u" target="_blank" rel="noopener">Telegram</a>
 <a class="btn" href="https://www.facebook.com/groups/sh1ft.edu" target="_blank" rel="noopener">Facebook-спільнота</a>
 <a class="btn" href="https://www.instagram.com/sh1ft4u" target="_blank" rel="noopener">Instagram</a>
 <a class="btn" href="https://www.tiktok.com/@sh1ft.4u" target="_blank" rel="noopener">TikTok</a>
@@ -4750,7 +4750,7 @@ function banner(P){if(document.querySelector('.ck'))return;const b=mk('div','ck'
  const r=mk('div','ck-b'),ok=mk('button','ok',S(P.cookie_accept)||'Прийняти'),no=mk('button','',S(P.cookie_reject)||'Лише необхідні');ok.type=no.type='button';
  ok.onclick=()=>{sc('granted');gaApply();b.remove()};no.onclick=()=>{sc('denied');gaApply();b.remove()};r.append(ok,no);b.append(p,r);document.body.append(b)}
 /* ---- політика конфіденційності ---- */
-function policy(P){const own=S(P.owner)||'ФОП Чингаєв Олег Вікторович',mail=S(P.email),cn=mail?'e-mail '+mail+' або Telegram t.me/sh1ft4u':'Telegram t.me/sh1ft4u';
+function policy(P){const own=S(P.owner)||'ФОП Чингаєв Олег Вікторович',mail=S(P.email),cn=mail?'e-mail '+mail+' або Telegram telegram.me/sh1ft4u':'Telegram telegram.me/sh1ft4u';
  const D=[['Хто керує сайтом','Сайт веде '+own+'. З питань щодо даних пишіть: '+cn+'.'],
  ['Які дані збираються','Сайт не вимагає реєстрації й не збирає особистих даних (імені, телефону, пошти). Якщо ви погодилися на аналітику, Google Analytics за допомогою cookie збирає знеособлену статистику: які сторінки відкривалися, тип пристрою й браузера, приблизне місто та джерело переходу. Без вашої згоди аналітика не вмикається.'],
  ['Що зберігається у вашому браузері','Налаштування (анімації, ефекти), прогрес за цілями й промокодом, ваш вибір щодо cookie. Це локальне сховище браузера; ці дані нікуди не передаються і видаляються очищенням даних сайту.'],
@@ -4774,7 +4774,7 @@ privP.then(P=>{
 const ve=v=>S(v).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
 function vcard(c){const L=['BEGIN:VCARD','VERSION:3.0','N:'+ve(c.last_name)+';'+ve(c.first_name)+';;;','FN:'+ve((S(c.first_name)+' '+S(c.last_name)).trim())];
  if(S(c.org))L.push('ORG:'+ve(c.org));if(S(c.title))L.push('TITLE:'+ve(c.title));if(S(c.phone))L.push('TEL;TYPE=CELL:'+S(c.phone));if(S(c.email))L.push('EMAIL;TYPE=INTERNET:'+S(c.email));
- const site=S(c.site)||location.origin+location.pathname;L.push('URL:'+site);const tg=S(c.telegram).replace(/^@/,'');if(tg)L.push('URL:'+(/^https?:/i.test(tg)?tg:'https://t.me/'+tg));
+ const site=S(c.site)||location.origin+location.pathname;L.push('URL:'+site);const tg=S(c.telegram).replace(/^@/,'');if(tg)L.push('URL:'+(/^https?:/i.test(tg)?tg:'https://telegram.me/'+tg));
  if(S(c.note))L.push('NOTE:'+ve(c.note));L.push('END:VCARD');return L.join('\r\n')}
 function qrSvg(text){qrcode.stringToBytes=t=>[...new TextEncoder().encode(t)];const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';
  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+3)+' '+(r+3)+'h1v1h-1z';
@@ -5215,7 +5215,7 @@ if(a.dataset.sub)send('subscribe_click');else if(/wayforpay/i.test(h))send('shop
 </script>
 <script>/* Кнопка «Підписатись на новинки» в блоці контактів: посилання й текст — в адмінці (Візитка) */
 (()=>{fetch('content/contact.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(C=>{
-let u=String(C.subscribe_url||'').trim();if(/^@?[\w.]{4,}$/.test(u))u='https://t.me/'+u.replace(/^@/,'');
+let u=String(C.subscribe_url||'').trim();if(/^@?[\w.]{4,}$/.test(u))u='https://telegram.me/'+u.replace(/^@/,'');
 if(!/^https?:\/\//i.test(u))return;
 const row=document.querySelector('#contacts .cta .row');if(!row)return;
 const a=document.createElement('a');a.className='btn main';a.href=u;a.target='_blank';a.rel='noopener';a.dataset.sub='1';a.textContent='🔔 '+(String(C.subscribe_label||'').trim()||'Підписатись на новинки');
