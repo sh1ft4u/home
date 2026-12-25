@@ -5039,6 +5039,9 @@ requestAnimationFrame(frame);
     <label class="full agree"><input type="checkbox" required> Погоджуюся на публікацію відгуку</label>
     <div class="full send"><button class="pp-btn main" type="submit" disabled></button></div>
     <p class="full" role="status"></p>`;
+  /* оцінка, вибрана зірками прямо в листі (&stars=1…5) */
+  const stars = new URLSearchParams(location.search).get('stars');
+  if (/^[1-5]$/.test(stars)) f.querySelector('#st' + stars).checked = true;
   const platforms = (d.platforms || []).map(v => String(v.name || v).trim()).filter(Boolean);
   const plat = f.querySelector('.plat');
   const general = !!(check && check.general);

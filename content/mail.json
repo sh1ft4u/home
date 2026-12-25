@@ -29,5 +29,50 @@
   "help_link": "https://telegram.me/SH1FTedu_bot",
   "site_label": "ШІFT.Освіта — цифровий хаб сучасного вчителя",
   "unsub_label": "Відписатися від нагадувань і пропозицій",
-  "unsub_note": "Фіскальні чеки за нові покупки надходитимуть і надалі."
+  "unsub_note": "Фіскальні чеки за нові покупки надходитимуть і надалі.",
+  "stars_on": true,
+  "stars_title": "Оцініть матеріал одним натиском",
+  "card_on": true,
+  "level_on": true,
+  "recs_on": true,
+  "recs_count": 3,
+  "recs_title": "Вам може сподобатися",
+  "themes": [
+    {
+      "name": "Новий рік",
+      "on": true,
+      "from": "15.12",
+      "to": "14.01",
+      "accent": "#4338CA",
+      "accent2": "#0EA5E9",
+      "bg": "#EEF4FF",
+      "greeting": "🎄 З Новим роком! Нехай уроки надихають, а свята подарують відпочинок ✨",
+      "banner": "img/mail/banner-newyear.png",
+      "banner_link": ""
+    },
+    {
+      "name": "День знань",
+      "on": true,
+      "from": "25.08",
+      "to": "05.09",
+      "accent": "#7C3AED",
+      "accent2": "#F59E0B",
+      "bg": "#FFF8EB",
+      "greeting": "🍁 З Днем знань! Легкого старту нового навчального року",
+      "banner": "img/mail/banner-school.png",
+      "banner_link": ""
+    },
+    {
+      "name": "День учителя",
+      "on": true,
+      "from": "01.10",
+      "to": "07.10",
+      "accent": "#BE185D",
+      "accent2": "#7C3AED",
+      "bg": "#FFF1F7",
+      "greeting": "💐 З Днем учителя! Дякуємо за вашу працю та натхнення",
+      "banner": "img/mail/banner-teacher.png",
+      "banner_link": ""
+    }
+  ]
 }

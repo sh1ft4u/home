@@ -753,3 +753,27 @@ collections:
           - { label: "Підпис із посиланням на сайт", name: site_label, widget: string, required: false, default: "ШІFT.Освіта — цифровий хаб сучасного вчителя" }
           - { label: "Кнопка відписки: напис", name: unsub_label, widget: string, required: false, default: "Відписатися від нагадувань і пропозицій" }
           - { label: "Кнопка відписки: пояснення під нею", name: unsub_note, widget: string, required: false, default: "Фіскальні чеки за нові покупки надходитимуть і надалі." }
+          - { label: "Зірки оцінки в нагадуванні про відгук", name: stars_on, widget: boolean, required: false, default: true }
+          - { label: "Підпис над зірками", name: stars_title, widget: string, required: false, default: "Оцініть матеріал одним натиском" }
+          - { label: "Картка покупки з обкладинкою", name: card_on, widget: boolean, required: false, default: true }
+          - { label: "Рівень покупця з прогресом", name: level_on, widget: boolean, required: false, default: true }
+          - { label: "Блок «Вам може сподобатися»", name: recs_on, widget: boolean, required: false, default: true }
+          - { label: "Скільки матеріалів радити", name: recs_count, widget: number, required: false, default: 3, value_type: int, min: 1, max: 4 }
+          - { label: "Заголовок блоку порад", name: recs_title, widget: string, required: false, default: "Вам може сподобатися" }
+          - label: Святкове оформлення
+            name: themes
+            widget: list
+            required: false
+            hint: "У вказані дати лист отримує свої кольори, привітання й банер"
+            summary: "{{fields.name}}: {{fields.from}} – {{fields.to}}"
+            fields:
+              - { label: "Назва", name: name, widget: string, required: false }
+              - { label: "Увімкнено", name: on, widget: boolean, required: false, default: true }
+              - { label: "З якої дати (дд.мм)", name: from, widget: string, required: false }
+              - { label: "До якої дати (дд.мм)", name: to, widget: string, required: false }
+              - { label: "Основний колір", name: accent, widget: color, required: false }
+              - { label: "Другий колір", name: accent2, widget: color, required: false }
+              - { label: "Колір фону", name: bg, widget: color, required: false }
+              - { label: "Привітання", name: greeting, widget: string, required: false }
+              - { label: "Банер (порожньо = звичайний)", name: banner, widget: string, required: false }
+              - { label: "Банер: куди веде", name: banner_link, widget: string, required: false }
