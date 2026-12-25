@@ -5060,6 +5060,13 @@ requestAnimationFrame(frame);
     ava.textContent = url ? '' : '+';
     fname.textContent = url ? 'Змінити фото' : 'Додати фото';
   });
+  /* пошта покупця: лише щоб визначити відмітку біля відгуку; скрипт сам вирішує, чи питати (ask) */
+  if (check && check.ask) {
+    const l = make('label', 'full', 'Пошта, з якою купували'), mail = make('input');
+    mail.type = 'email'; mail.name = 'email'; mail.maxLength = 100; mail.autocomplete = 'email';
+    l.append(mail, make('small', '', '🔒 Потрібна лише, щоб визначити вас як покупця й додати відмітку біля відгуку. Не публікується.'));
+    f.querySelector('.agree').before(l);
+  }
   /* кнопка активна лише після згоди */
   const agree = f.querySelector('.agree input');
   let sending = false;
