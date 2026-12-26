@@ -176,21 +176,43 @@ Promise.all([messages.catch(() => ({})), get('content/review-form.json').catch((
   names(m.platforms).forEach(v => $('platform').append(new Option(v, v)));
 }).catch(() => {});
 const send = data => fetch(API, {method: 'POST', body: JSON.stringify({...data, password: $('pass').value})}).then(r => r.json());
+// Список товарів запам'ятовується в браузері (без посилань на архіви), щоб показуватися одразу
+const CACHE = 'shift-catalog';
+const cached = () => { try { return JSON.parse(localStorage.getItem(CACHE)) || []; } catch { return []; } };
+const remember = list => { try { localStorage.setItem(CACHE, JSON.stringify(list.map(({archive, link, ...p}) => ({...p, hasArchive: !!archive})))); } catch {} };
+const enterApp = () => {
+  $('gate').hidden = true;
+  $('app').hidden = false;
+  $('gmsg').textContent = '';
+};
 async function login() {
   if (!$('pass').value) return;
   $('enter').disabled = true;
   $('gmsg').textContent = 'Перевіряю…';
+  let same = false;
+  try { same = sessionStorage.getItem('linkPass') === $('pass').value; } catch {}
+  const old = cached();
+  if (same && old.length) {   // сторінку оновили: показуємо одразу, свіжі дані підтягнуться
+    enterApp();
+    showShop(old);
+    $('shop').textContent = 'Оновлюю список…';
+  }
   try {
-    const j = await send({action: 'login'});
+    const j = await send({action: 'catalog'});   // один запит і перевіряє пароль, і приносить товари
     if (!j.ok) throw new Error(j.error);
     try { sessionStorage.setItem('linkPass', $('pass').value); } catch {}
-    $('gate').hidden = true;
-    $('app').hidden = false;
-    $('gmsg').textContent = '';
-    loadShop();
+    enterApp();
+    remember(j.products);
+    showShop(j.products);
+    $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Магазин і продажі → Перевірити магазин».';
     if (!$('pane-fc').hidden) fcLoad();
   } catch (e) {
-    $('gmsg').textContent = e.message === 'limit' ? 'Забагато спроб. Спробуйте за 10 хвилин.' : e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
+    if (!$('app').hidden && !['password', 'limit'].includes(e.message)) $('shop').textContent = 'Не вдалося оновити товари. Оновіть сторінку.';
+    else {
+      $('app').hidden = true;
+      $('gate').hidden = false;
+      $('gmsg').textContent = e.message === 'limit' ? 'Забагато спроб. Спробуйте за 10 хвилин.' : e.message === 'password' ? 'Неправильний пароль.' : 'Не вдалося перевірити пароль. Перевірте, чи розгорнуто нову версію скрипта.';
+    }
   }
   $('enter').disabled = false;
 }
@@ -275,16 +297,19 @@ tab(savedTab);
 let reviewLink = GENERAL;
 const showLetter = () => { $('letter').value = fill(texts.letter || LETTER, {'відгук': GENERAL}); };
 const letter = () => showLetter();   // у листі для WayForPay завжди загальне посилання; індивідуальне створює кнопка «Створити посилання на відгук»
-async function loadShop() {
-  $('shop').textContent = 'Завантажую товари…';
-  try {
-    const j = await send({action: 'catalog'});
-    shop = j.products;
-    shop.sort((a, b) => (b.added || '').localeCompare(a.added || '') || Number(b.id) - Number(a.id));   // нові зверху
-    shop.forEach(p => { $('product').append(new Option(p.name, p.id)); $('fbp').append(new Option(p.name, p.id)); });
-    renderList();
-    $('shop').textContent = shop.length ? '' : 'У таблиці ще немає товарів. Запустіть «Магазин і продажі → Перевірити магазин».';
-  } catch { $('shop').textContent = 'Не вдалося завантажити товари. Введіть дані вручну.'; }
+function showShop(list) {
+  const chosen = $('product').value;
+  shop = list.slice().sort((a, b) => (b.added || '').localeCompare(a.added || '') || Number(b.id) - Number(a.id));   // нові зверху
+  ['product', 'fbp'].forEach(id => {
+    $(id).length = 1;
+    shop.forEach(p => $(id).append(new Option(p.name, p.id)));
+  });
+  $('product').value = $('fbp').value = shop.some(p => p.id === chosen) ? chosen : '';
+  const p = current();
+  if (p && p.archive && !$('archive').value) { $('archive').value = p.archive; first(); showLetter(); }   // товар обрали, поки список ще оновлювався
+  renderList();
+  showChosen();
+  buildFb();
 }
 /* ---- Вибір товару: пошук і групи за датою додавання ---- */
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -304,7 +329,7 @@ function productButton(p) {
   if (p.price) meta.append(el('span', '', price(p.price)));
   if (p.age) meta.append(el('span', '', p.age));
   if (p.added) meta.append(el('span', '', p.added.split('-').reverse().join('.')));
-  meta.append(el('span', p.archive ? 'tag ok' : 'tag', p.archive ? 'архів ✓' : 'без архіву'));
+  meta.append(el('span', p.archive || p.hasArchive ? 'tag ok' : 'tag', p.archive || p.hasArchive ? 'архів ✓' : 'без архіву'));
   text.append(el('span', 'name', p.name), meta);
   b.append(img, text);
   b.onclick = () => choose(p.id);
