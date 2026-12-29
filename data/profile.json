@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-28T13:55:59.145Z",
+  "updated": "2026-12-29T13:19:27.392Z",
   "name": "Олег Чингаєв",
   "url": "https://freelancehunt.com/freelancer/oleg_chingaev.html",
   "avatar": "https://content.freelancehunt.com/profile/photo/225/oleg_chingaev.png",
   "city": "Кременчук",
   "country": "Україна",
-  "online": true,
+  "online": false,
   "plus": true,
   "status": "Вільний для роботи",
   "available": false,
@@ -28,7 +28,7 @@
   "successRate": 100,
   "answerMinutes": 0,
   "activeProjects": 1,
-  "viewCount": 4099,
+  "viewCount": 4103,
   "skills": [
     {
       "name": "AI створення відео",
