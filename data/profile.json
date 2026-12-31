@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-30T12:34:29.753Z",
+  "updated": "2026-12-31T12:53:19.154Z",
   "name": "Олег Чингаєв",
   "url": "https://freelancehunt.com/freelancer/oleg_chingaev.html",
   "avatar": "https://content.freelancehunt.com/profile/photo/225/oleg_chingaev.png",
   "city": "Кременчук",
   "country": "Україна",
-  "online": true,
+  "online": false,
   "plus": true,
   "status": "Вільний для роботи",
   "available": false,
@@ -18,7 +18,7 @@
   "positive": 124,
   "negative": 0,
   "arbitrages": 0,
-  "firstPlaces": 3,
+  "firstPlaces": 2,
   "bestPosition": 1,
   "lastProject": null,
   "lastReview": "2026-12-24T06:19:37+02:00",
@@ -44,7 +44,7 @@
     },
     {
       "name": "AI синтез голосу",
-      "position": 1
+      "position": 2
     }
   ]
 }
