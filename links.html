@@ -16,13 +16,15 @@ input:focus,select:focus,textarea:focus{outline:3px solid #C4B5FD88;border-color
 input[readonly],textarea[readonly]{background:#FAF9FF}
 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--brand);flex:none}
 textarea{height:240px;resize:vertical;font-weight:400}
+#vsePaste{height:90px}
+#vseMark{display:inline-block;padding:10px 16px;border-radius:12px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none;cursor:grab}
 label{display:grid;gap:5px;font-weight:600;font-size:14px}label.chk{display:flex;align-items:flex-start;gap:9px;font-weight:400}
 button{font:600 15px system-ui,sans-serif;padding:11px 18px;border:1px solid transparent;border-radius:12px;background:var(--brand);color:#fff;cursor:pointer}
 button:hover{filter:brightness(1.06)}button:disabled{opacity:.55;cursor:default}
 button:focus-visible{outline:3px solid #C4B5FD;outline-offset:2px}
 button.ghost,button[data-copy]{background:var(--soft);color:var(--deep)}
 button[data-copy]{justify-self:start;padding:8px 16px;font-size:14px}
-.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:#fffffff2}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:#fffffff2}
 .tabs button{padding:10px 6px;background:none;color:var(--muted);font-size:14px}
 .tabs button[aria-selected=true]{background:var(--brand);color:#fff}
 .layout{display:grid;gap:14px;align-items:start}
@@ -51,6 +53,7 @@ section,.side{display:grid;gap:12px;padding:18px;background:var(--card);border:1
   .layout.split{grid-template-columns:minmax(0,1fr)}
   .side{position:static}.list{max-height:55vh}
   .side.picked .list,.side.picked #q,.side.picked #count{display:none}.side.picked #change{display:block}
+  .tabs{grid-template-columns:repeat(3,1fr)}
   .tabs button{font-size:13px;line-height:1.2}
 }
 </style></head><body><main>
@@ -67,6 +70,7 @@ section,.side{display:grid;gap:12px;padding:18px;background:var(--card);border:1
 <button type="button" role="tab" id="tab-fb" data-tab="fb" aria-selected="false">Для Facebook</button>
 <button type="button" role="tab" id="tab-wfp" data-tab="wfp" aria-selected="false">Для WayForPay</button>
 <button type="button" role="tab" id="tab-fc" data-tab="fc" aria-selected="false">Фіскальний чек</button>
+<button type="button" role="tab" id="tab-vse" data-tab="vse" aria-selected="false">Vseosvita</button>
 </div>
 <div class="layout" id="layout">
 <aside class="side" id="side" aria-label="Вибір товару">
@@ -150,6 +154,19 @@ section,.side{display:grid;gap:12px;padding:18px;background:var(--card);border:1
 <div class="actions"><button type="button" id="fcSend">✉️ Надіслати чек</button></div>
 <p id="fcMsg" role="status"></p>
 <p>Лист іде з вашої пошти. Шаблон редагується в адмінці: «Тексти та списки для покупців», пункт 6.</p>
+</section>
+</div>
+<div class="pane" id="pane-vse" role="tabpanel" aria-labelledby="tab-vse" hidden>
+<section>
+<h2>Продажі з vseosvita</h2>
+<p>Один раз перетягніть цю кнопку на панель закладок браузера:</p>
+<p><a id="vseMark" href="#">📥 Продажі vseosvita</a></p>
+<p>Далі відкрийте на vseosvita свою таблицю «Продажі» й натисніть цю закладку. Відкриється ця сторінка зі знайденими продажами.</p>
+<p><label for="vsePaste">Без закладки (зокрема з телефона): виділіть таблицю продажів, скопіюйте й вставте сюди.</label></p>
+<textarea id="vsePaste" rows="3" placeholder="Вставте скопійовану таблицю"></textarea>
+<p id="vseFound"></p>
+<div class="actions"><button type="button" id="vseSend" hidden>Додати до таблиці</button></div>
+<p id="vseMsg" role="status"></p>
 </section>
 </div>
 </div>
@@ -283,7 +300,7 @@ $('fbHtml').onclick = async () => {
 };
 const showTpl = () => { $('tpl').value = (texts.letter || LETTER).split('{відгук}').join(GENERAL); };
 const tab = name => {
-  ['wfp', 'prod', 'fb', 'fc'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
+  ['wfp', 'prod', 'fb', 'fc', 'vse'].forEach(t => { $('pane-' + t).hidden = t !== name; $('tab-' + t).setAttribute('aria-selected', t === name); });
   const pick = name === 'prod' || name === 'fb';   // список товарів потрібен лише в цих розділах
   $('side').hidden = !pick;
   $('layout').classList.toggle('split', pick);
@@ -291,9 +308,49 @@ const tab = name => {
   if (name === 'fc' && !$('app').hidden && !fcSales) fcLoad();
 };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+/* ---- Продажі з vseosvita ---- */
+// читає рядки таблиці продажів: дата, id покупця, назва, сума (імена покупців не передаються)
+const vseRows = doc => [...doc.querySelectorAll('tr')].map(t => {
+  const c = t.cells;
+  if (c.length < 4) return null;
+  const d = c[0].textContent.match(/\d\d\.\d\d\.\d{4}\s+\d\d:\d\d:\d\d/), buyer = c[1].querySelector('a'), item = c[2].querySelector('a'), sum = c[3].textContent.match(/\d+(?:[.,]\d+)?/);
+  return d && item && sum ? [d[0], buyer && (buyer.getAttribute('href').match(/id(\d+)/) || [])[1] || '', item.textContent.trim(), sum[0]] : null;
+}).filter(Boolean);
+let vse = [];
+const vseShow = rows => {
+  vse = rows;
+  $('vseFound').textContent = rows.length ? 'Знайдено продажів: ' + rows.length + ' на ' + rows.reduce((a, r) => a + Number(String(r[3]).replace(',', '.')), 0) + ' грн' : 'Продажів не знайдено. Виділіть таблицю разом із датами, товарами й сумами.';
+  $('vseSend').hidden = !rows.length;
+  $('vseMsg').textContent = '';
+};
+// закладка: виконується на сторінці vseosvita, тому збирається в одну адресу javascript:
+$('vseMark').href = 'javascript:' + encodeURIComponent('(()=>{const rows=(' + vseRows + ')(document);rows.length?window.open(' + JSON.stringify(location.origin + location.pathname) + '+"#vse="+encodeURIComponent(JSON.stringify(rows))):alert("Таблицю продажів не знайдено")})()');
+$('vseMark').onclick = e => { e.preventDefault(); $('vseMsg').textContent = 'Цю кнопку треба перетягнути на панель закладок, а натискати на сторінці vseosvita.'; };
+$('vsePaste').onpaste = e => {
+  const html = e.clipboardData.getData('text/html') || e.clipboardData.getData('text/plain');
+  e.preventDefault();
+  vseShow(vseRows(new DOMParser().parseFromString(html, 'text/html')));
+};
+$('vseSend').onclick = async () => {
+  $('vseSend').disabled = true;
+  $('vseMsg').textContent = 'Додаю…';
+  try {
+    const j = await send({action: 'ext_sales', rows: vse});
+    if (!j.ok || j.added == null) throw new Error(j.error);
+    $('vseMsg').textContent = 'Додано: ' + j.added + ' на ' + j.sum + ' грн. Вже були в таблиці: ' + j.skipped + '.';
+    $('vseSend').hidden = true;
+  } catch { $('vseMsg').textContent = 'Не вдалося додати. Перевірте, чи розгорнуто нову версію скрипта.'; }
+  $('vseSend').disabled = false;
+};
+let fromMark = null;
+if (location.hash.startsWith('#vse=')) {
+  try { fromMark = JSON.parse(decodeURIComponent(location.hash.slice(5))); } catch {}
+  history.replaceState(null, '', location.pathname);
+}
 let savedTab = 'prod';
 try { savedTab = sessionStorage.getItem('linkTab') || 'prod'; } catch {}
 tab(savedTab);
+if (Array.isArray(fromMark)) { vseShow(fromMark); tab('vse'); }
 let reviewLink = GENERAL;
 const showLetter = () => { $('letter').value = fill(texts.letter || LETTER, {'відгук': GENERAL}); };
 const letter = () => showLetter();   // у листі для WayForPay завжди загальне посилання; індивідуальне створює кнопка «Створити посилання на відгук»
