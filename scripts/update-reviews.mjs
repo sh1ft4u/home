@@ -28,14 +28,15 @@ const OUT_PROFILE = join(DATA_DIR, 'profile.json');
 const CACHE_FILE = join(DATA_DIR, 'reviews-cache.json');
 const CACHE_VERSION = 2;
 
-// Беремо відгуки за календарний рік (за замовчуванням — поточний).
-//   REVIEWS_YEAR=2025  — інший рік;   REVIEWS_YEAR=all — без обмеження за роком.
+// Беремо відгуки за останні 12 місяців: від початку поточного місяця минулого року (у січні 2027 — з 1 січня 2026).
+//   REVIEWS_YEAR=2025  — лише цей календарний рік;   REVIEWS_YEAR=all — без обмеження за часом.
 // Решту відгуків відвідувач бачить у профілі на Freelancehunt (посилання на сторінці відгуків).
 const YEAR_ENV = String(process.env.REVIEWS_YEAR ?? '').trim().toLowerCase();
-const YEAR = YEAR_ENV === 'all' ? null : (/^\d{4}$/.test(YEAR_ENV) ? Number(YEAR_ENV) : new Date().getFullYear());
-// запобіжник на випадок дуже великої кількості відгуків за рік
+const YEAR = /^\d{4}$/.test(YEAR_ENV) ? Number(YEAR_ENV) : null;
+const SINCE = YEAR || YEAR_ENV === 'all' ? null : `${new Date().getFullYear() - 1}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;
+// запобіжник на випадок дуже великої кількості відгуків за період
 const MAX_REVIEWS = Math.max(1, Number(process.env.REVIEWS_MAX) || 200);
-// Якщо за рік відгуків менше за це число (наприклад, у січні), доповнюємо найсвіжішими з минулих,
+// Якщо за період відгуків менше за це число, доповнюємо найсвіжішими з минулих,
 // щоб слайдер на головній не порожнів. 0 — не доповнювати.
 const MIN_KEEP = process.env.REVIEWS_MIN?.trim() ? Math.max(0, Number(process.env.REVIEWS_MIN) || 0) : 3;
 const MAX_PAGES = 10;
@@ -576,7 +577,7 @@ const buildProfile = (a, webUrl, dates = {}) => {
     // нижче — те, чого може не бути в API: на сторінці показуємо лише наявне
     lastProject: dates.lastProject ?? null,
     lastReview: dates.lastReview ?? null,
-    // за який рік і скільки відгуків лежить у reviews.json (решта — у профілі на Freelancehunt)
+    // за який рік (null — останні 12 місяців) і скільки відгуків лежить у reviews.json (решта — у профілі на Freelancehunt)
     reviewsYear: dates.year ?? null,
     reviewsInYear: dates.inYear ?? null,
     // назви полів з реального профілю Freelancehunt (перевірено на API)
@@ -633,13 +634,15 @@ const deduped = usable.filter(r => {
 
 // рік беремо з рядка дати як є (час за київським зсувом), без переходу в UTC
 const yearOf = r => Number(String(r.attributes?.published_at ?? '').slice(0, 4)) || 0;
-const inYear = YEAR ? deduped.filter(r => yearOf(r) === YEAR) : deduped;
-let picked = inYear.slice(0, MAX_REVIEWS);
-if (YEAR && picked.length < MIN_KEEP) {
-  picked = deduped.filter(r => yearOf(r) <= YEAR).slice(0, Math.max(picked.length, MIN_KEEP)); // лише з минулого, не з майбутнього
-  console.log(`За ${YEAR} рік відгуків ${inYear.length} — доповнено найсвіжішими з минулих, разом ${picked.length}`);
+const dayOf = r => String(r.attributes?.published_at ?? '').slice(0, 10);
+const inPeriod = YEAR ? deduped.filter(r => yearOf(r) === YEAR) : SINCE ? deduped.filter(r => dayOf(r) >= SINCE) : deduped;
+const period = YEAR ? `за ${YEAR} рік` : SINCE ? `з ${SINCE}` : 'за весь час';
+let picked = inPeriod.slice(0, MAX_REVIEWS);
+if ((YEAR || SINCE) && picked.length < MIN_KEEP) {
+  picked = deduped.filter(r => !YEAR || yearOf(r) <= YEAR).slice(0, Math.max(picked.length, MIN_KEEP)); // лише з минулого, не з майбутнього
+  console.log(`Відгуків ${period}: ${inPeriod.length} — доповнено найсвіжішими з минулих, разом ${picked.length}`);
 } else {
-  console.log(`Відгуків за ${YEAR ?? 'весь час'}: ${picked.length}`);
+  console.log(`Відгуків ${period}: ${picked.length}`);
 }
 
 const list = [];
@@ -679,7 +682,7 @@ try {
     else console.log('Дата останнього проєкту недоступна в API — покажемо останній відгук');
   }
 
-  const profile = buildProfile(merged, profileWeb, {lastProject, lastReview, year: YEAR, inYear: inYear.length});
+  const profile = buildProfile(merged, profileWeb, {lastProject, lastReview, year: YEAR, inYear: inPeriod.length});
   await writeFile(OUT_PROFILE, JSON.stringify(profile, null, 2) + '\n');
   console.log(
     'Профіль:', 'оцінка', profile.rating ?? '—',
